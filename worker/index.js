@@ -99,7 +99,12 @@ async function oneFamily(request, env, id) {
 const canContact = (env) => Boolean(env.EMAIL && env.CONTACT_TO);
 async function contact(request, env, url) {
   if (request.method !== 'POST') return problem(405, 'Not allowed.');
-  if (!canContact(env)) return problem(404, 'Messages are not switched on yet.');
+  // Says which setting is missing, by name only, to make setting up easier.
+  if (!canContact(env)) {
+    const missing = ['EMAIL', 'CONTACT_TO'].filter((name) => !env[name]);
+    const similar = Object.keys(env).filter((name) => /contact/i.test(name) && !name.includes('@'));
+    return json({ error: 'Messages are not switched on yet.', missing, similar }, 404);
+  }
   if (!request.headers.get('content-type')?.startsWith('application/json')) throw new BadRequest('Please reload the page and try again.');
   const text = await request.text();
   if (text.length > 10000) throw new BadRequest('Your message is too long. Please make it shorter.');
