@@ -202,6 +202,13 @@ test('the country picks the sample family, on the front and start pages only', a
   assert.equal(await sample(`/f/${'A'.repeat(22)}`, 'IN'), undefined);
 });
 
+test('www and http go to the one secure address', async () => {
+  const go = async (address, headers = {}) => { const r = await worker.fetch(new Request(address, { headers }), makeEnv()); return [r.status, r.headers.get('location')]; };
+  assert.deepEqual(await go('https://www.site.test/f/abc?ref=x'), [301, 'https://site.test/f/abc?ref=x']);
+  assert.deepEqual(await go('http://site.test/new', { 'cf-visitor': '{"scheme":"http"}' }), [301, 'https://site.test/new']);
+  assert.deepEqual(await go('https://site.test/', { 'cf-visitor': '{"scheme":"https"}' }), [200, null]);
+});
+
 test('visits are counted on public pages only', async () => {
   const before = config.goatcounter;
   config.goatcounter = 'test';

@@ -179,6 +179,14 @@ async function page(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // One address only: phones remember trees per address, and scrambling needs https.
+    // Browsers carry the secret part after # across by themselves.
+    const insecure = request.headers.get('cf-visitor')?.includes('"http"');
+    if (insecure || url.hostname.startsWith('www.')) {
+      url.protocol = 'https:';
+      url.hostname = url.hostname.replace(/^www\./, '');
+      return new Response(null, { status: 301, headers: { location: url.href } });
+    }
     if (url.pathname.startsWith('/api/')) return api(request, env, url);
     if (!['GET', 'HEAD'].includes(request.method)) return new Response('Not allowed', { status: 405 });
     return page(request, env, url);
