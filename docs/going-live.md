@@ -9,8 +9,8 @@ Do these once, in order. Menu names can change a little over time.
 4. Open its **Console** tab, paste everything in `db/schema.sql`, and click **Execute**.
 5. Copy the **Database ID** shown on the page. It is not a secret. It goes into `wrangler.jsonc` as `database_id`. (Done.)
 
-## 2. Add a contact address
-Put an email address made for this site in `contact` in `public/config.js`. It appears in the privacy notice. Do this before real families join.
+## 2. Contact address
+Done. The address in `contact` in `public/config.js` is shown to everyone in the privacy notice. Change it there if you want a different one.
 
 ## 3. Connect GitHub
 1. In the left menu open **Workers & Pages**, then click **Create** and choose to import a repository.

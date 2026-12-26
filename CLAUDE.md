@@ -7,6 +7,8 @@ Each relative opens a shared link, taps their name, and sees what to call everyo
 2. Built, awaiting review and going live (docs/going-live.md). Real families: create, edit, share by WhatsApp, family title edits (always win), "make one for your other side", privacy features, deploy. Check current hosting and database docs and terms first.
 3. Only if 10 families lead to 3 new ones by 20 January 2027: recordings, paid unlock (about S$9.90), Stripe in test mode. The poster was moved forward to Phase 2 at the owner's request and is free for now.
 
+Next culture: Hindi (owner's choice), to start after the 20 January 2027 check. Mum's and dad's sides have different words, which the paths already tell apart.
+
 Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddings. Do not block them.
 
 ## Rules
