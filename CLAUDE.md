@@ -53,3 +53,4 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - One drawing (`tree/draw.js`) serves the screen, previews and poster. It is plain SVG, 3D included, with no library. Posters are made on the device and never uploaded.
 - The list view stays: it is easier for older relatives than the tree.
 - Every push to `main` updates the live site.
+- The owner's own name and email must not appear on the site, in the repo or in public posts (26 December 2026). The privacy contact stays empty until the site has its own address, which it needs before families are invited.

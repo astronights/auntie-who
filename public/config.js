@@ -5,8 +5,8 @@ export const config = {
   // Shown under the name when a link is shared, for example in WhatsApp.
   description: 'See what to call everyone in the family, in Mandarin, Hokkien or Hindi.',
   familyDescription: 'Tap your name to see what to call everyone in our family.',
-  // Shown to everyone in the privacy notice. Chosen by the owner.
-  contact: 'shubhankar.a31@gmail.com',
+  // The site's own address, shown in the privacy notice. Never a personal one. Empty shows none.
+  contact: '',
   privacyDate: '26 December 2026',
 };
 
