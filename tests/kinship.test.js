@@ -5,11 +5,11 @@ import {
   indexFamily, findRelation, possiblePaths, answerFact, describeInEnglish, sideOf, isOlder,
 } from '../public/lib/kinship.js';
 import { findTitle, findGreeting } from '../public/lib/titles.js';
-import { config } from '../public/config.js';
+import { cultures } from '../public/config.js';
 
 const load = (path) => JSON.parse(readFileSync(new URL(`../public/data/${path}`, import.meta.url)));
 const demo = load('demo-family.json');
-const languages = config.languages.map((id) => load(`titles/${id}.json`));
+const languages = cultures.flatMap((c) => c.languages).map((id) => load(`titles/${id}.json`));
 const [zh, nan] = languages;
 
 const relate = (from, to, family = demo) => findRelation(indexFamily(family), from, to);
@@ -178,7 +178,7 @@ test('title files are complete and nothing claims to be checked yet', () => {
       // Remove this line once a fluent speaker has confirmed some titles.
       assert.equal(t.status, 'unchecked');
     }
-    for (const { id } of config.occasions) {
+    for (const { id } of cultures.flatMap((c) => c.occasions)) {
       for (const tier of ['grandparents', 'parents', 'peers', 'byName']) assert.ok(language.greetings[id][tier].text.includes('{who}'));
     }
   }

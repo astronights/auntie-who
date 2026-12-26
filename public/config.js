@@ -9,11 +9,23 @@ export const config = {
   // Fill this in before real families join.
   contact: '',
   privacyDate: '26 December 2026',
-  // Title languages, in the order they are shown. Each one is a file in data/titles/.
-  languages: ['zh', 'nan'],
-  // Which greetings to show, in order. Each language file has a set for each occasion.
-  occasions: [
-    { id: 'everyday', label: 'Any day' },
-    { id: 'cny', label: 'Chinese New Year' },
-  ],
 };
+
+// Everything that belongs to one culture. To add another: write its title files, its
+// made-up family, and an entry here. Nothing in the logic or the tree names a culture.
+export const cultures = [
+  {
+    id: 'chinese',
+    // Title languages, in the order they are shown. Each one is a file in data/titles/.
+    languages: ['zh', 'nan'],
+    // The family on the front page, and who is speaking when it opens.
+    sample: { path: '/data/demo-family.json', speaker: 'ryan' },
+    // Which greetings to show, in order. Each language file has a set for each occasion.
+    occasions: [
+      { id: 'everyday', label: 'Any day' },
+      { id: 'cny', label: 'Chinese New Year' },
+    ],
+  },
+];
+// A family is saved with its languages, which is enough to tell its culture.
+export const cultureOf = (languages) => cultures.find((c) => c.languages.some((l) => languages?.includes(l))) ?? cultures[0];

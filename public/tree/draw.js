@@ -2,10 +2,10 @@
 import { ROW, radiusOf } from './layout.js';
 
 export const STYLES = {
-  clean: { name: 'Clean', about: 'Simple and easy to read' },
-  garden: { name: 'Blossom', about: 'Grows upwards, like a branch in flower' },
-  code: { name: 'Code', about: 'A tree the way programmers draw it' },
-  space: { name: '3D', about: 'Spin it round with your finger' },
+  clean: { name: 'Classic' },
+  garden: { name: 'Blossom' },
+  space: { name: '3D garden' },
+  code: { name: 'Code' },
 };
 
 // Each side of the family has a colour: a disc, a pale fill, words on that fill, and a
@@ -51,7 +51,8 @@ const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 // Splits a title so it sits well inside a round seal.
 function sealLines(words) {
   const letters = [...words];
-  if (/^[\x20-\x7e]+$/.test(words)) {
+  // Scripts written in square characters stack well. Everything else is set as words.
+  if (!/^[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+$/u.test(words)) {
     const lines = words.split(' ').length > 1 && letters.length > 5 ? [words.slice(0, words.lastIndexOf(' ')), words.slice(words.lastIndexOf(' ') + 1)] : [words];
     return { lines, size: Math.min(20, 92 / Math.max(...lines.map((l) => l.length))), font: SANS };
   }
@@ -142,14 +143,34 @@ export function drawLines(layout, style, at) {
     }
     return lines;
   }
-  if (style === 'code' || style === 'space') {
-    const code = style === 'code';
-    for (const [a, b] of layout.couples) { const [p, q] = [at(a), at(b)]; add(`M${p.x} ${p.y}L${q.x} ${q.y}`, { stroke: code ? '#8a7a81' : GOLD, 'stroke-width': code ? 2 : 3, 'stroke-dasharray': code ? '3 7' : undefined }); }
+  if (style === 'space') {
+    const wood = (level) => Math.max(2.5, 9 - 2 * level);
+    for (const [a, b] of layout.couples) { const [p, q] = [at(a), at(b)]; add(`M${p.x} ${p.y}Q${(p.x + q.x) / 2} ${(p.y + q.y) / 2 + 12} ${q.x} ${q.y}`, { stroke: BARK, 'stroke-width': wood(layout.spots.get(a).level) * p.scale }); }
     for (const group of layout.groups) {
       for (const s of starts(group)) {
         for (const c of group.children) {
           const e = at(c);
-          if (!code) { add(`M${s.x} ${s.y}C${s.x} ${(s.y + e.y) / 2} ${e.x} ${(s.y + e.y) / 2} ${e.x} ${e.y}`, { stroke: '#c9b7b0', 'stroke-width': 2.5 }); continue; }
+          const from = s.y + (s.pair ? 6 : -HALF * s.scale);
+          const to = e.y + (FOOT - 4) * e.scale;
+          add(`M${s.x} ${from}C${s.x} ${from - 50} ${e.x} ${to + 50} ${e.x} ${to}`, { stroke: BARK, 'stroke-width': wood(layout.spots.get(c).level - 0.5) * e.scale, opacity: haze(e.depth) });
+        }
+      }
+    }
+    // Every oldest couple grows from one trunk.
+    const foot = at.point(0, floorOf(layout), 0);
+    for (const root of rootsOf(layout)) {
+      const [a, b] = [at(root[0]), at(root.at(-1))];
+      const [x, y] = [(a.x + b.x) / 2, root.length > 1 ? (a.y + b.y) / 2 + 6 : a.y + (FOOT - 4) * a.scale];
+      add(`M${x} ${y}C${x} ${y + (foot.y - y) * 0.5} ${foot.x} ${foot.y - (foot.y - y) * 0.45} ${foot.x} ${foot.y}`, { stroke: BARK, 'stroke-width': 11 * a.scale, opacity: haze(a.depth) });
+    }
+    return lines;
+  }
+  if (style === 'code') {
+    for (const [a, b] of layout.couples) { const [p, q] = [at(a), at(b)]; add(`M${p.x} ${p.y}L${q.x} ${q.y}`, { stroke: '#8a7a81', 'stroke-width': 2, 'stroke-dasharray': '3 7' }); }
+    for (const group of layout.groups) {
+      for (const s of starts(group)) {
+        for (const c of group.children) {
+          const e = at(c);
           const from = s.y + FOOT - 2;
           const angle = Math.atan2(e.y - from, e.x - s.x);
           const [x, y] = [e.x - Math.cos(angle) * 41, e.y - Math.sin(angle) * 41];
@@ -179,13 +200,85 @@ export function drawLines(layout, style, at) {
   return lines;
 }
 
+// Far things fade a little, as they would in mist.
+const haze = (depth) => Math.min(1, 0.45 + 0.55 * (depth + 0.9)).toFixed(2);
+const moonOf = (layout) => Math.max(radiusOf(layout) * 1.12, layout.height * 0.62 + 90);
+const floorOf = (layout) => layout.height / 2 + FOOT + 62;
+
+// The oldest people on each branch: nobody above them, or above who they married.
+export function rootsOf(layout) {
+  const rooted = new Set(layout.groups.flatMap((x) => x.children));
+  const done = new Set();
+  const roots = [];
+  for (const [id] of layout.spots) {
+    if (rooted.has(id) || done.has(id)) continue;
+    const partner = layout.couples.find((c) => c.includes(id))?.find((x) => x !== id);
+    if (partner && rooted.has(partner)) continue;
+    const root = partner ? [id, partner] : [id];
+    root.forEach((x) => done.add(x));
+    roots.push(root);
+  }
+  return roots;
+}
+
 const PETALS = [0, 1, 2, 3, 4].map((i) => [Math.sin(i * 1.2566) * 5, -Math.cos(i * 1.2566) * 5]);
 function flower(x, y, size, fill) {
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(x * 7) % 72}) scale(${size})">${PETALS.map(([a, b]) => `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="4.300" fill="${fill}"/>`).join('')}<circle r="2" fill="${GOLD}"/></g>`;
 }
 
+// The garden the 3D tree stands in: a moon gate behind, a round lawn below, and flowers
+// that turn with the tree. `move` puts everything where it belongs for the current view.
+function moonGarden(layout) {
+  const radius = radiusOf(layout);
+  const floor = floorOf(layout);
+  const middle = layout.width / 2;
+  const back = svg('g', { 'aria-hidden': 'true' });
+  const moon = moonOf(layout);
+  back.append(svg('circle', { cx: middle, cy: layout.height / 2 - 6, r: moon, fill: '#fff', stroke: GOLD, 'stroke-width': 2.5 }), svg('circle', { cx: middle, cy: layout.height / 2 - 6, r: moon - 12, fill: '#fdf1ee' }));
+  const lawn = svg('ellipse', { fill: '#dfeade', stroke: GOLD, 'stroke-width': 2.5 });
+  const path = svg('ellipse', { fill: 'none', stroke: '#b9cfb9', 'stroke-width': 1.5 });
+  back.append(lawn, path);
+  const front = svg('g', { 'aria-hidden': 'true' });
+  const bits = [];
+  const bloom = (into, place, size, i) => { const node = svg('g', {}, flower(0, 0, 1, i % 2 ? '#d2374b' : '#efa3b0')); into.append(node); bits.push({ node, place, size }); };
+  const each = Math.max(2, Math.min(6, Math.floor(130 / layout.spots.size)));
+  let i = 0;
+  for (const [id, s] of layout.spots) {
+    if (s.level === 0 && layout.levels > 1) continue;
+    for (let k = 0; k < each; k++) {
+      i += 1;
+      const a = -Math.PI * (0.1 + 0.8 * ((i * 0.618) % 1));
+      const d = 44 + (i % 4) * 7;
+      bloom(front, (at) => { const p = at(id); return { ...p, x: p.x + Math.cos(a) * d * p.scale, y: p.y + Math.sin(a) * d * p.scale }; }, i % 3 ? 1.1 : 0.7, i);
+    }
+  }
+  // Fallen petals on the lawn, thicker near the trunk.
+  for (let k = 0; k < 26; k++) {
+    const a = k * 2.4;
+    const d = radius * (0.12 + 0.85 * (k / 26));
+    bloom(back, (at) => at.point(Math.sin(a) * d, floor, Math.cos(a) * d), 0.55, k);
+  }
+  const move = (at) => {
+    const c = at.point(0, floor, 0);
+    const [near, far] = [at.flat(0, floor, radius * 1.12), at.flat(0, floor, -radius * 1.12)];
+    for (const [node, size] of [[lawn, 1], [path, 0.55]]) {
+      node.setAttribute('cx', c.x);
+      node.setAttribute('cy', c.y);
+      node.setAttribute('rx', radius * 1.12 * size);
+      node.setAttribute('ry', Math.max(3, Math.abs(near.y - far.y) / 2 * size));
+    }
+    for (const b of bits) {
+      const p = b.place(at);
+      b.node.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${(b.size * p.scale).toFixed(2)})`);
+      b.node.setAttribute('opacity', haze(p.depth));
+    }
+  };
+  return { back, leaves: front, move };
+}
+
 // Things behind the people: trunks and flowers for blossom, row numbers for code.
 export function drawScenery(layout, style, at) {
+  if (style === 'space') { const garden = moonGarden(layout); garden.move(at); return garden; }
   const g = svg('g', { 'aria-hidden': 'true' });
   if (style === 'garden') {
     const floor = layout.height + FOOT + 44;
@@ -212,14 +305,7 @@ export function drawScenery(layout, style, at) {
       flowers += flower(x - 9, y, 1, red) + flower(x + 10, y - 12, 0.75, pink);
     }
     // Families with no one older above them grow from the ground.
-    const rooted = new Set(layout.groups.flatMap((x) => x.children));
-    const done = new Set();
-    for (const [id] of layout.spots) {
-      if (rooted.has(id) || done.has(id)) continue;
-      const partner = layout.couples.find((c) => c.includes(id))?.find((x) => x !== id);
-      if (partner && rooted.has(partner)) continue;
-      done.add(id);
-      if (partner) done.add(partner);
+    for (const [id, partner] of rootsOf(layout)) {
       const p = at(id);
       const x = partner ? (p.x + at(partner).x) / 2 : p.x;
       const y = partner ? p.y + 5 : p.y + FOOT - 2;
@@ -256,28 +342,31 @@ export const flatSpot = (layout, style) => (id) => {
   return { x: s.x, y: style === 'garden' ? layout.height - s.y : s.y, scale: 1, depth: 0 };
 };
 
-// Wraps the tree round a cone, then looks at it from the front.
+// Wraps the tree round an upside-down cone that grows upwards, then looks at it from the front.
 export function spaceSpot(layout, turn, tilt) {
   const around = layout.width + 190;
   const radius = radiusOf(layout);
   const eye = 1500 + radius * 2;
-  return (id) => {
-    const s = layout.spots.get(id);
-    const wide = layout.levels > 1 ? 0.62 + 0.38 * (s.level / (layout.levels - 1)) : 1;
-    const a = ((s.x - layout.width / 2) / around) * 2 * Math.PI + turn;
-    const x = Math.sin(a) * radius * wide;
-    const z = Math.cos(a) * radius * wide;
-    const y = s.y * 0.95 - layout.height / 2;
-    const y2 = y * Math.cos(tilt) - z * -Math.sin(tilt);
-    const z2 = z * Math.cos(tilt) - y * Math.sin(tilt);
-    const scale = eye / (eye - z2);
-    return { x: layout.width / 2 + x * scale, y: layout.height / 2 + y2 * scale, scale: scale * (0.86 + 0.24 * (z2 / radius)), depth: z2 / radius };
+  const flat = (x, y, z) => {
+    const deep = z * Math.cos(tilt) - y * Math.sin(tilt);
+    const scale = eye / (eye - deep);
+    return { x: layout.width / 2 + x * scale, y: layout.height / 2 + (y * Math.cos(tilt) + z * Math.sin(tilt)) * scale, scale: scale * (0.86 + 0.24 * (deep / radius)), depth: deep / radius };
   };
+  const at = (id) => {
+    const s = layout.spots.get(id);
+    const wide = radius * (layout.levels > 1 ? 0.58 + 0.42 * (s.level / (layout.levels - 1)) : 1);
+    const a = ((s.x - layout.width / 2) / around) * 2 * Math.PI + turn;
+    return flat(Math.sin(a) * wide, layout.height / 2 - s.y, Math.cos(a) * wide);
+  };
+  at.flat = flat;
+  // A spot in the garden itself, which turns with the tree.
+  at.point = (x, y, z) => flat(x * Math.cos(turn) + z * Math.sin(turn), y, z * Math.cos(turn) - x * Math.sin(turn));
+  return at;
 }
 
 // A still drawing with everyone in place, for posters and previews.
 export function stillTree(family, layout, style, view, turn = 0.35) {
-  const at = style === 'space' ? spaceSpot(layout, turn, 0.16) : flatSpot(layout, style);
+  const at = style === 'space' ? spaceSpot(layout, turn, 0.2) : flatSpot(layout, style);
   const root = svg('g');
   const { nodes } = drawPeople(family, layout, style, view);
   const { back, leaves } = drawScenery(layout, style, at);
@@ -294,6 +383,11 @@ export function stillTree(family, layout, style, view, turn = 0.35) {
   const xs = spots.map((s) => s.x);
   const ys = spots.map((s) => s.y);
   const pad = style === 'code' ? 165 : 78;
+  if (style === 'space') {
+    const [r, floor] = [moonOf(layout) + 16, layout.height / 2 + floorOf(layout)];
+    const box = { x: layout.width / 2 - r, y: layout.height / 2 - 6 - r, right: layout.width / 2 + r, bottom: floor + 90 };
+    return { root, box: { ...box, width: box.right - box.x, height: box.bottom - box.y } };
+  }
   const box = { x: Math.min(...xs) - pad, y: Math.min(...ys) - (style === 'garden' ? 72 : 50), right: Math.max(...xs) + 78, bottom: Math.max(...ys) + (style === 'garden' ? 136 : 90) };
   return { root, box: { ...box, width: box.right - box.x, height: box.bottom - box.y } };
 }

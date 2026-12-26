@@ -3,11 +3,11 @@
 import { config } from '../config.js';
 import { visible } from '../lib/edit.js';
 import { layoutFamily } from '../tree/layout.js';
-import { stillTree, svg, STYLES, SIDES, SANS } from '../tree/draw.js';
+import { stillTree, svg, SIDES, SANS } from '../tree/draw.js';
 import { treeLabel, relativesOf } from './family.js';
-import { el, button, field, head, choices } from '../ui.js';
+import { el, button, field, head } from '../ui.js';
 
-const PAPER = { clean: '#ffffff', garden: '#fffafa', code: '#151014', space: '#ffffff' };
+const PAPER = { clean: '#ffffff', garden: '#fffafa', code: '#151014', space: '#fffafa' };
 const LONG = 1414;
 const SHORT = 1000;
 
@@ -77,28 +77,25 @@ async function toPicture(page) {
   }
 }
 
-// Returns the side panel and the preview that takes the tree's place.
-export function posterScreen(ctx, options) {
+// Returns the side panel and the preview that takes the tree's place. The look and the
+// language are the ones on the tree, and the paper turns to suit the shape of the family.
+export function posterScreen(ctx, o) {
   const people = visible(ctx.family);
-  const o = options;
-  o.wide ??= layoutFamily(ctx.family).width > 700;
   const viewer = people.find((p) => p.id === o.viewer);
-  const language = ctx.languages.find((l) => l.id === o.language) ?? ctx.languages[0];
-  const style = o.style ?? ctx.style;
-  const page = makePoster(ctx, { viewer, style, wide: o.wide, language });
-  const change = (key, value) => { o[key] = value; ctx.render(); };
+  const wide = layoutFamily(ctx.family).width > 700;
+  const page = makePoster(ctx, { viewer, style: ctx.style, wide, language: ctx.language });
   const status = el('p', { cls: 'error', role: 'status' });
 
   const print = () => {
     document.querySelector('.print')?.remove();
-    document.body.append(el('div', { cls: `print ${o.wide ? 'wide' : 'tall'}` }, page.cloneNode(true)));
+    document.body.append(el('div', { cls: `print ${wide ? 'wide' : 'tall'}` }, page.cloneNode(true)));
     window.print();
   };
-  const picture = async (send) => {
+  const picture = async () => {
     status.textContent = 'Making the picture…';
     try {
       const file = new File([await toPicture(page)], 'family-tree.png', { type: 'image/png' });
-      if (send && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
       else {
         const link = el('a', { href: URL.createObjectURL(file), download: file.name });
         document.body.append(link);
@@ -111,25 +108,17 @@ export function posterScreen(ctx, options) {
       status.textContent = error.name === 'AbortError' ? '' : 'This browser could not make the picture. Try opening the page in Chrome or Safari.';
     }
   };
-  const canSend = navigator.canShare?.({ files: [new File(['x'], 'x.png', { type: 'image/png' })] });
-  const who = el('select', { id: 'poster-who', onchange: (e) => change('viewer', e.target.value || null) },
+  const who = el('select', { id: 'poster-who', onchange: (e) => { o.viewer = e.target.value || null; ctx.render(); } },
     el('option', { value: '' }, 'Names only'), people.map((p) => el('option', { value: p.id, selected: p === viewer }, `What ${p.name} calls everyone`)));
-  const look = el('select', { id: 'poster-look', onchange: (e) => change('style', e.target.value) }, Object.entries(STYLES).map(([id, s]) => el('option', { value: id, selected: id === style }, s.name)));
-  const words = el('select', { id: 'poster-language', onchange: (e) => change('language', e.target.value) }, ctx.languages.map((l) => el('option', { value: l.id, selected: l === language }, l.name)));
-  const shape = choices('shape', 'Paper', [['wide', 'Wide'], ['tall', 'Tall']], o.wide ? 'wide' : 'tall');
-  shape.addEventListener('change', (e) => change('wide', e.target.value === 'wide'));
 
   return {
     stage: el('div', { cls: 'sheet' }, page),
     panel: [
-      head('Poster', { sub: 'A4 or A3. Made on your device.', back: ctx.link(ctx.canEdit ? 'share' : o.back ?? ''), backLabel: 'Close' }),
-      field('Show', who), viewer && ctx.languages.length > 1 && field('Language', words), field('Look', look), shape,
-      el('div', { cls: 'stack' },
-        button('Print or save as PDF', print, 'main'),
-        canSend && button('Send as a picture', () => picture(true)),
-        button('Download the picture', () => picture(false))),
+      head('Poster', { back: ctx.link(ctx.canEdit ? 'share' : o.back ?? ''), backLabel: 'Close' }),
+      field('Show', who),
+      el('div', { cls: 'stack' }, button('Print or save as PDF', print, 'main'), button('Save as a picture', picture)),
       status,
-      el('p', { cls: 'soft' }, 'For a PDF, choose “Save as PDF” in the print window. If printing does nothing, open this page in Chrome or Safari.'),
+      el('p', { cls: 'small' }, 'If printing does nothing, open this page in Chrome or Safari.'),
     ],
   };
 }

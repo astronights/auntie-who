@@ -2,6 +2,7 @@
   "id": "nan",
   "name": "Hokkien",
   "htmlLang": "zh-Hans",
+  "script": "Han",
   "speech": [],
   "followSpouse": true,
   "greetings": {

@@ -8,7 +8,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export class Tree {
   // embedded: part of a longer page, so up and down must still scroll the page.
   constructor(box, { onpick, embedded = false }) {
-    Object.assign(this, { box, onpick, embedded, camera: { x: 0, y: 0, zoom: 1 }, turn: 0.4, tilt: 0.16, known: new Set(), pointers: new Map() });
+    Object.assign(this, { box, onpick, embedded, camera: { x: 0, y: 0, zoom: 1 }, turn: 0.4, tilt: 0.2, known: new Set(), pointers: new Map() });
     this.svg = svg('svg', { class: 'tree', role: 'group', 'aria-label': 'Family tree' });
     this.world = svg('g');
     this.svg.append(this.world);
@@ -28,8 +28,9 @@ export class Tree {
     const { nodes } = drawPeople(family, this.layout, style, view);
     this.nodes = nodes;
     this.wires = svg('g');
-    const scenery = drawScenery(this.layout, style, flatSpot(this.layout, style));
+    const scenery = drawScenery(this.layout, style, style === 'space' ? spaceSpot(this.layout, this.turn, this.tilt) : flatSpot(this.layout, style));
     const focused = this.crowd?.contains(document.activeElement) && document.activeElement.dataset.id;
+    this.scenery = scenery;
     this.crowd = svg('g');
     for (const [id, node] of nodes) {
       const person = family.people.find((p) => p.id === id);
@@ -61,6 +62,7 @@ export class Tree {
   place() {
     const at = this.style === 'space' ? spaceSpot(this.layout, this.turn, this.tilt) : flatSpot(this.layout, this.style);
     this.at = at;
+    if (this.style === 'space') this.scenery.move(at);
     const lines = drawLines(this.layout, this.style, at);
     while (this.wires.childNodes.length < lines.length) this.wires.append(svg('path'));
     lines.forEach((line, i) => { for (const [k, v] of Object.entries(line)) if (v !== undefined) this.wires.childNodes[i].setAttribute(k, v); });
@@ -88,19 +90,18 @@ export class Tree {
     const { layout } = this;
     const space = this.style === 'space';
     const radius = radiusOf(layout);
-    const wide = space ? radius * 2 + 190 : layout.width + (this.style === 'code' ? 260 : 170);
-    const tall = layout.height + ({ garden: 215, space: 250 }[this.style] ?? 150);
-    // Leave room for the buttons at the top.
-    const top = 62;
-    const all = Math.min(w / wide, (h - top - 66) / tall, 1.25);
+    const wide = space ? radius * 2.24 + 60 : layout.width + (this.style === 'code' ? 260 : 170);
+    const tall = layout.height + ({ garden: 215, space: 355 }[this.style] ?? 150);
+    const top = 16;
+    const all = Math.min(w / wide, (h - top - 66) / tall, 1);
     const focus = this.view.selected ?? this.view.viewer;
     // The front page still scrolls up and down, so there the tree only moves sideways and
     // every generation has to fit.
     const readable = this.embedded && w < 820 ? Math.max(all, Math.min(0.85, (full - 210) / tall)) : w < 620 ? 0.7 : 0.66;
-    const middle = { x: layout.width / 2 - (this.style === 'code' ? 40 : 0), y: layout.height / 2 + (this.style === 'garden' ? 30 : 22) };
+    const middle = { x: layout.width / 2 - (this.style === 'code' ? 40 : 0), y: layout.height / 2 + ({ garden: 30, space: 32 }[this.style] ?? 22) };
     let zoom = all;
     let centre = middle;
-    if (!whole && all < readable && !space) {
+    if (!whole && all < readable && !(space && this.embedded)) {
       zoom = jump || !this.placed ? readable : Math.max(this.camera.zoom, readable);
       const spot = focus && layout.spots.has(focus) ? this.at(focus) : middle;
       // Stay within the tree when it nearly fits.
@@ -109,6 +110,8 @@ export class Tree {
         x: hold(spot.x + wide / 2 - middle.x, wide, w / zoom) - wide / 2 + middle.x,
         y: hold(spot.y + 30 + tall / 2 - middle.y, tall, (h - top - 66) / zoom) - tall / 2 + middle.y,
       };
+      // In 3D the chosen person turns to the front, so only the height matters.
+      if (space) centre.x = middle.x;
     }
     const target = { zoom, x: w / 2 - centre.x * zoom, y: top + (h - top - 66) / 2 - centre.y * zoom };
     this.move(target, jump || !this.placed);
@@ -202,7 +205,7 @@ export class Tree {
         this.held = true;
         cancelAnimationFrame(this.spinning);
         this.turn += dx * 0.008;
-        if (!this.embedded || event.pointerType === 'mouse') this.tilt = clamp(this.tilt + dy * 0.004, -0.5, 0.7);
+        if (!this.embedded || event.pointerType === 'mouse') this.tilt = clamp(this.tilt + dy * 0.004, 0.02, 0.6);
         this.place();
       } else {
         this.move({ ...this.camera, x: this.camera.x + dx, y: this.camera.y + (this.embedded && event.pointerType !== 'mouse' ? 0 : dy) }, true);

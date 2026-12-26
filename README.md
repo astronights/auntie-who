@@ -18,7 +18,7 @@ There is no build step. Cloudflare serves `public/` and runs `worker/index.js`.
 
 | File | What it holds |
 | --- | --- |
-| `public/config.js` | Name, link preview text, languages, which greetings to show |
+| `public/config.js` | Name, link preview text, and the cultures: languages, greetings and sample family for each |
 | `public/data/demo-family.json` | The made-up family: facts only, never titles |
 | `public/data/titles/*.json` | Titles and greetings, one file per language |
 | `public/lib/kinship.js` | Finds how two people are related |

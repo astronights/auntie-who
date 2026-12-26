@@ -1,7 +1,7 @@
 // Writes docs/title-review.md: every title and greeting in one page, to be
 // pasted into another AI (or read by a person) for checking. Run: npm run review-sheet
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { config } from '../public/config.js';
+import { cultures } from '../public/config.js';
 
 const WORDS = {
   F: 'father', M: 'mother', S: 'son', D: 'daughter', H: 'husband', W: 'wife',
@@ -31,7 +31,7 @@ Reply only with rows that need a change: row number, what is wrong, your correct
 "Called by name" means the site tells people to use the person's name, and shows the word only to explain the relationship.
 `;
 
-for (const id of config.languages) {
+for (const id of cultures.flatMap((c) => c.languages)) {
   const language = JSON.parse(await readFile(new URL(`public/data/titles/${id}.json`, root)));
   const code = language.name[0];
   const hasSpelling = language.titles.some((t) => t.say);
@@ -49,7 +49,7 @@ for (const id of config.languages) {
   page += `\n## ${language.name} greetings\n\n{who} is the title, or the name for people called by name.\n\n${table(
     ['Row', 'Occasion', 'Said to', 'Greeting', 'Romanisation', 'Meaning'],
     greetings.map(([occasion, who, g], i) => [
-      `${code}G${i + 1}`, config.occasions.find((o) => o.id === occasion)?.label ?? occasion,
+      `${code}G${i + 1}`, cultures.flatMap((c) => c.occasions).find((o) => o.id === occasion)?.label ?? occasion,
       { grandparents: 'grandparents’ generation and above', parents: 'parents’ generation', peers: 'older people in the speaker’s generation', byName: 'anyone called by name' }[who],
       g.text, g.roman, g.english,
     ]),

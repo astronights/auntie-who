@@ -2,6 +2,7 @@
   "id": "zh",
   "name": "Mandarin",
   "htmlLang": "zh-Hans",
+  "script": "Han",
   "speech": [
     "zh-CN",
     "zh-SG",

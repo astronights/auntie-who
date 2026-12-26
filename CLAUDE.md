@@ -41,7 +41,11 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - Outside it, in their own tables when needed: payments (families could fake a mark in their own bundle) and lists of recordings (files go in R2, scrambled). Popularity of languages can only come from anonymous daily counts.
 - `updated_on` is the day of the last change. How long to keep unchanged families is not decided; two years was suggested. Nothing deletes them yet.
 - Look: clean and a bit festive, never cartoony (owner's words). White ground, deep red and gold, round seals with the title inside. No drawn faces, mascots, grass or bubbly lettering.
-- The tree is the main screen. Four looks: `clean`, `garden` (shown as Blossom), `code`, `space` (shown as 3D). The keys are saved inside families, so change the shown names in `tree/draw.js`, not the keys.
+- Keep screens minimal (owner's words: too much happening, too many options). One main action per screen; rare things wait behind a tap. Front page: headline, sample tree, one button. New tree: name and sex only. Think twice before adding a visible control.
+- The tree is the main screen. Four looks: `clean` (shown as Classic), `garden` (Blossom, the default for new trees), `space` (3D garden), `code` (Code). The keys are saved inside families, so change the shown names in `tree/draw.js`, not the keys. Only the organiser picks the look.
+- While editing, the tree shows titles as the first person would say them, so there is no separate titles screen.
+- One title language shows at a time, with a switch.
+- Everything specific to one culture sits in `cultures` in `config.js` and in its title files (`script` says which writing its voice can read). A family's languages say which culture it is. A second culture still needs a choice on `/new`, its own sample on the front page, and its own colours and pattern (now fixed in `styles.css` and `SIDES`).
 - One drawing (`tree/draw.js`) serves the screen, previews and poster. It is plain SVG, 3D included, with no library. Posters are made on the device and never uploaded.
 - The list view stays: it is easier for older relatives than the tree.
 - Every push to `main` updates the live site.

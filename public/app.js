@@ -5,16 +5,16 @@
 //   /f/<id>#<view key>     a family, for relatives
 //   /edit/<id>#<edit key>  a family, for the person with the private edit link
 // Keys come after # because browsers never send that part to a server.
-import { config } from './config.js';
+import { config, cultures, cultureOf } from './config.js';
 import { answerFact } from './lib/kinship.js';
-import { setAgeOrder, setSex, visible, ROLES } from './lib/edit.js';
+import { setAgeOrder, setSex, visible } from './lib/edit.js';
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
 import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily } from './store.js';
 import { STYLES } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
-import { buildPanel, personPanel, addPanel, sharePanel } from './screens/edit.js';
+import { buildPanel, lookPanel, personPanel, addPanel, sharePanel } from './screens/edit.js';
 import { posterScreen } from './screens/poster.js';
 import { homePage, newPage, brand } from './screens/home.js';
 import { privacyScreen } from './screens/privacy.js';
@@ -44,7 +44,13 @@ const ctx = {
   family: null,
   style: 'clean',
   mode: 'tree', // or 'list'
-  treeLanguage: null,
+  speakerId: null, // While editing: whose titles the tree shows. The first person unless changed.
+  get speaker() { const people = visible(ctx.family); return people.find((p) => p.id === ctx.speakerId) ?? people[0]; },
+  setSpeaker(personId) { ctx.speakerId = personId; location.hash = ctx.link(''); },
+  languageId: null,
+  get language() { return ctx.languages.find((l) => l.id === ctx.languageId) ?? ctx.languages[0]; },
+  setLanguage(languageId) { ctx.languageId = languageId; render(); },
+  setStyle: chooseStyle,
   link: (route) => `#${ctx.key ? `${ctx.key}/` : ''}${route}`,
   render,
   notice: () => message && el('p', { cls: 'good', role: 'status' }, message),
@@ -112,28 +118,24 @@ if (!ctx.canEdit) {
 let tree;
 let parts;
 
-const segment = (label, options, chosen, onpick) => el('div', { cls: 'segment', role: 'group', 'aria-label': label },
-  options.map(([value, name, picture]) => el('button', { type: 'button', 'aria-label': name, 'aria-pressed': String(value === chosen), onclick: () => onpick(value) }, picture && icon(picture), picture ? el('span', {}, name) : name)));
-
 function buildShell() {
   const stage = el('div', { cls: 'stage' });
   const canvas = el('div', { cls: 'canvas' });
   const list = el('div', { cls: 'list' });
   const sheet = el('div', { cls: 'sheet-holder' });
-  const tools = el('div', { cls: 'tools' });
   const corner = el('div', { cls: 'corner' });
-  const zoom = el('div', { cls: 'zoom' }, iconButton('plus', 'Closer', () => tree.zoomBy(1.35)), iconButton('minus', 'Further', () => tree.zoomBy(1 / 1.35)), iconButton('fit', 'See everyone', () => tree.frame(false, true)));
+  const zoom = el('div', { cls: 'zoom' }, iconButton('fit', 'See everyone', () => tree.frame(false, true)));
   const panel = el('aside', { cls: 'panel', 'aria-label': 'Details' });
-  stage.append(canvas, list, sheet, tools, corner, zoom);
+  stage.append(canvas, list, sheet, corner, zoom);
   tree = new Tree(canvas, { embedded: ctx.demo, onpick });
   // On a phone the front page's panel lies over the tree instead of below it.
   tree.covered = () => (getComputedStyle(panel).position === 'absolute' ? panel.offsetHeight - 10 : 0);
-  parts = { stage, canvas, list, sheet, tools, corner, zoom, panel, shell: el('div', { cls: `shell${ctx.demo ? ' embedded' : ''}` }, stage, panel), tabs: el('nav', { cls: 'tabs', 'aria-label': 'Edit your tree' }), title: el('span', { cls: 'family-name' }) };
+  parts = { canvas, list, sheet, corner, zoom, panel, shell: el('div', { cls: `shell${ctx.demo ? ' embedded' : ''}` }, stage, panel), menu: el('nav', { cls: 'tabs' }), title: el('span', { cls: 'family-name' }) };
 }
 
 function onpick(personId) {
-  const { viewer, page } = readRoute();
-  const to = page === 'build' ? `person/${personId}` : !viewer || viewer.id === personId ? personId : `${viewer.id}--${personId}`;
+  const { viewer } = readRoute();
+  const to = ctx.canEdit ? `person/${personId}` : !viewer || viewer.id === personId ? personId : `${viewer.id}--${personId}`;
   location.hash = ctx.link(to);
 }
 
@@ -145,19 +147,20 @@ function readRoute() {
   if (word === 'poster') return { route, page: 'poster' };
   if (ctx.canEdit) {
     if (word === 'share') return { route, page: 'share' };
-    if (word === 'titles') return { route, page: 'titles' };
+    if (word === 'look') return { route, page: 'look' };
     if (word === 'person' && person(personId)) return { route, page: 'build', person: person(personId) };
-    if (word === 'add' && person(personId) && ROLES[role]) return { route, page: 'build', person: person(personId), role };
+    if (word === 'add' && person(personId) && ['parent', 'sibling', 'spouse', 'child'].includes(role)) return { route, page: 'build', person: person(personId), role };
+    return { route, page: 'build' };
   }
   const [a, b] = route.split('--').map(person);
   if (a) return { route, page: 'titles', viewer: a, relative: b === a ? undefined : b };
-  if (ctx.canEdit) return { route, page: 'build' };
-  if (ctx.demo && word !== 'who') return { route, page: 'titles', viewer: person('ryan') };
+  if (ctx.demo && word !== 'who') return { route, page: 'titles', viewer: person(cultures[0].sample.speaker) };
   return { route, page: 'titles' };
 }
 
 function panelFor({ page, viewer, relative, person, role }) {
   if (page === 'share') return sharePanel(ctx);
+  if (page === 'look') return lookPanel(ctx);
   if (page === 'build') return role ? addPanel(ctx, person, role) : person ? personPanel(ctx, person) : buildPanel(ctx);
   if (viewer && relative) return relativePanel(ctx, viewer, relative);
   return viewer ? viewerPanel(ctx, viewer) : whoPanel(ctx);
@@ -166,15 +169,15 @@ function panelFor({ page, viewer, relative, person, role }) {
 // The tree and the buttons over it.
 function drawTree() {
   const { page, viewer, relative, person } = readRoute();
-  const listing = !parts.list.hidden;
-  const language = ctx.languages.find((l) => l.id === ctx.treeLanguage) ?? ctx.languages[0];
-  if (!parts.canvas.hidden) tree.show({ family: ctx.family, style: ctx.style, view: { viewer: viewer?.id, selected: relative?.id ?? person?.id, label: viewer && treeLabel(ctx, viewer.id, language) } });
-  parts.tools.hidden = page === 'poster' || listing;
-  parts.tools.replaceChildren(segment('Look', Object.entries(STYLES).map(([k, s]) => [k, s.name]), ctx.style, chooseStyle));
-  parts.corner.hidden = page === 'poster';
-  parts.corner.replaceChildren(
-    ...(page === 'titles' && !ctx.demo ? [segment('Tree or list', [['tree', 'Tree', 'tree'], ['list', 'List', 'list']], ctx.mode, (v) => { ctx.mode = v; render(); })] : []),
-    ...(viewer && !listing && ctx.languages.length > 1 ? [segment('Language on the tree', ctx.languages.map((l) => [l.id, l.name]), language.id, (v) => { ctx.treeLanguage = v; drawTree(); })] : []));
+  const speaker = ctx.canEdit ? ctx.speaker : viewer;
+  if (!parts.canvas.hidden) tree.show({ family: ctx.family, style: ctx.style, view: { viewer: speaker?.id, selected: relative?.id ?? person?.id, label: speaker && treeLabel(ctx, speaker.id, ctx.language) } });
+  parts.corner.hidden = page === 'poster' || !(ctx.demo || speaker);
+  const listing = ctx.mode === 'list';
+  const looks = Object.keys(STYLES);
+  parts.corner.replaceChildren(ctx.demo
+    // The sample shows off one look at a time.
+    ? el('button', { cls: 'button float', type: 'button', onclick: () => chooseStyle(looks[(looks.indexOf(ctx.style) + 1) % looks.length]) }, icon('look'), 'Another look')
+    : el('button', { cls: 'button float', type: 'button', onclick: () => { ctx.mode = listing ? 'tree' : 'list'; render(); } }, icon(listing ? 'tree' : 'list'), listing ? 'Tree' : 'List'));
 }
 
 function render() {
@@ -183,16 +186,16 @@ function render() {
   const moved = route !== currentRoute;
   if (moved && !keepMessage) message = '';
   keepMessage = false;
-  if (page !== 'poster') { poster.viewer = viewer?.id ?? poster.viewer; poster.back = page === 'titles' ? route : ''; }
+  if (page !== 'poster') { poster.viewer = ctx.canEdit ? ctx.speaker.id : viewer?.id ?? poster.viewer; poster.back = page === 'titles' ? route : ''; }
 
   const printing = page === 'poster' && posterScreen(ctx, poster);
-  const listing = !printing && ctx.mode === 'list' && page === 'titles';
+  const listing = !printing && ctx.mode === 'list' && page !== 'look' && Boolean(ctx.canEdit || viewer);
   parts.canvas.hidden = Boolean(printing || listing);
   parts.zoom.hidden = parts.canvas.hidden;
   parts.list.hidden = !listing;
   parts.sheet.hidden = !printing;
   parts.sheet.replaceChildren(...(printing ? [printing.stage] : []));
-  if (listing) parts.list.replaceChildren(...listView(ctx, viewer));
+  if (listing) parts.list.replaceChildren(...listView(ctx, ctx.canEdit ? ctx.speaker : viewer));
 
   // Redraw the panel, but not under someone's fingers.
   const contents = (printing ? printing.panel : panelFor(now)).flat(Infinity).filter(Boolean);
@@ -203,8 +206,8 @@ function render() {
   parts.shell.classList.toggle('listing', Boolean(listing && viewer && !now.relative));
   drawTree();
   if (moved && currentRoute !== undefined && !ctx.demo) parts.panel.querySelector('h2')?.focus({ preventScroll: true });
-  parts.tabs.replaceChildren(...[['', 'Build', 'people', 'build'], ['titles', 'Titles', 'words', 'titles'], ['share', 'Share', 'share', 'share'], ['poster', 'Poster', 'poster', 'poster']]
-    .map(([to, label, picture, name]) => el('a', { href: ctx.link(to), 'aria-current': name === page ? 'page' : null }, icon(picture), label)));
+  const items = ctx.canEdit ? [['look', 'Look', 'look'], ['share', 'Share', 'share']] : [['poster', 'Poster', 'poster']];
+  parts.menu.replaceChildren(...items.map(([to, label, picture]) => el('a', { href: ctx.link(to), 'aria-current': to === page ? 'page' : null }, icon(picture), label)));
   parts.title.textContent = ctx.family.title;
   currentRoute = route;
 }
@@ -237,11 +240,11 @@ async function getJson(path) {
 async function start() {
   document.title = config.name;
   if (area === 'privacy') { app.replaceChildren(...privacyScreen()); return; }
-  const family = ctx.id ? loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }) : getJson('/data/demo-family.json').then((f) => ({ family: { titles: [], title: '', ...f } }));
-  let languages;
-  [{ family: saved, version }, ...languages] = await Promise.all([family, ...config.languages.map((x) => getJson(`/data/titles/${x}.json`))]);
+  const family = ctx.id ? loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }) : getJson(cultures[0].sample.path).then((f) => ({ family: { titles: [], title: '', style: 'garden', ...f } }));
+  ({ family: saved, version } = await family);
+  const wanted = saved.languages ?? cultures[0].languages;
   // A family sees the languages it was made with.
-  ctx.languages = languages.filter((l) => (saved.languages ?? config.languages).includes(l.id));
+  ctx.languages = await Promise.all(cultureOf(wanted).languages.filter((x) => wanted.includes(x)).map((x) => getJson(`/data/titles/${x}.json`)));
   ctx.family = saved;
   ctx.style = STYLES[saved.style] ? saved.style : 'clean';
   // Names are measured to fit, so wait for the lettering, but not for long.
@@ -255,7 +258,7 @@ async function start() {
     app.replaceChildren(...homePage(ctx, parts.shell).filter(Boolean));
   } else {
     document.body.classList.add('full');
-    app.replaceChildren(el('header', { cls: `nav${ctx.canEdit ? ' editing' : ''}` }, brand(), parts.title, ctx.canEdit ? parts.tabs : linkButton('Poster', ctx.link('poster'))), parts.shell);
+    app.replaceChildren(el('header', { cls: 'nav' }, brand(), parts.title, parts.menu), parts.shell);
   }
   addEventListener('hashchange', () => {
     // A different link pasted into the same tab.

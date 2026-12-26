@@ -23,6 +23,7 @@ const ICONS = {
   tree: '<path d="M12 8v4M6 16v-1.500Q6 12 8.500 12h7Q18 12 18 14.500V16"/><circle cx="12" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>', share: '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 13v5.500Q5 20 6.500 20h11q1.500 0 1.500-1.500V13"/>',
   poster: '<path d="M7 9V4h10v5M7 17H4.500Q4 17 4 16.500v-6Q4 9 5.500 9h13q1.500 0 1.500 1.500v6q0 .5-.5.5H17M7 14h10v6H7z"/>', people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20q.5-6 6.500-6t6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500q3 1 3.500 5.500"/>',
+  look: '<circle cx="12" cy="12" r="2"/><path d="M12 10c-3-2-2.500-6 0-7 2.500 1 3 5 0 7zM14 12c2-3 6-2.500 7 0-1 2.500-5 3-7 0zM12 14c3 2 2.500 6 0 7-2.500-1-3-5 0-7zM10 12c-2 3-6 2.500-7 0 1-2.500 5-3 7 0z"/>',
   words: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
 };
 export function icon(name) {
@@ -100,3 +101,8 @@ export function copyButton(label, text) {
 export const whatsApp = (label, text) => el('a', {
   cls: 'button main', href: `https://wa.me/?text=${encodeURIComponent(text)}`, target: '_blank', rel: 'noopener noreferrer',
 }, label);
+
+// Two or three choices side by side, with one always on.
+export const segment = (label, options, chosen, onpick) => el('div', { cls: 'segment', role: 'group', 'aria-label': label },
+  options.map(([value, name]) => el('button', { type: 'button', 'aria-pressed': String(value === chosen), onclick: () => onpick(value) }, name)));
+export const languageSwitch = (ctx) => ctx.languages.length > 1 && segment('Language', ctx.languages.map((l) => [l.id, l.name]), ctx.language.id, ctx.setLanguage);

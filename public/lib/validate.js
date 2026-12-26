@@ -1,6 +1,6 @@
 // Checks a family before it is saved and again when it is opened. Only the fields
 // listed here are kept. The server cannot do this, because it cannot read families.
-import { config } from '../config.js';
+import { cultures } from '../config.js';
 
 // The layout of a saved family. Raise it when a change would be lost or misread by
 // an older page, and teach cleanFamily to read every earlier number.
@@ -35,7 +35,7 @@ export function cleanFamily(input) {
   const kind = input.kind ?? 'family';
   // Saved by a newer page than this one. Opening it here could lose what is new.
   check(Number.isInteger(bundle) && bundle >= 1 && bundle <= BUNDLE_VERSION && KINDS.includes(kind), 'This family was made with a newer version of the site. Please close this page and open the link again.');
-  const languages = [...new Set(list(input.languages ?? config.languages))];
+  const languages = [...new Set(list(input.languages ?? cultures[0].languages))];
   check(languages.length >= 1 && languages.length <= 10 && languages.every((l) => ID.test(l)), 'Something in this family is not in the right form.');
 
   const people = list(input.people).map((p) => {

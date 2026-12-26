@@ -1,12 +1,14 @@
 // Beside the tree, for the person with the private edit link: add people, answer questions, share.
 import { config } from '../config.js';
-import { indexFamily, findRelation, describeInEnglish, isOlder } from '../lib/kinship.js';
+import { indexFamily, describeInEnglish, isOlder } from '../lib/kinship.js';
 import {
   ROLES, visible, rolesFor, spousesOf, childrenWithOneParent, addRelative, changePerson,
   removePerson, linkCouple, unlinkCouple, openQuestions, setAgeOrder, setSex,
 } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
-import { nameGrid } from './family.js';
+import { STYLES, stillTree, svg } from '../tree/draw.js';
+import { layoutFamily } from '../tree/layout.js';
+import { titleFor, titleForm, treeLabel } from './family.js';
 import { rememberFamily } from '../store.js';
 import {
   el, button, linkButton, panel, field, textInput, choices, checkbox, orderSelect, orderHint, form, copyButton, whatsApp, head, avatar, icon,
@@ -26,18 +28,29 @@ function freeName(ctx, value, except) {
 // ---------- The whole family ----------
 export function buildPanel(ctx) {
   const people = visible(ctx.family);
-  const index = indexFamily(ctx.family);
-  const title = textInput('family-title', ctx.family.title, { placeholder: 'For example, The Tan family' });
   return [
-    head(ctx.family.title || 'Your family', { sub: people.length === 1 ? '1 person so far' : `${people.length} people` }),
+    head(ctx.family.title || 'Your family', { sub: people.length === 1 ? '1 person so far' : `${people.length} people. Titles are what ${ctx.speaker.name} would say.` }),
     ctx.notice(),
-    el('p', { cls: 'tip' }, 'Tap anyone on the tree to add their relatives or change their details.'),
-    questions(ctx, index),
-    !ctx.linkSaved && people.length > 1 && keepLink(ctx),
-    el('details', { cls: 'block', open: !ctx.family.title && people.length > 3 }, el('summary', {}, 'Name this tree'),
-      form(() => ctx.save({ ...ctx.family, title: cleanText(title.value, 'family name') }, 'Saved.'), 'Save name', field('Shown at the top of the page and on the poster', title))),
-    el('details', { cls: 'block' }, el('summary', {}, 'Find someone by name'), nameGrid(ctx, (p) => `person/${p.id}`)),
-    people.length > 1 && linkButton('Share with the family', ctx.link('share'), 'main wide'),
+    questions(ctx, indexFamily(ctx.family)) ?? (!ctx.linkSaved && people.length > 1 && keepLink(ctx)),
+    el('p', {}, 'Tap anyone to add their family.'),
+  ];
+}
+
+// ---------- How it looks ----------
+export function lookPanel(ctx) {
+  const layout = layoutFamily(ctx.family);
+  const title = textInput('family-title', ctx.family.title, { placeholder: 'For example, The Tan family' });
+  const looks = el('div', { cls: 'grid' }, Object.entries(STYLES).map(([id, s]) => {
+    const { root, box } = stillTree(ctx.family, layout, id, { viewer: ctx.speaker.id, label: treeLabel(ctx, ctx.speaker.id, ctx.language) });
+    const picture = svg('svg', { viewBox: `${box.x} ${box.y} ${box.width} ${box.height}`, 'aria-hidden': 'true' });
+    picture.append(root);
+    return el('label', { cls: 'look' }, el('input', { type: 'radio', name: 'style', value: id, checked: id === ctx.style, onchange: () => ctx.setStyle(id) }), el('span', { cls: 'preview', 'data-look': id }, picture), el('b', {}, s.name));
+  }));
+  return [
+    head('Look', { sub: 'What the whole family will see.', back: ctx.link(''), backLabel: 'Done' }),
+    ctx.notice(),
+    looks,
+    form(() => ctx.save({ ...ctx.family, title: cleanText(title.value, 'family name') }, 'Saved.'), 'Save name', field('Name of the tree', title)),
   ];
 }
 
@@ -86,8 +99,8 @@ function questions(ctx, index) {
 // ---------- One person ----------
 export function personPanel(ctx, person) {
   const { family } = ctx;
-  const first = visible(family)[0];
-  const relation = first !== person && findRelation(indexFamily(family), first.id, person.id);
+  const { speaker } = ctx;
+  const said = speaker !== person && titleFor(ctx, speaker, person);
   const spouses = spousesOf(family, person.id);
   const others = visible(family).filter((p) => p.id !== person.id && !spouses.includes(p));
 
@@ -107,47 +120,56 @@ export function personPanel(ctx, person) {
     button(`Yes, remove ${person.name}`, () => ctx.save(removePerson(family, person.id), `${person.name} has been removed.`, '').catch(() => {}), 'main'),
     button('No, keep', () => { sure.hidden = true; }));
 
+  const roles = rolesFor(family, person.id);
+  // One button for each kind of relative. Which one exactly is asked next.
+  const kinds = [['parent', 'Parent'], ['sibling', 'Brother or sister'], ['spouse', 'Husband or wife'], ['child', 'Child']].filter(([kind]) => roles.some((r) => ROLES[r].kind === kind));
+
   return [
-    head(person.name, { sub: relation ? describeInEnglish(relation, `${first.name}’s`) : person === first ? 'Started this tree' : 'Not linked yet', picture: avatar(person, { size: 'large' }), back: ctx.link(''), backLabel: 'Done' }),
+    head(person.name, { sub: said ? (said.relation ? describeInEnglish(said.relation, `${speaker.name}’s`) : 'Not linked yet') : `Titles are in ${person.name}’s words`, picture: avatar(person, { side: said ? said.side : 'you', size: 'large' }), back: ctx.link(''), backLabel: 'Done' }),
     ctx.notice(),
-    panel(`Add ${person.name}’s…`, el('div', { cls: 'roles' }, rolesFor(family, person.id).map((role) => el('a', { cls: 'role', href: ctx.link(`add/${person.id}/${role}`) },
-      icon('plus'), ROLES[role].label)))),
-    el('details', { cls: 'block' }, el('summary', {}, `Change ${person.name}’s details`), details),
-    spouses.map((s) => el('p', { cls: 'married' }, `Married to ${s.name || 'someone not named'} `, button('Not a couple', () => ctx.save(unlinkCouple(family, person.id, s.id), 'They are no longer shown as a couple.').catch(() => {}), 'plain'))),
-    !spouses.length && others.length > 0 && el('details', { cls: 'block' }, el('summary', {}, 'Married to someone already here?'),
-      form(() => ctx.save(linkCouple(family, person.id, partner.value), 'Saved.'), 'Link as a couple', field('Husband or wife', partner))),
-    visible(family).length > 1 && el('div', {}, button(`Remove ${person.name}`, () => { sure.hidden = false; sure.scrollIntoView({ block: 'nearest' }); }, 'plain'), sure),
+    panel(`Add to ${person.name}’s family`, el('div', { cls: 'roles' }, kinds.map(([kind, label]) => el('a', { cls: 'role', href: ctx.link(`add/${person.id}/${kind}`) }, icon('plus'), label)))),
+    said && el('section', { cls: 'block said' }, el('h3', {}, `${speaker.name} says`), said.parts, said.relation && titleForm(ctx, said.relation, speaker, person, said.result)),
+    el('details', { cls: 'block' }, el('summary', {}, `Edit ${person.name}`), details,
+      spouses.map((s) => el('p', { cls: 'married' }, `Married to ${s.name || 'someone not named'} `, button('Not a couple', () => ctx.save(unlinkCouple(family, person.id, s.id), 'They are no longer shown as a couple.').catch(() => {}), 'plain'))),
+      !spouses.length && others.length > 0 && el('details', { cls: 'block' }, el('summary', {}, 'Married to someone already here?'),
+        form(() => ctx.save(linkCouple(family, person.id, partner.value), 'Saved.'), 'Link as a couple', field('Husband or wife', partner))),
+      visible(family).length > 1 && el('div', {}, button(`Remove ${person.name}`, () => { sure.hidden = false; sure.scrollIntoView({ block: 'nearest' }); }, 'plain'), sure)),
+    said && button(`See the tree as ${person.name}`, () => ctx.setSpeaker(person.id), 'wide'),
   ];
 }
 
 // ---------- Add someone ----------
-export function addPanel(ctx, person, role) {
+export function addPanel(ctx, person, kind) {
   const { family } = ctx;
-  const { label, kind } = ROLES[role];
+  const roles = rolesFor(family, person.id).filter((r) => ROLES[r].kind === kind);
+  const what = { parent: 'parent', sibling: 'brother or sister', spouse: 'husband or wife', child: 'child' }[kind];
+  const only = roles.length === 1 && roles[0];
   const name = textInput('name', '', { autocapitalize: 'words' });
   const order = orderSelect('order', null);
   const showsOrder = kind === 'sibling' || kind === 'child';
   const ownOrder = kind === 'sibling' && !person.birthOrder ? orderSelect('own-order', null) : null;
   const also = kind === 'spouse' ? childrenWithOneParent(family, person.id) : kind === 'child' ? spousesOf(family, person.id) : [];
-  const nameOf = (p) => p.name || 'the other parent';
 
   return [
-    head(`${person.name}’s ${label.toLowerCase()}`, { back: ctx.link(`person/${person.id}`), backLabel: 'Cancel' }),
+    head(`${person.name}’s ${only ? ROLES[only].label.toLowerCase() : what}`, { back: ctx.link(`person/${person.id}`), backLabel: 'Cancel' }),
     ctx.notice(),
     form(async (f) => {
+      const role = only || new FormData(f).get('role');
+      if (!role) throw new Error(`Please choose ${roles.map((r) => ROLES[r].label.toLowerCase()).join(' or ')}.`);
       const base = ownOrder && ownOrder.value ? changePerson(family, person.id, { name: person.name, sex: person.sex, birthOrder: orNull(ownOrder) }) : family;
       const value = freeName(ctx, name.value);
       const ticked = [...f.querySelectorAll('input[name=also]:checked')].map((i) => i.value);
       const { family: next } = addRelative(base, person.id, role, { name: value, birthOrder: showsOrder ? orNull(order) : null, also: ticked });
       await ctx.save(next, `Added ${value}.`, `person/${person.id}`);
-    }, `Add ${label.toLowerCase()}`,
-    field('Name or nickname', name, 'Use the name the family knows.'),
+    }, 'Add',
+    !only && choices('role', 'Who are you adding?', roles.map((r) => [r, ROLES[r].label])),
+    field('Name or nickname', name),
     showsOrder && field('Birth order', order, orderHint),
     ownOrder && field(`${person.name}’s birth order`, ownOrder),
     also.length > 0 && el('fieldset', { cls: 'field' },
       el('legend', {}, kind === 'spouse' ? 'Also a parent of' : 'The other parent is'),
-      also.map((p) => checkbox(p.id, nameOf(p), true))),
-    kind === 'sibling' && el('p', { cls: 'soft' }, 'This means the same mum and dad. For a half brother or sister, tap the parent they share and add a son or daughter.')),
+      also.map((p) => checkbox(p.id, p.name || 'the other parent', true))),
+    kind === 'sibling' && el('p', { cls: 'soft' }, 'Half brother or sister? Add them as a child of the parent they share.')),
   ];
 }
 
@@ -159,21 +181,19 @@ export function sharePanel(ctx) {
     button('Yes, delete everything', () => ctx.remove((message) => { problem.textContent = message; }), 'main'),
     button('No, keep it', () => { sure.hidden = true; }));
   return [
-    head('Share', { sub: 'They tap their own name. No download and no sign-up.', back: ctx.link(''), backLabel: 'Done' }),
+    head('Share', { sub: 'They tap their own name. No download, no sign-up.', back: ctx.link(''), backLabel: 'Done' }),
     ctx.notice(),
-    panel(null,
-      el('p', { cls: 'link' }, ctx.viewUrl),
-      el('div', { cls: 'stack' },
-        whatsApp('Share on WhatsApp', `${config.familyDescription}\n${ctx.viewUrl}`),
-        copyButton('Copy the link', ctx.viewUrl),
-        el('a', { cls: 'button', href: ctx.viewUrl, target: '_blank', rel: 'noopener noreferrer' }, 'See what they will see'),
-        linkButton('Print, PDF or picture', ctx.link('poster'))),
-      el('p', { cls: 'tip' }, 'Anyone who has this link can see the names and how everyone is related. They cannot change anything.')),
-    panel('Your private edit link',
+    el('div', { cls: 'stack' },
+      whatsApp('Share on WhatsApp', `${config.familyDescription}\n${ctx.viewUrl}`),
+      copyButton('Copy the link', ctx.viewUrl),
+      linkButton('Print or save a poster', ctx.link('poster'))),
+    el('p', { cls: 'soft' }, 'Anyone with this link can see the names and how everyone is related. They cannot change anything. ',
+      el('a', { cls: 'inline', href: ctx.viewUrl, target: '_blank', rel: 'noopener noreferrer' }, 'See what they will see')),
+    el('details', { cls: 'block' }, el('summary', {}, 'Your private edit link'),
       el('p', {}, 'Keep this for yourself. Anyone who has it can change or delete the tree. If you lose it, we cannot send you a new one.'),
       el('div', { cls: 'stack' }, saveLinkButtons(ctx))),
-    panel('Delete this tree',
+    el('details', { cls: 'block' }, el('summary', {}, 'Delete this tree'),
       el('p', {}, 'Removes everything from the site straight away. Our host’s backups can keep a scrambled copy for up to 30 days.'),
-      button('Delete this tree', () => { sure.hidden = false; sure.scrollIntoView({ block: 'nearest' }); }, 'plain'), sure, problem),
+      button('Delete', () => { sure.hidden = false; sure.scrollIntoView({ block: 'nearest' }); }), sure, problem),
   ];
 }
