@@ -16,14 +16,14 @@ const inEnglish = (rule) => rule.paths.map((p) => p.split(' ').map((t) => WORDS[
 const root = new URL('../', import.meta.url);
 let page = `# Titles for review
 
-You are checking the words Chinese families in Singapore and Malaysia use for their relatives. Everything below is an unchecked draft.
+You are checking the words families use for their relatives: ${cultures.map((c) => `${c.name} (${c.people})`).join('; ')}. Everything below is an unchecked draft.
 
-For each row, decide whether it is right for everyday speech in Singapore and Malaysia, not textbook or mainland usage. Look for:
+For each row, decide whether it is right for everyday speech in those families, not textbook usage. Look for:
 
 1. The wrong word for that relationship
-2. Characters, pinyin or Hokkien romanisation (Pe̍h-ōe-jī) that do not match each other, including tones
+2. Writing and romanisation that do not match each other: tones in pinyin and Hokkien Pe̍h-ōe-jī, everyday English spelling in Hindi
 3. Hokkien "everyday spelling" that a Singaporean or Malaysian would not recognise
-4. A missing alternative that many families use, and whether it is Singapore, Penang or southern Malaysia usage
+4. A missing alternative that many families use, and where it is used: Singapore, Penang or southern Malaysia; or which part of India
 5. Greetings that sound unnatural, or are wrong for that person's age and position
 
 Reply only with rows that need a change: row number, what is wrong, your correction, how sure you are (high, medium or low), and a source if you have one. If you are not sure, say so. Do not invent sources. Finish with the row numbers you could not judge.
@@ -33,7 +33,7 @@ Reply only with rows that need a change: row number, what is wrong, your correct
 
 for (const id of cultures.flatMap((c) => c.languages)) {
   const language = JSON.parse(await readFile(new URL(`public/data/titles/${id}.json`, root)));
-  const code = language.name[0];
+  const code = language.code ?? language.name[0];
   const hasSpelling = language.titles.some((t) => t.say);
   page += `\n## ${language.name} titles\n\n${table(
     ['Row', 'Speaker’s…', 'Title', 'Romanisation', ...(hasSpelling ? ['Everyday spelling'] : []), 'With a number', 'Alternatives', 'Called by name'],
@@ -43,7 +43,7 @@ for (const id of cultures.flatMap((c) => c.languages)) {
       (t.alternatives ?? []).map((a) => `${a.text} ${a.roman}${a.note ? ` (${a.note})` : ''}`).join('; '),
       t.useName ? 'yes' : '',
     ]),
-  )}\n\nNumbers used in place of {n}: ${language.numbers.map((n) => `${n.text} ${n.roman}`).join(', ')}\n`;
+  )}\n${language.numbers.length ? `\nNumbers used in place of {n}: ${language.numbers.map((n) => `${n.text} ${n.roman}`).join(', ')}\n` : ''}`;
 
   const greetings = Object.entries(language.greetings).flatMap(([occasion, set]) => Object.entries(set).map(([who, g]) => [occasion, who, g]));
   page += `\n## ${language.name} greetings\n\n{who} is the title, or the name for people called by name.\n\n${table(

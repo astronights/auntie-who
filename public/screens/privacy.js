@@ -12,7 +12,7 @@ export function privacyScreen() {
     el('main', { cls: 'reading' }, el('h1', { tabindex: '-1' }, 'Your privacy'),
       panel('What we save',
         p('When someone makes a family page, we save:'),
-        list('The name or nickname typed for each person', 'Whether they are male or female', 'Who their parents, husband or wife are', 'Birth order, and who is older than whom', 'The page’s title, look and languages, and any titles the family has changed'),
+        list('The name or nickname typed for each person', 'Whether they are male or female', 'Who their parents, husband or wife are', 'Birth order, and who is older than whom', 'The family’s name, culture and look, and any titles you have changed'),
         p('We use this only to show each person what to call everyone.'),
         p('We never ask for birthdays, phone numbers, addresses, emails or photos. Please don’t type them in. For children, a nickname is best.')),
       panel('Who can see it',

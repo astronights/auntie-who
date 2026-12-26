@@ -20,6 +20,12 @@ export const SIDES = {
   plain: { disc: '#a3121b', soft: '#fbe9e9', deep: '#7a0b13', bright: '#f3c65f' }, // before anyone is speaking
   none: { disc: '#77717a', soft: '#efedf0', deep: '#4a454d', bright: '#b9c1ce' },
 };
+// Each culture has its own seal colour and flowers.
+const theme = { petals: 5, flowers: ['#d2374b', '#efa3b0'] };
+export function useTheme({ seal, petals, flowers }) {
+  SIDES.plain.disc = seal;
+  Object.assign(theme, { petals, flowers });
+}
 const YOU = '#c4141f';
 const GOLD = '#d9a441';
 const INK = '#241a1c';
@@ -44,7 +50,7 @@ function fit(value, size, weight, width, family) {
 }
 
 export const SANS = 'Figtree, system-ui, sans-serif';
-export const KAI = '"Title Kai", "Kaiti SC", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+export const TITLE = '"Title Kai", "Title Devanagari", "Kaiti SC", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
 export const ROMAN = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
@@ -53,12 +59,17 @@ function sealLines(words) {
   const letters = [...words];
   // Scripts written in square characters stack well. Everything else is set as words.
   if (!/^[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+$/u.test(words)) {
-    const lines = words.split(' ').length > 1 && letters.length > 5 ? [words.slice(0, words.lastIndexOf(' ')), words.slice(words.lastIndexOf(' ') + 1)] : [words];
-    return { lines, size: Math.min(20, 92 / Math.max(...lines.map((l) => l.length))), font: SANS };
+    const cutAt = words.lastIndexOf(' ');
+    const lines = cutAt > 0 && letters.length > 5 ? [words.slice(0, cutAt), words.slice(cutAt + 1)] : [words];
+    const font = /^[\x20-\x7e]+$/.test(words) ? SANS : TITLE;
+    canvas ??= document.createElement('canvas').getContext('2d');
+    canvas.font = `600 20px ${font}`;
+    const widest = Math.max(...lines.map((l) => canvas.measureText(l).width));
+    return { lines, size: Math.min(lines.length > 1 ? 18 : 24, 20 * 57 / widest), font };
   }
-  if (letters.length <= 3) return { lines: [words], size: [36, 36, 28, 20][letters.length], font: KAI };
+  if (letters.length <= 3) return { lines: [words], size: [36, 36, 28, 20][letters.length], font: TITLE };
   const half = Math.ceil(letters.length / 2);
-  return { lines: [letters.slice(0, half).join(''), letters.slice(half).join('')], size: Math.min(21, 54 / half), font: KAI };
+  return { lines: [letters.slice(0, half).join(''), letters.slice(half).join('')], size: Math.min(21, 54 / half), font: TITLE };
 }
 
 // The round seal each person is drawn as.
@@ -67,7 +78,7 @@ export function seal(words, { fill, ring, ink = '#fff', plain = false }) {
   g.append(svg('circle', { r: 38, fill: 'none', stroke: ring, 'stroke-width': 1.6 }), svg('circle', { r: 34, fill }));
   const { lines, size, font } = plain ? { lines: [words], size: [...words].length > 1 ? 18 : 27, font: SANS } : sealLines(words);
   const word = svg('g', { class: 'title' });
-  lines.forEach((line, i) => word.append(text(line, { y: size * (font === KAI ? 0.35 : 0.34) + (i - (lines.length - 1) / 2) * size * 1.12, 'font-size': size, 'font-weight': font === KAI ? 700 : 600, fill: ink, 'font-family': font })));
+  lines.forEach((line, i) => word.append(text(line, { y: size * (font === TITLE ? 0.35 : 0.34) + (i - (lines.length - 1) / 2) * size * 1.12, 'font-size': size, 'font-weight': 600, fill: ink, 'font-family': font })));
   g.append(word);
   return g;
 }
@@ -221,9 +232,12 @@ export function rootsOf(layout) {
   return roots;
 }
 
-const PETALS = [0, 1, 2, 3, 4].map((i) => [Math.sin(i * 1.2566) * 5, -Math.cos(i * 1.2566) * 5]);
 function flower(x, y, size, fill) {
-  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(x * 7) % 72}) scale(${size})">${PETALS.map(([a, b]) => `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="4.300" fill="${fill}"/>`).join('')}<circle r="2" fill="${GOLD}"/></g>`;
+  const ring = (n, d, r) => Array.from({ length: n }, (_, i) => `<circle cx="${(Math.sin(i * 2 * Math.PI / n) * d).toFixed(1)}" cy="${(-Math.cos(i * 2 * Math.PI / n) * d).toFixed(1)}" r="${r}" fill="${fill}"/>`).join('');
+  // Five petals make a blossom. More make a marigold, with a second ring inside.
+  const petals = theme.petals === 5 ? `${ring(5, 5, 4.3)}<circle r="2" fill="${GOLD}"/>`
+    : `${ring(theme.petals, 6.4, 2.9)}<circle r="6" fill="${fill}"/><circle r="4.200" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/><circle r="1.800" fill="#a8450c"/>`;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(x * 7) % 72}) scale(${size})">${petals}</g>`;
 }
 
 // The garden the 3D tree stands in: a moon gate behind, a round lawn below, and flowers
@@ -240,7 +254,7 @@ function moonGarden(layout) {
   back.append(lawn, path);
   const front = svg('g', { 'aria-hidden': 'true' });
   const bits = [];
-  const bloom = (into, place, size, i) => { const node = svg('g', {}, flower(0, 0, 1, i % 2 ? '#d2374b' : '#efa3b0')); into.append(node); bits.push({ node, place, size }); };
+  const bloom = (into, place, size, i) => { const node = svg('g', {}, flower(0, 0, 1, theme.flowers[i % 2 ? 0 : 1])); into.append(node); bits.push({ node, place, size }); };
   const each = Math.max(2, Math.min(6, Math.floor(130 / layout.spots.size)));
   let i = 0;
   for (const [id, s] of layout.spots) {
@@ -282,7 +296,7 @@ export function drawScenery(layout, style, at) {
   const g = svg('g', { 'aria-hidden': 'true' });
   if (style === 'garden') {
     const floor = layout.height + FOOT + 44;
-    const [red, pink] = ['#d2374b', '#efa3b0'];
+    const [strong, light] = theme.flowers;
     let trunks = '';
     let flowers = '';
     let i = 0;
@@ -295,14 +309,14 @@ export function drawScenery(layout, style, at) {
         i += 1;
         const a = -Math.PI * (0.12 + 0.76 * (((i * 0.618) % 1)));
         const d = 42 + (i % 3) * 7;
-        flowers += flower(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, i % 3 ? 1 : 0.7, i % 2 ? red : pink);
+        flowers += flower(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, i % 3 ? 1 : 0.7, i % 2 ? strong : light);
       }
     }
     for (const group of layout.groups) {
       const [a, b] = [at(group.parents[0]), at(group.parents.at(-1))];
       const x = (a.x + b.x) / 2;
       const y = a.y - 52;
-      flowers += flower(x - 9, y, 1, red) + flower(x + 10, y - 12, 0.75, pink);
+      flowers += flower(x - 9, y, 1, strong) + flower(x + 10, y - 12, 0.75, light);
     }
     // Families with no one older above them grow from the ground.
     for (const [id, partner] of rootsOf(layout)) {

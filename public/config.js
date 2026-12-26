@@ -3,7 +3,7 @@ export const config = {
   // Working name. This is the only place the name is written.
   name: 'What do I call you?',
   // Shown under the name when a link is shared, for example in WhatsApp.
-  description: 'See what to call everyone in the family, in Mandarin and Hokkien.',
+  description: 'See what to call everyone in the family, in Mandarin, Hokkien or Hindi.',
   familyDescription: 'Tap your name to see what to call everyone in our family.',
   // Shown to everyone in the privacy notice. Chosen by the owner.
   contact: 'shubhankar.a31@gmail.com',
@@ -15,14 +15,37 @@ export const config = {
 export const cultures = [
   {
     id: 'chinese',
+    name: 'Chinese',
     // Title languages, in the order they are shown. Each one is a file in data/titles/.
     languages: ['zh', 'nan'],
     // The family on the front page, and who is speaking when it opens.
     sample: { path: '/data/demo-family.json', speaker: 'ryan' },
+    // An example for the box that asks for the family's name.
+    familyName: 'The Tan family',
+    // The seals before anyone is speaking, and the flowers. The page colours and pattern
+    // are in styles.css under the same id.
+    theme: { seal: '#a3121b', petals: 5, flowers: ['#d2374b', '#efa3b0'] },
+    font: '/fonts/kai.woff2',
+    // Who the review sheet is about.
+    people: 'Chinese families in Singapore and Malaysia',
     // Which greetings to show, in order. Each language file has a set for each occasion.
     occasions: [
       { id: 'everyday', label: 'Any day' },
       { id: 'cny', label: 'Chinese New Year' },
+    ],
+  },
+  {
+    id: 'hindi',
+    name: 'Hindi',
+    languages: ['hi'],
+    sample: { path: '/data/demo-family-hindi.json', speaker: 'aarav' },
+    familyName: 'The Sharma family',
+    theme: { seal: '#8a1550', petals: 9, flowers: ['#e58a12', '#f4bd45'] },
+    font: '/fonts/devanagari.woff2',
+    people: 'Hindi-speaking Indian families, in India and abroad',
+    occasions: [
+      { id: 'everyday', label: 'Any day' },
+      { id: 'diwali', label: 'Diwali' },
     ],
   },
 ];

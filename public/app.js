@@ -7,14 +7,14 @@
 // Keys come after # because browsers never send that part to a server.
 import { config, cultures, cultureOf } from './config.js';
 import { answerFact } from './lib/kinship.js';
-import { setAgeOrder, setSex, visible } from './lib/edit.js';
+import { setAgeOrder, setSex, visible, familyName } from './lib/edit.js';
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
-import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily } from './store.js';
-import { STYLES } from './tree/draw.js';
+import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
+import { STYLES, TITLE, useTheme } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
-import { buildPanel, lookPanel, personPanel, addPanel, sharePanel } from './screens/edit.js';
+import { buildPanel, settingsPanel, personPanel, addPanel, sharePanel } from './screens/edit.js';
 import { posterScreen } from './screens/poster.js';
 import { homePage, newPage, brand } from './screens/home.js';
 import { privacyScreen } from './screens/privacy.js';
@@ -51,6 +51,21 @@ const ctx = {
   get language() { return ctx.languages.find((l) => l.id === ctx.languageId) ?? ctx.languages[0]; },
   setLanguage(languageId) { ctx.languageId = languageId; render(); },
   setStyle: chooseStyle,
+  get culture() { return cultureOf(ctx.languages.map((l) => l.id)); },
+  // The front page has a made-up family for each culture.
+  async showSample(cultureId) {
+    const { sample, languages } = cultures.find((c) => c.id === cultureId);
+    const family = await getJson(sample.path);
+    await useLanguages(languages);
+    saved = { titles: [], title: '', style: 'garden', languages, ...family };
+    ctx.family = saved;
+    answers = [];
+    // Someone who looked at this sample probably wants the same for their own family.
+    setStart({ ...getStart(), culture: cultureId });
+    history.replaceState(null, '', location.pathname);
+    app.replaceChildren(...homePage(ctx, parts.shell).filter(Boolean));
+    render();
+  },
   link: (route) => `#${ctx.key ? `${ctx.key}/` : ''}${route}`,
   render,
   notice: () => message && el('p', { cls: 'good', role: 'status' }, message),
@@ -60,20 +75,23 @@ const ctx = {
 
   // Saves to the server first, and only then shows the change.
   // One at a time, so quick taps cannot trip over each other.
+  // `next` is the whole family, or a function that changes the latest one.
   async save(next, done, route) {
-    const turn = queue.then(() => saveFamily(id, ctx.key, next, version));
+    const turn = queue.then(() => saveFamily(id, ctx.key, typeof next === 'function' ? next({ ...saved, style: ctx.style }) : next, version));
     queue = turn.catch(() => {});
     try {
       ({ family: saved, version } = await turn);
     } catch (error) {
       if (error.status === 409) {
         ({ family: saved, version } = await loadFamily(id, { editKey: ctx.key }));
+        await useLanguages(saved.languages);
         ctx.family = saved;
       }
       message = error.message;
       if (error.status === 409 || !app.querySelector('.panel form')) render();
       throw error;
     }
+    await useLanguages(saved.languages);
     ctx.family = { ...saved, style: ctx.style };
     message = done;
     if (route !== undefined && ctx.link(route) !== location.hash) { keepMessage = true; location.replace(ctx.link(route)); } else render();
@@ -130,7 +148,7 @@ function buildShell() {
   tree = new Tree(canvas, { embedded: ctx.demo, onpick });
   // On a phone the front page's panel lies over the tree instead of below it.
   tree.covered = () => (getComputedStyle(panel).position === 'absolute' ? panel.offsetHeight - 10 : 0);
-  parts = { canvas, list, sheet, corner, zoom, panel, shell: el('div', { cls: `shell${ctx.demo ? ' embedded' : ''}` }, stage, panel), menu: el('nav', { cls: 'tabs' }), title: el('span', { cls: 'family-name' }) };
+  parts = { canvas, list, sheet, corner, zoom, panel, shell: el('div', { cls: `shell${ctx.demo ? ' embedded' : ''}` }, stage, panel), menu: el('nav', { cls: 'tabs' }), title: ctx.canEdit ? el('a', { cls: 'family-name', href: ctx.link('settings') }, el('span'), icon('pencil')) : el('span', { cls: 'family-name' }, el('span')) };
 }
 
 function onpick(personId) {
@@ -147,20 +165,20 @@ function readRoute() {
   if (word === 'poster') return { route, page: 'poster' };
   if (ctx.canEdit) {
     if (word === 'share') return { route, page: 'share' };
-    if (word === 'look') return { route, page: 'look' };
+    if (word === 'settings') return { route, page: 'settings' };
     if (word === 'person' && person(personId)) return { route, page: 'build', person: person(personId) };
     if (word === 'add' && person(personId) && ['parent', 'sibling', 'spouse', 'child'].includes(role)) return { route, page: 'build', person: person(personId), role };
     return { route, page: 'build' };
   }
   const [a, b] = route.split('--').map(person);
   if (a) return { route, page: 'titles', viewer: a, relative: b === a ? undefined : b };
-  if (ctx.demo && word !== 'who') return { route, page: 'titles', viewer: person(cultures[0].sample.speaker) };
+  if (ctx.demo && word !== 'who') return { route, page: 'titles', viewer: person(ctx.culture.sample.speaker) };
   return { route, page: 'titles' };
 }
 
 function panelFor({ page, viewer, relative, person, role }) {
   if (page === 'share') return sharePanel(ctx);
-  if (page === 'look') return lookPanel(ctx);
+  if (page === 'settings') return settingsPanel(ctx);
   if (page === 'build') return role ? addPanel(ctx, person, role) : person ? personPanel(ctx, person) : buildPanel(ctx);
   if (viewer && relative) return relativePanel(ctx, viewer, relative);
   return viewer ? viewerPanel(ctx, viewer) : whoPanel(ctx);
@@ -189,7 +207,7 @@ function render() {
   if (page !== 'poster') { poster.viewer = ctx.canEdit ? ctx.speaker.id : viewer?.id ?? poster.viewer; poster.back = page === 'titles' ? route : ''; }
 
   const printing = page === 'poster' && posterScreen(ctx, poster);
-  const listing = !printing && ctx.mode === 'list' && page !== 'look' && Boolean(ctx.canEdit || viewer);
+  const listing = !printing && ctx.mode === 'list' && page !== 'settings' && Boolean(ctx.canEdit || viewer);
   parts.canvas.hidden = Boolean(printing || listing);
   parts.zoom.hidden = parts.canvas.hidden;
   parts.list.hidden = !listing;
@@ -206,9 +224,10 @@ function render() {
   parts.shell.classList.toggle('listing', Boolean(listing && viewer && !now.relative));
   drawTree();
   if (moved && currentRoute !== undefined && !ctx.demo) parts.panel.querySelector('h2')?.focus({ preventScroll: true });
-  const items = ctx.canEdit ? [['look', 'Look', 'look'], ['share', 'Share', 'share']] : [['poster', 'Poster', 'poster']];
+  const items = ctx.canEdit ? [['share', 'Share', 'share']] : [['poster', 'Poster', 'poster']];
   parts.menu.replaceChildren(...items.map(([to, label, picture]) => el('a', { href: ctx.link(to), 'aria-current': to === page ? 'page' : null }, icon(picture), label)));
-  parts.title.textContent = ctx.family.title;
+  parts.title.firstChild.textContent = familyName(ctx.family);
+  if (ctx.canEdit) parts.title.setAttribute('aria-label', `${familyName(ctx.family)}. Change the name, culture or look`);
   currentRoute = route;
 }
 
@@ -237,19 +256,42 @@ async function getJson(path) {
   return response.json();
 }
 
+// Title files, voices, lettering and colours for one culture.
+const files = new Map();
+async function useLanguages(ids) {
+  const wanted = cultureOf(ids).languages.filter((x) => ids.includes(x));
+  if (wanted.join() === ctx.languages.map((l) => l.id).join()) return;
+  for (const x of wanted) if (!files.has(x)) files.set(x, await getJson(`/data/titles/${x}.json`));
+  ctx.languages = wanted.map((x) => files.get(x));
+  document.body.dataset.culture = ctx.culture.id;
+  useTheme(ctx.culture.theme);
+  // Names are measured to fit, so wait for the lettering, but not for long.
+  const words = ctx.languages.map((l) => l.titles[0].text).join('');
+  await Promise.race([Promise.all([document.fonts.load('700 15px Figtree', 'A'), document.fonts.load(`600 27px ${TITLE}`, words)]), new Promise((done) => { setTimeout(done, 1500); })]).catch(() => {});
+  for (const language of ctx.languages) {
+    if (ctx.voices.has(language.id)) continue;
+    ctx.voices.set(language.id, null);
+    watchVoice(language.speech, (voice) => {
+      ctx.voices.set(language.id, voice);
+      // Do not redraw while someone is filling in a form.
+      if (parts?.canvas.isConnected && readRoute().relative && !app.querySelector('details[open]')) render();
+    });
+  }
+}
+
 async function start() {
   document.title = config.name;
   if (area === 'privacy') { app.replaceChildren(...privacyScreen()); return; }
-  const family = ctx.id ? loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }) : getJson(cultures[0].sample.path).then((f) => ({ family: { titles: [], title: '', style: 'garden', ...f } }));
-  ({ family: saved, version } = await family);
-  const wanted = saved.languages ?? cultures[0].languages;
+  if (area === 'new') { app.replaceChildren(...newPage()); return; }
+  if (ctx.id) ({ family: saved, version } = await loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }));
+  else {
+    const { sample, languages } = cultures.find((c) => c.id === getStart()?.culture) ?? cultures[0];
+    saved = { titles: [], title: '', style: 'garden', languages, ...await getJson(sample.path) };
+  }
   // A family sees the languages it was made with.
-  ctx.languages = await Promise.all(cultureOf(wanted).languages.filter((x) => wanted.includes(x)).map((x) => getJson(`/data/titles/${x}.json`)));
+  await useLanguages(saved.languages);
   ctx.family = saved;
   ctx.style = STYLES[saved.style] ? saved.style : 'clean';
-  // Names are measured to fit, so wait for the lettering, but not for long.
-  await Promise.race([Promise.all(['700 15px Figtree', '27px "Title Kai"'].map((f) => document.fonts.load(f, 'A姑'))), new Promise((done) => { setTimeout(done, 1500); })]).catch(() => {});
-  if (area === 'new') { app.replaceChildren(...newPage(ctx)); return; }
 
   ctx.viewKey = ctx.canEdit ? await viewKeyFrom(ctx.key) : ctx.key;
   if (ctx.canEdit) rememberFamily({ id, key: ctx.key, name: visible(saved)[0]?.name });
@@ -266,13 +308,6 @@ async function start() {
     else render();
   });
   render();
-  for (const language of ctx.languages) {
-    watchVoice(language.speech, (voice) => {
-      ctx.voices.set(language.id, voice);
-      // Do not redraw while someone is filling in a form.
-      if (readRoute().relative && !app.querySelector('details[open]')) render();
-    });
-  }
 }
 
 const stop = (text) => app.replaceChildren(el('div', { cls: 'loading' }, el('p', { role: 'alert' }, text), linkButton('Go to the front page', '/', 'main')));

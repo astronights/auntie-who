@@ -1,13 +1,13 @@
 # Titles for review
 
-You are checking the words Chinese families in Singapore and Malaysia use for their relatives. Everything below is an unchecked draft.
+You are checking the words families use for their relatives: Chinese (Chinese families in Singapore and Malaysia); Hindi (Hindi-speaking Indian families, in India and abroad). Everything below is an unchecked draft.
 
-For each row, decide whether it is right for everyday speech in Singapore and Malaysia, not textbook or mainland usage. Look for:
+For each row, decide whether it is right for everyday speech in those families, not textbook usage. Look for:
 
 1. The wrong word for that relationship
-2. Characters, pinyin or Hokkien romanisation (Pe̍h-ōe-jī) that do not match each other, including tones
+2. Writing and romanisation that do not match each other: tones in pinyin and Hokkien Pe̍h-ōe-jī, everyday English spelling in Hindi
 3. Hokkien "everyday spelling" that a Singaporean or Malaysian would not recognise
-4. A missing alternative that many families use, and whether it is Singapore, Penang or southern Malaysia usage
+4. A missing alternative that many families use, and where it is used: Singapore, Penang or southern Malaysia; or which part of India
 5. Greetings that sound unnatural, or are wrong for that person's age and position
 
 Reply only with rows that need a change: row number, what is wrong, your correction, how sure you are (high, medium or low), and a source if you have one. If you are not sure, say so. Do not invent sources. Finish with the row numbers you could not judge.
@@ -238,3 +238,133 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | HG6 | Chinese New Year | parents’ generation | {who}，恭喜发财，身体健康！ | {who}, kiong-hí hoat-châi, sin-thé kiān-khong! | Wishing you prosperity and good health! |
 | HG7 | Chinese New Year | older people in the speaker’s generation | {who}，恭喜发财！ | {who}, kiong-hí hoat-châi! | Wishing you prosperity! |
 | HG8 | Chinese New Year | anyone called by name | {who}，恭喜发财！ | {who}, kiong-hí hoat-châi! | Wishing you prosperity! |
+
+## Hindi titles
+
+| Row | Speaker’s… | Title | Romanisation | With a number | Alternatives | Called by name |
+| --- | --- | --- | --- | --- | --- | --- |
+| HI1 | father | पापा | Papa |  | पिताजी Pitaji (more formal); बाबूजी Babuji (older style) |  |
+| HI2 | mother | मम्मी | Mummy |  | माँ Maa |  |
+| HI3 | husband | पति | pati |  |  | yes |
+| HI4 | wife | पत्नी | patni |  | बीवी biwi | yes |
+| HI5 | son | बेटा | beta |  |  | yes |
+| HI6 | daughter | बेटी | beti |  |  | yes |
+| HI7 | son’s wife | बहू | bahu |  |  | yes |
+| HI8 | daughter’s husband | दामाद | damaad |  | जमाई jamai | yes |
+| HI9 | older brother | भैया | Bhaiya |  | भाई साहब Bhai sahab (more formal) |  |
+| HI10 | younger brother | भाई | bhai |  |  | yes |
+| HI11 | older sister | दीदी | Didi |  | जीजी Jiji (in some regions) |  |
+| HI12 | younger sister | बहन | behen |  |  | yes |
+| HI13 | older brother’s wife | भाभी | Bhabhi |  |  |  |
+| HI14 | younger brother’s wife | भाभी | bhabhi |  | बहू bahu (said by older brothers in many families) | yes |
+| HI15 | older sister’s husband | जीजाजी | Jijaji |  | जीजू Jiju (casual) |  |
+| HI16 | younger sister’s husband | बहनोई | behnoi |  |  | yes |
+| HI17 | brother’s son | भतीजा | bhatija |  |  | yes |
+| HI18 | brother’s daughter | भतीजी | bhatiji |  |  | yes |
+| HI19 | sister’s son | भांजा | bhanja |  |  | yes |
+| HI20 | sister’s daughter | भांजी | bhanji |  |  | yes |
+| HI21 | sibling’s son’s wife | बहू | bahu |  |  | yes |
+| HI22 | sibling’s daughter’s husband | दामाद | damaad |  |  | yes |
+| HI23 | son’s son | पोता | pota |  |  | yes |
+| HI24 | son’s daughter | पोती | poti |  |  | yes |
+| HI25 | daughter’s son | नाती | nati |  | नवासा nawasa; दोहता dohta (in the north-west) | yes |
+| HI26 | daughter’s daughter | नातिन | natin |  | नवासी nawasi; दोहती dohti (in the north-west) | yes |
+| HI27 | child’s son’s wife | बहू | bahu |  |  | yes |
+| HI28 | child’s daughter’s husband | दामाद | damaad |  |  | yes |
+| HI29 | son’s son’s son | परपोता | parpota |  |  | yes |
+| HI30 | son’s son’s daughter | परपोती | parpoti |  |  | yes |
+| HI31 | son’s daughter’s son; or daughter’s child’s son | परनाती | parnati |  |  | yes |
+| HI32 | son’s daughter’s daughter; or daughter’s child’s daughter | परनातिन | parnatin |  |  | yes |
+| HI33 | brother’s son’s son | पोता | pota |  |  | yes |
+| HI34 | brother’s son’s daughter | पोती | poti |  |  | yes |
+| HI35 | brother’s daughter’s son | नाती | nati |  |  | yes |
+| HI36 | brother’s daughter’s daughter | नातिन | natin |  |  | yes |
+| HI37 | father’s father | दादाजी | Dadaji |  | दादू Dadu (affectionate) |  |
+| HI38 | father’s mother | दादी | Dadi |  | दादी माँ Dadi maa |  |
+| HI39 | mother’s father | नानाजी | Nanaji |  | नानू Nanu (affectionate) |  |
+| HI40 | mother’s mother | नानी | Nani |  | नानी माँ Nani maa |  |
+| HI41 | father’s father’s father | परदादाजी | Pardadaji |  |  |  |
+| HI42 | father’s father’s mother | परदादी | Pardadi |  |  |  |
+| HI43 | father’s mother’s father; or mother’s parent (either)’s father | परनानाजी | Parnanaji |  |  |  |
+| HI44 | father’s mother’s mother; or mother’s parent (either)’s mother | परनानी | Parnani |  |  |  |
+| HI45 | father’s older brother | ताऊजी | Tauji |  | बड़े पापा Bade papa (in some families) |  |
+| HI46 | father’s older brother’s wife | ताईजी | Taiji |  | बड़ी मम्मी Badi mummy (in some families) |  |
+| HI47 | father’s younger brother | चाचा | Chacha |  | चाचू Chachu (affectionate); काका Kaka (in some regions) |  |
+| HI48 | father’s younger brother’s wife | चाची | Chachi |  | काकी Kaki (in some regions) |  |
+| HI49 | father’s sister | बुआ | Bua |  | फूफी Phuphi (in some families) |  |
+| HI50 | father’s sister’s husband | फूफाजी | Phuphaji |  |  |  |
+| HI51 | mother’s brother | मामा | Mama |  |  |  |
+| HI52 | mother’s brother’s wife | मामी | Mami |  |  |  |
+| HI53 | mother’s sister | मौसी | Mausi |  | मासी Maasi |  |
+| HI54 | mother’s sister’s husband | मौसाजी | Mausaji |  |  |  |
+| HI55 | father’s parent (either)’s brother; or father’s parent (either)’s sister’s husband | दादाजी | Dadaji |  |  |  |
+| HI56 | father’s parent (either)’s sister; or father’s parent (either)’s brother’s wife | दादी | Dadi |  |  |  |
+| HI57 | mother’s parent (either)’s brother; or mother’s parent (either)’s sister’s husband | नानाजी | Nanaji |  |  |  |
+| HI58 | mother’s parent (either)’s sister; or mother’s parent (either)’s brother’s wife | नानी | Nani |  |  |  |
+| HI59 | father’s brother’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | चचेरा भाई chachera bhai (to say which kind of cousin) |  |
+| HI60 | father’s brother’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | चचेरा भाई chachera bhai (to say which kind of cousin) | yes |
+| HI61 | father’s brother’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | चचेरी बहन chacheri behen (to say which kind of cousin) |  |
+| HI62 | father’s brother’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | चचेरी बहन chacheri behen (to say which kind of cousin) | yes |
+| HI63 | father’s sister’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | फुफेरा भाई phuphera bhai (to say which kind of cousin) |  |
+| HI64 | father’s sister’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | फुफेरा भाई phuphera bhai (to say which kind of cousin) | yes |
+| HI65 | father’s sister’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | फुफेरी बहन phupheri behen (to say which kind of cousin) |  |
+| HI66 | father’s sister’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | फुफेरी बहन phupheri behen (to say which kind of cousin) | yes |
+| HI67 | mother’s brother’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | ममेरा भाई mamera bhai (to say which kind of cousin) |  |
+| HI68 | mother’s brother’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | ममेरा भाई mamera bhai (to say which kind of cousin) | yes |
+| HI69 | mother’s brother’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | ममेरी बहन mameri behen (to say which kind of cousin) |  |
+| HI70 | mother’s brother’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | ममेरी बहन mameri behen (to say which kind of cousin) | yes |
+| HI71 | mother’s sister’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | मौसेरा भाई mausera bhai (to say which kind of cousin) |  |
+| HI72 | mother’s sister’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | मौसेरा भाई mausera bhai (to say which kind of cousin) | yes |
+| HI73 | mother’s sister’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | मौसेरी बहन mauseri behen (to say which kind of cousin) |  |
+| HI74 | mother’s sister’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | मौसेरी बहन mauseri behen (to say which kind of cousin) | yes |
+| HI75 | parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | भाभी | Bhabhi |  |  |  |
+| HI76 | parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) | भाभी | bhabhi |  |  | yes |
+| HI77 | parent (either)’s sibling’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | जीजाजी | Jijaji |  | जीजू Jiju (casual) |  |
+| HI78 | parent (either)’s sibling’s daughter’s husband (younger than the person of the same generation on the speaker’s own line) | बहनोई | behnoi |  |  | yes |
+| HI79 | parent (either)’s sibling’s son’s son | भतीजा | bhatija |  |  | yes |
+| HI80 | parent (either)’s sibling’s son’s daughter | भतीजी | bhatiji |  |  | yes |
+| HI81 | parent (either)’s sibling’s daughter’s son | भांजा | bhanja |  |  | yes |
+| HI82 | parent (either)’s sibling’s daughter’s daughter | भांजी | bhanji |  |  | yes |
+| HI83 | father’s parent (either)’s sibling’s son (older than the person of the same generation on the speaker’s own line) | ताऊजी | Tauji |  |  |  |
+| HI84 | father’s parent (either)’s sibling’s son (younger than the person of the same generation on the speaker’s own line) | चाचा | Chacha |  |  |  |
+| HI85 | father’s parent (either)’s sibling’s daughter | बुआ | Bua |  |  |  |
+| HI86 | mother’s parent (either)’s sibling’s son | मामा | Mama |  |  |  |
+| HI87 | mother’s parent (either)’s sibling’s daughter | मौसी | Mausi |  |  |  |
+| HI88 | father’s parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | ताईजी | Taiji |  |  |  |
+| HI89 | father’s parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) | चाची | Chachi |  |  |  |
+| HI90 | father’s parent (either)’s sibling’s daughter’s husband | फूफाजी | Phuphaji |  |  |  |
+| HI91 | mother’s parent (either)’s sibling’s son’s wife | मामी | Mami |  |  |  |
+| HI92 | mother’s parent (either)’s sibling’s daughter’s husband | मौसाजी | Mausaji |  |  |  |
+| HI93 | husband’s father; or wife’s father | पापाजी | Papaji |  | ससुर sasur (when talking about him) |  |
+| HI94 | husband’s mother; or wife’s mother | मम्मीजी | Mummyji |  | सासू माँ Saasu maa; सास saas (when talking about her) |  |
+| HI95 | husband’s older brother | जेठजी | Jethji |  | भैया Bhaiya (what many say to him) |  |
+| HI96 | husband’s older brother’s wife | जेठानीजी | Jethaniji |  | दीदी Didi (what many say to her); भाभी Bhabhi (in some families) |  |
+| HI97 | husband’s younger brother | देवर | devar |  | भैया Bhaiya (in some families) | yes |
+| HI98 | husband’s younger brother’s wife | देवरानी | devrani |  |  | yes |
+| HI99 | husband’s older sister | दीदी | Didi |  | ननद nanad (when talking about her) |  |
+| HI100 | husband’s younger sister | ननद | nanad |  |  | yes |
+| HI101 | husband’s sister’s husband | नंदोईजी | Nandoiji |  | जीजाजी Jijaji (in some families) |  |
+| HI102 | wife’s older brother | भैया | Bhaiya |  | साला saala (only when talking about him; rude if said to someone) |  |
+| HI103 | wife’s older brother’s wife | भाभी | Bhabhi |  | सलहज salhaj (when talking about her) |  |
+| HI104 | wife’s younger brother | साला | saala |  |  | yes |
+| HI105 | wife’s younger brother’s wife | सलहज | salhaj |  |  | yes |
+| HI106 | wife’s older sister | दीदी | Didi |  | साली saali (when talking about her) |  |
+| HI107 | wife’s younger sister | साली | saali |  |  | yes |
+| HI108 | wife’s sister’s husband | साढ़ू भाई | Saadhu bhai |  | भाई साहब Bhai sahab (what many say to him) |  |
+| HI109 | child’s spouse’s father | समधीजी | Samdhiji |  |  |  |
+| HI110 | child’s spouse’s mother | समधनजी | Samdhanji |  |  |  |
+
+## Hindi greetings
+
+{who} is the title, or the name for people called by name.
+
+| Row | Occasion | Said to | Greeting | Romanisation | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| HIG1 | Any day | grandparents’ generation and above | प्रणाम {who}! आपकी तबीयत कैसी है? | Pranaam {who}! Aapki tabiyat kaisi hai? | Respectful greetings! How is your health? |
+| HIG2 | Any day | parents’ generation | नमस्ते {who}! सब ठीक है? | Namaste {who}! Sab theek hai? | Hello! Is everything well? |
+| HIG3 | Any day | older people in the speaker’s generation | नमस्ते {who}! क्या हाल है? | Namaste {who}! Kya haal hai? | Hello! How are things? |
+| HIG4 | Any day | anyone called by name | {who}, क्या हाल है? | {who}, kya haal hai? | How are things? |
+| HIG5 | Diwali | grandparents’ generation and above | शुभ दीपावली {who}! आशीर्वाद दीजिए। | Shubh Deepavali {who}! Aashirvaad dijiye. | Happy Diwali! Please give me your blessing. |
+| HIG6 | Diwali | parents’ generation | शुभ दीपावली {who}! आपको ढेर सारी शुभकामनाएँ। | Shubh Deepavali {who}! Aapko dher saari shubhkaamnayein. | Happy Diwali! Many good wishes to you. |
+| HIG7 | Diwali | older people in the speaker’s generation | हैप्पी दिवाली {who}! | Happy Diwali {who}! | Happy Diwali! |
+| HIG8 | Diwali | anyone called by name | हैप्पी दिवाली {who}! | Happy Diwali {who}! | Happy Diwali! |

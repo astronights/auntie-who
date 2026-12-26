@@ -1,9 +1,9 @@
 // The poster: print it, save it as a PDF, or send it as a picture. All made on this
 // device, so the names never leave it.
-import { config } from '../config.js';
-import { visible } from '../lib/edit.js';
+import { config, cultureOf } from '../config.js';
+import { visible, familyName } from '../lib/edit.js';
 import { layoutFamily } from '../tree/layout.js';
-import { stillTree, svg, SIDES, SANS } from '../tree/draw.js';
+import { stillTree, svg, SIDES, SANS, TITLE } from '../tree/draw.js';
 import { treeLabel, relativesOf } from './family.js';
 import { el, button, field, head } from '../ui.js';
 
@@ -12,7 +12,7 @@ const LONG = 1414;
 const SHORT = 1000;
 
 function write(value, x, y, size, fill, anchor = 'middle', weight = 700) {
-  const t = svg('text', { x, y, 'font-size': size, 'font-weight': weight, fill, 'text-anchor': anchor, 'font-family': `${SANS}, "Title Kai"` });
+  const t = svg('text', { x, y, 'font-size': size, 'font-weight': weight, fill, 'text-anchor': anchor, 'font-family': `${SANS}, ${TITLE}` });
   t.textContent = value;
   return t;
 }
@@ -33,7 +33,7 @@ export function makePoster(ctx, { viewer, style, wide, language }) {
   page.append(root);
   // A plain gold rule inside the edge.
   page.append(svg('rect', { x: 18, y: 18, width: w - 36, height: h - 36, fill: 'none', stroke: '#d9a441', 'stroke-width': 2 }));
-  page.append(write(ctx.family.title || 'Our family', w / 2, 72, 46, ink));
+  page.append(write(familyName(ctx.family), w / 2, 72, 46, ink));
   if (viewer) {
     page.append(write(`What ${viewer.name} calls everyone, in ${language.name}`, w / 2, 106, 21, ink, 'middle', 600));
     let x = 50;
@@ -54,11 +54,11 @@ const asData = async (path) => {
 };
 
 // A picture cannot reach the page's fonts, so they are put inside it.
-async function toPicture(page) {
-  const [kai, sans] = await Promise.all([asData('/fonts/kai.woff2'), asData('/fonts/figtree-latin.woff2')]);
+async function toPicture(page, titleFont) {
+  const [title, sans] = await Promise.all([asData(titleFont), asData('/fonts/figtree-latin.woff2')]);
   const copy = page.cloneNode(true);
   const style = svg('style');
-  style.textContent = `@font-face{font-family:"Title Kai";src:url(${kai})}@font-face{font-family:Figtree;font-weight:300 900;src:url(${sans})}`;
+  style.textContent = `@font-face{font-family:"Title Kai";src:url(${title})}@font-face{font-family:Figtree;font-weight:300 900;src:url(${sans})}`;
   copy.prepend(style);
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
   try {
@@ -94,7 +94,7 @@ export function posterScreen(ctx, o) {
   const picture = async () => {
     status.textContent = 'Making the picture…';
     try {
-      const file = new File([await toPicture(page)], 'family-tree.png', { type: 'image/png' });
+      const file = new File([await toPicture(page, cultureOf(ctx.family.languages).font)], 'family-tree.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
       else {
         const link = el('a', { href: URL.createObjectURL(file), download: file.name });

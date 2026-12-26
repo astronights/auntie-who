@@ -1,9 +1,9 @@
 // Beside the tree, for the person with the private edit link: add people, answer questions, share.
-import { config } from '../config.js';
+import { config, cultures, cultureOf } from '../config.js';
 import { indexFamily, describeInEnglish, isOlder } from '../lib/kinship.js';
 import {
   ROLES, visible, rolesFor, spousesOf, childrenWithOneParent, addRelative, changePerson,
-  removePerson, linkCouple, unlinkCouple, openQuestions, setAgeOrder, setSex,
+  removePerson, linkCouple, unlinkCouple, openQuestions, setAgeOrder, setSex, familyName,
 } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
 import { STYLES, stillTree, svg } from '../tree/draw.js';
@@ -29,17 +29,23 @@ function freeName(ctx, value, except) {
 export function buildPanel(ctx) {
   const people = visible(ctx.family);
   return [
-    head(ctx.family.title || 'Your family', { sub: people.length === 1 ? '1 person so far' : `${people.length} people. Titles are what ${ctx.speaker.name} would say.` }),
+    head(familyName(ctx.family), { sub: people.length === 1 ? '1 person so far' : `${people.length} people. Titles are what ${ctx.speaker.name} would say.` }),
     ctx.notice(),
     questions(ctx, indexFamily(ctx.family)) ?? (!ctx.linkSaved && people.length > 1 && keepLink(ctx)),
     el('p', {}, 'Tap anyone to add their family.'),
   ];
 }
 
-// ---------- How it looks ----------
-export function lookPanel(ctx) {
+// ---------- Name, culture and look ----------
+export function settingsPanel(ctx) {
   const layout = layoutFamily(ctx.family);
-  const title = textInput('family-title', ctx.family.title, { placeholder: 'For example, The Tan family' });
+  const title = textInput('family-title', ctx.family.title, {
+    placeholder: familyName(ctx.family),
+    // Saved on leaving the box, so there is no button to find.
+    onchange: () => ctx.save((family) => ({ ...family, title: title.value }), 'Saved.').catch(() => {}),
+  });
+  const culture = choices('culture', 'Culture', cultures.map((c) => [c.id, c.name]), cultureOf(ctx.family.languages).id);
+  culture.addEventListener('change', (e) => ctx.save((family) => ({ ...family, languages: cultures.find((c) => c.id === e.target.value).languages }), 'Saved. Everyone’s titles have changed.').catch(() => {}));
   const looks = el('div', { cls: 'grid' }, Object.entries(STYLES).map(([id, s]) => {
     const { root, box } = stillTree(ctx.family, layout, id, { viewer: ctx.speaker.id, label: treeLabel(ctx, ctx.speaker.id, ctx.language) });
     const picture = svg('svg', { viewBox: `${box.x} ${box.y} ${box.width} ${box.height}`, 'aria-hidden': 'true' });
@@ -47,10 +53,11 @@ export function lookPanel(ctx) {
     return el('label', { cls: 'look' }, el('input', { type: 'radio', name: 'style', value: id, checked: id === ctx.style, onchange: () => ctx.setStyle(id) }), el('span', { cls: 'preview', 'data-look': id }, picture), el('b', {}, s.name));
   }));
   return [
-    head('Look', { sub: 'What the whole family will see.', back: ctx.link(''), backLabel: 'Done' }),
+    head('Your tree', { back: ctx.link(''), backLabel: 'Done' }),
     ctx.notice(),
-    looks,
-    form(() => ctx.save({ ...ctx.family, title: cleanText(title.value, 'family name') }, 'Saved.'), 'Save name', field('Name of the tree', title)),
+    field('Family name', title),
+    culture,
+    el('fieldset', { cls: 'field' }, el('legend', {}, 'Look'), looks),
   ];
 }
 

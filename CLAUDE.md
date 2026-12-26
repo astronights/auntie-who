@@ -7,7 +7,7 @@ Each relative opens a shared link, taps their name, and sees what to call everyo
 2. Built, awaiting review and going live (docs/going-live.md). Real families: create, edit, share by WhatsApp, family title edits (always win), "make one for your other side", privacy features, deploy. Check current hosting and database docs and terms first.
 3. Only if 10 families lead to 3 new ones by 20 January 2027: recordings, paid unlock (about S$9.90), Stripe in test mode. The poster was moved forward to Phase 2 at the owner's request and is free for now.
 
-Next culture: Hindi (owner's choice), to start after the 20 January 2027 check. Mum's and dad's sides have different words, which the paths already tell apart.
+Hindi was added on 26 December 2026 at the owner's request, ahead of the 20 January check. Count Chinese and Hindi families together unless the owner says otherwise.
 
 Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddings. Do not block them.
 
@@ -43,11 +43,13 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - Outside it, in their own tables when needed: payments (families could fake a mark in their own bundle) and lists of recordings (files go in R2, scrambled). Popularity of languages can only come from anonymous daily counts.
 - `updated_on` is the day of the last change. How long to keep unchanged families is not decided; two years was suggested. Nothing deletes them yet.
 - Look: clean and a bit festive, never cartoony (owner's words). White ground, deep red and gold, round seals with the title inside. No drawn faces, mascots, grass or bubbly lettering.
-- Keep screens minimal (owner's words: too much happening, too many options). One main action per screen; rare things wait behind a tap. Front page: headline, sample tree, one button. New tree: name and sex only. Think twice before adding a visible control.
+- Keep screens minimal (owner's words: too much happening, too many options). One main action per screen; rare things wait behind a tap. Front page: headline, sample tree, one button. New tree: family name (may be empty), your name, sex and culture. Think twice before adding a visible control.
 - The tree is the main screen. Four looks: `clean` (shown as Classic), `garden` (Blossom, the default for new trees), `space` (3D garden), `code` (Code). The keys are saved inside families, so change the shown names in `tree/draw.js`, not the keys. Only the organiser picks the look.
 - While editing, the tree shows titles as the first person would say them, so there is no separate titles screen.
 - One title language shows at a time, with a switch.
-- Everything specific to one culture sits in `cultures` in `config.js` and in its title files (`script` says which writing its voice can read). A family's languages say which culture it is. A second culture still needs a choice on `/new`, its own sample on the front page, and its own colours and pattern (now fixed in `styles.css` and `SIDES`).
+- Everything specific to one culture sits in `cultures` in `config.js`, its title files, its sample family, and one colour block in `styles.css` under its id. A family's languages say which culture it is. One culture per tree; it can be changed at any time, because only facts are stored. A family's own titles stay with the language they were typed for.
+- The family's name in the editing header opens one panel for name, culture and look. An unnamed family is shown as "<first person>’s family", which is not stored.
+- Hindi titles do not depend on the viewer's sex yet. That matters for a younger brother's wife, so the entry shows both words. Never use a word that is rude to someone's face as what to say to them (साला is a note, or for people called by name).
 - One drawing (`tree/draw.js`) serves the screen, previews and poster. It is plain SVG, 3D included, with no library. Posters are made on the device and never uploaded.
 - The list view stays: it is easier for older relatives than the tree.
 - Every push to `main` updates the live site.

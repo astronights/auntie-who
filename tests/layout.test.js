@@ -27,6 +27,10 @@ test('the made-up family has no tangles, and brothers and sisters stand oldest f
   assert.ok(layout.spots.get('huiling').x < layout.spots.get('weiming').x);
 });
 
+test('the Hindi sample has no tangles', () => {
+  assert.equal(check(JSON.parse(readFileSync(new URL('../public/data/demo-family-hindi.json', import.meta.url)))).crossings, 0);
+});
+
 test('an in-law never stands between brothers and sisters', () => {
   let family = startFamily('Zoe', 'f');
   const id = (name) => family.people.find((p) => p.name === name).id;

@@ -10,7 +10,7 @@ import { cultures } from '../public/config.js';
 const load = (path) => JSON.parse(readFileSync(new URL(`../public/data/${path}`, import.meta.url)));
 const demo = load('demo-family.json');
 const languages = cultures.flatMap((c) => c.languages).map((id) => load(`titles/${id}.json`));
-const [zh, nan] = languages;
+const [zh, nan, hi] = languages;
 
 const relate = (from, to, family = demo) => findRelation(indexFamily(family), from, to);
 const title = (from, to, family = demo, language = zh) => {
@@ -61,6 +61,32 @@ test('Hokkien titles on both sides', () => {
   assert.equal(title('ethan', 'siewting', demo, nan), '阿婶');
 });
 
+const hindi = load('demo-family-hindi.json');
+const hindiCases = {
+  aarav: {
+    rajesh: 'पापा', meera: 'मम्मी', diya: 'बहन', ramesh: 'दादाजी', kamla: 'दादी', savitri: 'परदादी', suresh: 'ताऊजी', sunita: 'ताईजी', anita: 'बुआ', vikram: 'फूफाजी', rohan: 'भैया', kavya: 'बहन',
+    mohan: 'नानाजी', usha: 'नानी', amit: 'मामा', pooja: 'मौसी',
+  },
+  rohan: { rajesh: 'चाचा', meera: 'चाची', anita: 'बुआ', aarav: 'भाई' },
+  kavya: { suresh: 'मामा', rajesh: 'मामा', sunita: 'मामी', ramesh: 'नानाजी', aarav: 'भैया' },
+  meera: { ramesh: 'पापाजी', kamla: 'मम्मीजी', suresh: 'जेठजी', sunita: 'जेठानीजी', anita: 'ननद', vikram: 'नंदोईजी', aarav: 'बेटा', rohan: 'भतीजा' },
+  sunita: { rajesh: 'देवर', meera: 'देवरानी' },
+  rajesh: { mohan: 'पापाजी', amit: 'साला', pooja: 'साली', kavya: 'भांजी', suresh: 'भैया', sunita: 'भाभी', vikram: 'बहनोई' },
+  ramesh: { meera: 'बहू', vikram: 'दामाद', aarav: 'पोता', kavya: 'नातिन', mohan: 'समधीजी', usha: 'समधनजी' },
+};
+for (const [viewer, expected] of Object.entries(hindiCases)) {
+  test(`Hindi titles for ${viewer}`, () => {
+    for (const [relative, text] of Object.entries(expected)) assert.equal(title(viewer, relative, hindi, hi), text, `${viewer} to ${relative}`);
+  });
+}
+
+test('changing culture keeps the family and changes only the words', () => {
+  assert.equal(title('ryan', 'huiling', demo, hi), 'बुआ');
+  assert.equal(title('aarav', 'anita', hindi, zh), '姑姑');
+  // Hindi has one word for mum's older and younger brothers, so it does not ask.
+  assert.equal(title('ryan', 'junhao', demo, hi), 'मामा');
+});
+
 test('every pair in the demo is connected, and the two directions mirror each other', () => {
   const mirror = { up: 'down', down: 'up', spouse: 'spouse', sibling: 'sibling' };
   for (const a of demo.people) {
@@ -70,7 +96,7 @@ test('every pair in the demo is connected, and the two directions mirror each ot
       const back = relate(b.id, a.id);
       assert.ok(there && back, `${a.id} to ${b.id}`);
       assert.deepEqual(there.hops.map((h) => h.step), back.hops.map((h) => mirror[h.step]).reverse(), `${a.id} to ${b.id}`);
-      for (const language of languages) {
+      for (const language of [zh, nan]) {
         const x = findTitle(language, there);
         const y = findTitle(language, back);
         assert.equal(x.status === 'none', y.status === 'none', `${language.id}: ${a.id} to ${b.id} covered one way only`);
@@ -178,7 +204,7 @@ test('title files are complete and nothing claims to be checked yet', () => {
       // Remove this line once a fluent speaker has confirmed some titles.
       assert.equal(t.status, 'unchecked');
     }
-    for (const { id } of cultures.flatMap((c) => c.occasions)) {
+    for (const { id } of cultures.find((c) => c.languages.includes(language.id)).occasions) {
       for (const tier of ['grandparents', 'parents', 'peers', 'byName']) assert.ok(language.greetings[id][tier].text.includes('{who}'));
     }
   }

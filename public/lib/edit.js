@@ -24,8 +24,8 @@ export function newId(family) {
   }
 }
 
-export function startFamily(name, sex, { title = '', style = 'clean' } = {}) {
-  return { title, style, people: [{ id: newId(), name, sex, parents: [], birthOrder: null }], couples: [], older: [], titles: [] };
+export function startFamily(name, sex, { title = '', style = 'clean', languages } = {}) {
+  return { title, style, ...(languages && { languages }), people: [{ id: newId(), name, sex, parents: [], birthOrder: null }], couples: [], older: [], titles: [] };
 }
 
 export const visible = (family) => family.people.filter((p) => !p.hidden);
@@ -238,3 +238,6 @@ export function setTitle(family, title, replaces) {
   return { ...family, titles: [title, ...family.titles.filter((t) => t !== replaces && !sameTarget(t, title))] };
 }
 export const removeTitle = (family, title) => ({ ...family, titles: family.titles.filter((t) => t !== title) });
+
+// What to call the whole family when nobody has given it a name.
+export const familyName = (family) => family.title || `${visible(family)[0].name}’s family`;

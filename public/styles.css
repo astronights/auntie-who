@@ -2,6 +2,8 @@
 @font-face { font-family: Figtree; src: url(/fonts/figtree-latin-ext.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+100-2FF, U+1E00-1EFF; }
 @font-face { font-family: "Title Kai"; src: url(/fonts/kai.woff2) format("woff2"); font-display: swap; }
 
+@font-face { font-family: "Title Devanagari"; src: url(/fonts/devanagari.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+900-97F, U+200C-200D, U+25CC; }
+
 :root {
   color-scheme: light;
   --ink: #241a1c;
@@ -11,10 +13,18 @@
   --red: #a3121b;
   --gold: #e9bb58;
   --tint: #fbefd3;
-  --kai: "Title Kai", "Kaiti SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --kai: "Title Kai", "Title Devanagari", "Kaiti SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --roman: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* A window-lattice pattern in thin gold lines. */
   --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M0 12H48V60H12V24H36V48H24V36M72 12H60V72M12 0V12M48 0V12M0 60H12V72M60 60H72M48 60V72' fill='none' stroke='%23e9bb58' stroke-opacity='.17' stroke-width='1.500'/%3E%3C/svg%3E");
+}
+/* One block for each culture whose colours differ from the ones above. */
+[data-culture=hindi] {
+  --red: #8a1550;
+  --gold: #f0ac3c;
+  --tint: #fdefd2;
+  /* A pierced-screen pattern of overlapping arches. */
+  --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 0Q32 20 12 32Q32 44 32 64Q32 44 52 32Q32 20 32 0M0 32Q20 32 32 12Q44 32 64 32Q44 32 32 52Q20 32 0 32M0 0Q8 8 12 12M64 0Q56 8 52 12M0 64Q8 56 12 52M64 64Q56 56 52 52' fill='none' stroke='%23f0ac3c' stroke-opacity='.24' stroke-width='1.500'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -42,7 +52,7 @@ h1:focus, h2:focus { outline: none; }
 .button:hover { background: var(--ground); }
 .button:active { transform: scale(.97); }
 .button.main { background: var(--red); border-color: var(--red); color: #fff; }
-.button.main:hover { background: #870d15; }
+.button.main:hover { filter: brightness(.85); }
 .button.dark { border-color: var(--red); color: var(--red); }
 .button.dark:hover { background: #fdf3f3; }
 .button.gold { background: var(--gold); border-color: var(--gold); color: #3d2600; white-space: nowrap; }
@@ -58,7 +68,9 @@ h1:focus, h2:focus { outline: none; }
 /* Top bar */
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 68px; padding: 8px max(16px, 2.5vw); background: #fff; }
 .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; text-decoration: none; }
-.family-name { flex: 1; overflow: hidden; font-weight: 700; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.family-name { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 46px; font-size: 1.1875rem; font-weight: 700; text-decoration: none; }
+.family-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.family-name .icon { width: 20px; height: 20px; color: var(--red); }
 .tabs { display: flex; flex: none; gap: 4px; }
 .tabs a { flex: none; display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 6px 15px; border-radius: 10px; font-weight: 700; text-decoration: none; }
 .tabs a:hover { background: var(--ground); }
@@ -187,6 +199,10 @@ form .button.main { width: 100%; margin-top: 4px; min-height: 54px; }
 .hero { padding: clamp(24px, 5vh, 56px) 20px 150px; background: var(--red) var(--lattice) 0 -68px; color: #fff; text-align: center; }
 .hero h1 { max-width: 900px; margin: 0 auto; font-size: clamp(2.125rem, 5vw, 3.5rem); line-height: 1.06; letter-spacing: -0.025em; }
 .hero p { margin-top: 12px; text-wrap: balance; font-size: clamp(1.125rem, 1.8vw, 1.3125rem); }
+.hero .segment { max-width: 300px; margin: 16px auto 0; background: #0000003d; }
+.hero .segment button { color: #fff; }
+.hero .segment [aria-pressed=true] { background: #fff; color: var(--ink); }
+.hero :focus-visible, .red :focus-visible { outline-color: #fff; }
 .mine { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
 .embedded { position: relative; width: min(1240px, 100% - 40px); height: clamp(560px, 76vh, 760px); margin: -120px auto 0; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--gold), 0 24px 60px -24px #241a1c66; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -217,8 +233,8 @@ button.look:hover, label.look:hover { border-color: var(--gold); box-shadow: 0 1
   .head h2 { font-size: 1.4375rem; }
   .avatar.large { width: 52px; height: 52px; }
   /* The family's own name matters more than ours when there is little room. */
-  .nav:has(.family-name:not(:empty)) .brand span { display: none; }
-  .family-name { text-align: left; font-size: 1.1875rem; }
+  .nav:has(.family-name) .brand span { display: none; }
+  .family-name { justify-content: flex-start; }
   .listing .panel > :not(.head) { display: none; }
   .listing .panel { padding-block: 8px; }
   .embedded { width: calc(100% - 20px); height: clamp(540px, 82dvh, 720px); }
