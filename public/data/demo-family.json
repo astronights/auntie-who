@@ -1,0 +1,31 @@
+{
+  "people": [
+    { "id": "siokhwa", "name": "Siok Hwa", "sex": "f", "parents": [], "birthOrder": null },
+    { "id": "boonkeng", "name": "Boon Keng", "sex": "m", "parents": ["siokhwa"], "birthOrder": 1 },
+    { "id": "meilan", "name": "Mei Lan", "sex": "f", "parents": [], "birthOrder": null },
+    { "id": "kokwah", "name": "Kok Wah", "sex": "m", "parents": [], "birthOrder": null },
+    { "id": "geokchoo", "name": "Geok Choo", "sex": "f", "parents": [], "birthOrder": null },
+    { "id": "weiliang", "name": "Wei Liang", "sex": "m", "parents": ["boonkeng", "meilan"], "birthOrder": 1 },
+    { "id": "lifang", "name": "Li Fang", "sex": "f", "parents": [], "birthOrder": null },
+    { "id": "weiming", "name": "Wei Ming", "sex": "m", "parents": ["boonkeng", "meilan"], "birthOrder": 2 },
+    { "id": "siewting", "name": "Siew Ting", "sex": "f", "parents": ["kokwah", "geokchoo"], "birthOrder": 1 },
+    { "id": "huiling", "name": "Hui Ling", "sex": "f", "parents": ["boonkeng", "meilan"], "birthOrder": 3 },
+    { "id": "daniel", "name": "Daniel", "sex": "m", "parents": [], "birthOrder": null },
+    { "id": "junhao", "name": "Jun Hao", "sex": "m", "parents": ["kokwah", "geokchoo"], "birthOrder": 2 },
+    { "id": "ethan", "name": "Ethan", "sex": "m", "parents": ["weiliang", "lifang"], "birthOrder": 1 },
+    { "id": "ryan", "name": "Ryan", "sex": "m", "parents": ["weiming", "siewting"], "birthOrder": 1 },
+    { "id": "chloe", "name": "Chloe", "sex": "f", "parents": ["weiming", "siewting"], "birthOrder": 2 },
+    { "id": "sophie", "name": "Sophie", "sex": "f", "parents": ["huiling", "daniel"], "birthOrder": 1 }
+  ],
+  "couples": [
+    ["boonkeng", "meilan"],
+    ["kokwah", "geokchoo"],
+    ["weiliang", "lifang"],
+    ["weiming", "siewting"],
+    ["huiling", "daniel"]
+  ],
+  "older": [
+    ["ethan", "ryan"],
+    ["ryan", "sophie"]
+  ]
+}

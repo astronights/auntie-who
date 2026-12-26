@@ -1,0 +1,144 @@
+{
+  "id": "nan",
+  "name": "Hokkien",
+  "htmlLang": "zh-Hans",
+  "speech": [],
+  "followSpouse": true,
+  "greetings": {
+    "everyday": {
+      "grandparents": {
+        "text": "{who}，食饱未？",
+        "roman": "{who}, chia̍h-pá--bōe?",
+        "english": "Have you eaten? (a warm hello)",
+        "status": "unchecked"
+      },
+      "parents": {
+        "text": "{who}，食饱未？",
+        "roman": "{who}, chia̍h-pá--bōe?",
+        "english": "Have you eaten? (a warm hello)",
+        "status": "unchecked"
+      },
+      "peers": {
+        "text": "{who}，食饱未？",
+        "roman": "{who}, chia̍h-pá--bōe?",
+        "english": "Have you eaten? (a warm hello)",
+        "status": "unchecked"
+      },
+      "byName": {
+        "text": "{who}，食饱未？",
+        "roman": "{who}, chia̍h-pá--bōe?",
+        "english": "Have you eaten? (a warm hello)",
+        "status": "unchecked"
+      }
+    },
+    "cny": {
+      "grandparents": {
+        "text": "{who}，恭喜发财，身体健康！",
+        "roman": "{who}, kiong-hí hoat-châi, sin-thé kiān-khong!",
+        "english": "Wishing you prosperity and good health!",
+        "status": "unchecked"
+      },
+      "parents": {
+        "text": "{who}，恭喜发财，身体健康！",
+        "roman": "{who}, kiong-hí hoat-châi, sin-thé kiān-khong!",
+        "english": "Wishing you prosperity and good health!",
+        "status": "unchecked"
+      },
+      "peers": {
+        "text": "{who}，恭喜发财！",
+        "roman": "{who}, kiong-hí hoat-châi!",
+        "english": "Wishing you prosperity!",
+        "status": "unchecked"
+      },
+      "byName": {
+        "text": "{who}，恭喜发财！",
+        "roman": "{who}, kiong-hí hoat-châi!",
+        "english": "Wishing you prosperity!",
+        "status": "unchecked"
+      }
+    }
+  },
+  "numbers": [
+    {"text": "大", "roman": "tōa"},
+    {"text": "二", "roman": "jī"},
+    {"text": "三", "roman": "saⁿ"},
+    {"text": "四", "roman": "sì"},
+    {"text": "五", "roman": "gō͘"},
+    {"text": "六", "roman": "la̍k"},
+    {"text": "七", "roman": "chhit"},
+    {"text": "八", "roman": "peh"},
+    {"text": "九", "roman": "káu"},
+    {"text": "十", "roman": "cha̍p"}
+  ],
+  "titles": [
+    {"paths": ["F"], "text": "阿爸", "roman": "a-pa", "say": "Ah Pa", "status": "unchecked"},
+    {"paths": ["M"], "text": "阿母", "roman": "a-bú", "say": "Ah Bu", "alternatives": [{"text": "阿妈", "roman": "a-ma"}], "status": "unchecked"},
+    {"paths": ["H"], "text": "翁", "roman": "ang", "say": "Ang", "useName": true, "status": "unchecked"},
+    {"paths": ["W"], "text": "某", "roman": "bó͘", "say": "Boh", "useName": true, "status": "unchecked"},
+    {"paths": ["S"], "text": "后生", "roman": "hāu-seⁿ", "say": "Hau Sen", "useName": true, "status": "unchecked"},
+    {"paths": ["D"], "text": "查某囝", "roman": "cha-bó͘-kiáⁿ", "say": "Cha Bo Kia", "useName": true, "status": "unchecked"},
+    {"paths": ["S W"], "text": "新妇", "roman": "sin-pū", "say": "Sin Pu", "useName": true, "status": "unchecked"},
+    {"paths": ["D H"], "text": "囝婿", "roman": "kiáⁿ-sài", "say": "Kia Sai", "useName": true, "status": "unchecked"},
+    {"paths": ["oB"], "text": "阿兄", "roman": "a-hiaⁿ", "say": "Ah Hia", "numbered": {"text": "{n}兄", "roman": "{n}-hiaⁿ"}, "alternatives": [{"text": "阿哥", "roman": "a-ko"}], "status": "unchecked"},
+    {"paths": ["yB"], "text": "小弟", "roman": "sió-tī", "say": "Sio Ti", "useName": true, "status": "unchecked"},
+    {"paths": ["oZ"], "text": "阿姊", "roman": "a-chí", "say": "Ah Chi", "numbered": {"text": "{n}姊", "roman": "{n}-chí"}, "alternatives": [{"text": "阿姐", "roman": "a-ché"}], "status": "unchecked"},
+    {"paths": ["yZ"], "text": "小妹", "roman": "sió-mōe", "say": "Sio Mueh", "useName": true, "status": "unchecked"},
+    {"paths": ["oB W"], "text": "阿嫂", "roman": "a-só", "say": "Ah So", "numbered": {"text": "{n}嫂", "roman": "{n}-só"}, "status": "unchecked"},
+    {"paths": ["yB W"], "text": "弟妇", "roman": "tē-hū", "say": "Teh Hu", "useName": true, "status": "unchecked"},
+    {"paths": ["oZ H"], "text": "姊夫", "roman": "chí-hu", "say": "Chi Hu", "numbered": {"text": "{n}姊夫", "roman": "{n}-chí-hu"}, "status": "unchecked"},
+    {"paths": ["yZ H"], "text": "妹婿", "roman": "mōe-sài", "say": "Mueh Sai", "useName": true, "status": "unchecked"},
+    {"paths": ["B S"], "text": "侄仔", "roman": "ti̍t-á", "say": "Tit Ah", "useName": true, "status": "unchecked"},
+    {"paths": ["B D"], "text": "侄女", "roman": "ti̍t-lú", "say": "Tit Lu", "useName": true, "status": "unchecked"},
+    {"paths": ["Z S"], "text": "外甥", "roman": "gōe-seng", "say": "Gueh Seng", "useName": true, "status": "unchecked"},
+    {"paths": ["Z D"], "text": "外甥女", "roman": "gōe-seng-lú", "say": "Gueh Seng Lu", "useName": true, "status": "unchecked"},
+    {"paths": ["S S"], "text": "孙", "roman": "sun", "say": "Soon", "useName": true, "status": "unchecked"},
+    {"paths": ["S D"], "text": "查某孙", "roman": "cha-bó͘-sun", "say": "Cha Bo Soon", "useName": true, "status": "unchecked"},
+    {"paths": ["D S"], "text": "外孙", "roman": "gōa-sun", "say": "Gwa Soon", "useName": true, "status": "unchecked"},
+    {"paths": ["D D"], "text": "外孙女", "roman": "gōa-sun-lú", "say": "Gwa Soon Lu", "useName": true, "status": "unchecked"},
+    {"paths": ["S S W"], "text": "孙新妇", "roman": "sun-sin-pū", "say": "Soon Sin Pu", "useName": true, "status": "unchecked"},
+    {"paths": ["S D H"], "text": "孙婿", "roman": "sun-sài", "say": "Soon Sai", "useName": true, "status": "unchecked"},
+    {"paths": ["C C C"], "text": "曾孙", "roman": "chan-sun", "say": "Chan Soon", "alternatives": [{"text": "干仔孙", "roman": "kan-á-sun"}], "useName": true, "status": "unchecked"},
+    {"paths": ["F F"], "text": "阿公", "roman": "a-kong", "say": "Ah Gong", "status": "unchecked"},
+    {"paths": ["F M"], "text": "阿嬷", "roman": "a-má", "say": "Ah Ma", "status": "unchecked"},
+    {"paths": ["M F"], "text": "外公", "roman": "gōa-kong", "say": "Gwa Gong", "alternatives": [{"text": "阿公", "roman": "a-kong"}], "status": "unchecked"},
+    {"paths": ["M M"], "text": "外嬷", "roman": "gōa-má", "say": "Gwa Ma", "alternatives": [{"text": "阿嬷", "roman": "a-má"}], "status": "unchecked"},
+    {"paths": ["P P P"], "text": "阿祖", "roman": "a-chó͘", "say": "Ah Chor", "status": "unchecked"},
+    {"paths": ["F oB"], "text": "阿伯", "roman": "a-peh", "say": "Ah Peh", "numbered": {"text": "{n}伯", "roman": "{n}-peh"}, "status": "unchecked"},
+    {"paths": ["F oB W"], "text": "阿姆", "roman": "a-ḿ", "say": "Ah M", "numbered": {"text": "{n}姆", "roman": "{n}-ḿ"}, "status": "unchecked"},
+    {"paths": ["F yB"], "text": "阿叔", "roman": "a-chek", "say": "Ah Chek", "numbered": {"text": "{n}叔", "roman": "{n}-chek"}, "status": "unchecked"},
+    {"paths": ["F yB W"], "text": "阿婶", "roman": "a-chím", "say": "Ah Chim", "numbered": {"text": "{n}婶", "roman": "{n}-chím"}, "status": "unchecked"},
+    {"paths": ["F Z"], "text": "阿姑", "roman": "a-ko͘", "say": "Ah Koh", "numbered": {"text": "{n}姑", "roman": "{n}-ko͘"}, "status": "unchecked"},
+    {"paths": ["F Z H"], "text": "姑丈", "roman": "ko͘-tiūⁿ", "say": "Koh Tiu", "numbered": {"text": "{n}姑丈", "roman": "{n}-ko͘-tiūⁿ"}, "status": "unchecked"},
+    {"paths": ["M B"], "text": "阿舅", "roman": "a-kū", "say": "Ah Ku", "numbered": {"text": "{n}舅", "roman": "{n}-kū"}, "status": "unchecked"},
+    {"paths": ["M B W"], "text": "阿妗", "roman": "a-kīm", "say": "Ah Kim", "numbered": {"text": "{n}妗", "roman": "{n}-kīm"}, "status": "unchecked"},
+    {"paths": ["M Z"], "text": "阿姨", "roman": "a-î", "say": "Ah Ee", "numbered": {"text": "{n}姨", "roman": "{n}-î"}, "status": "unchecked"},
+    {"paths": ["M Z H"], "text": "姨丈", "roman": "î-tiūⁿ", "say": "Ee Tiu", "numbered": {"text": "{n}姨丈", "roman": "{n}-î-tiūⁿ"}, "status": "unchecked"},
+    {"paths": ["P F oB"], "text": "伯公", "roman": "peh-kong", "say": "Peh Gong", "status": "unchecked"},
+    {"paths": ["P F oB W"], "text": "姆婆", "roman": "ḿ-pô", "say": "M Por", "status": "unchecked"},
+    {"paths": ["P F yB"], "text": "叔公", "roman": "chek-kong", "say": "Chek Gong", "status": "unchecked"},
+    {"paths": ["P F yB W"], "text": "婶婆", "roman": "chím-pô", "say": "Chim Por", "status": "unchecked"},
+    {"paths": ["P F Z"], "text": "姑婆", "roman": "ko͘-pô", "say": "Koh Por", "status": "unchecked"},
+    {"paths": ["P F Z H", "P M Z H"], "text": "丈公", "roman": "tiūⁿ-kong", "say": "Tiu Gong", "status": "unchecked"},
+    {"paths": ["P M B"], "text": "舅公", "roman": "kū-kong", "say": "Ku Gong", "status": "unchecked"},
+    {"paths": ["P M B W"], "text": "妗婆", "roman": "kīm-pô", "say": "Kim Por", "status": "unchecked"},
+    {"paths": ["P M Z"], "text": "姨婆", "roman": "î-pô", "say": "Ee Por", "status": "unchecked"},
+    {"paths": ["F B S"], "age": "older", "text": "叔伯兄", "roman": "chek-peh-hiaⁿ", "say": "Chek Peh Hia", "alternatives": [{"text": "阿兄", "roman": "a-hiaⁿ", "note": "when speaking to him"}], "status": "unchecked"},
+    {"paths": ["F B S"], "age": "younger", "text": "叔伯小弟", "roman": "chek-peh-sió-tī", "say": "Chek Peh Sio Ti", "useName": true, "status": "unchecked"},
+    {"paths": ["F B D"], "age": "older", "text": "叔伯姊", "roman": "chek-peh-chí", "say": "Chek Peh Chi", "alternatives": [{"text": "阿姊", "roman": "a-chí", "note": "when speaking to her"}], "status": "unchecked"},
+    {"paths": ["F B D"], "age": "younger", "text": "叔伯小妹", "roman": "chek-peh-sió-mōe", "say": "Chek Peh Sio Mueh", "useName": true, "status": "unchecked"},
+    {"paths": ["F B S W"], "age": "older", "text": "叔伯嫂", "roman": "chek-peh-só", "say": "Chek Peh So", "status": "unchecked"},
+    {"paths": ["F B D H"], "age": "older", "text": "叔伯姊夫", "roman": "chek-peh-chí-hu", "say": "Chek Peh Chi Hu", "status": "unchecked"},
+    {"paths": ["F Z S", "M G S"], "age": "older", "text": "表兄", "roman": "piáu-hiaⁿ", "say": "Piau Hia", "alternatives": [{"text": "阿兄", "roman": "a-hiaⁿ", "note": "when speaking to him"}], "status": "unchecked"},
+    {"paths": ["F Z S", "M G S"], "age": "younger", "text": "表小弟", "roman": "piáu-sió-tī", "say": "Piau Sio Ti", "useName": true, "status": "unchecked"},
+    {"paths": ["F Z D", "M G D"], "age": "older", "text": "表姊", "roman": "piáu-chí", "say": "Piau Chi", "alternatives": [{"text": "阿姊", "roman": "a-chí", "note": "when speaking to her"}], "status": "unchecked"},
+    {"paths": ["F Z D", "M G D"], "age": "younger", "text": "表小妹", "roman": "piáu-sió-mōe", "say": "Piau Sio Mueh", "useName": true, "status": "unchecked"},
+    {"paths": ["F Z S W", "M G S W"], "age": "older", "text": "表嫂", "roman": "piáu-só", "say": "Piau So", "status": "unchecked"},
+    {"paths": ["F Z D H", "M G D H"], "age": "older", "text": "表姊夫", "roman": "piáu-chí-hu", "say": "Piau Chi Hu", "status": "unchecked"},
+    {"paths": ["H F"], "text": "阿爸", "roman": "a-pa", "say": "Ah Pa", "alternatives": [{"text": "大官", "roman": "ta-koaⁿ", "note": "when talking about him"}], "status": "unchecked"},
+    {"paths": ["H M"], "text": "阿母", "roman": "a-bú", "say": "Ah Bu", "alternatives": [{"text": "大家", "roman": "ta-ke", "note": "when talking about her"}], "status": "unchecked"},
+    {"paths": ["W F"], "text": "阿爸", "roman": "a-pa", "say": "Ah Pa", "alternatives": [{"text": "丈人", "roman": "tiūⁿ-lâng", "note": "when talking about him"}], "status": "unchecked"},
+    {"paths": ["W M"], "text": "阿母", "roman": "a-bú", "say": "Ah Bu", "alternatives": [{"text": "丈姆", "roman": "tiūⁿ-ḿ", "note": "when talking about her"}], "status": "unchecked"},
+    {"paths": ["C E F"], "text": "亲家", "roman": "chhin-ke", "say": "Chin Keh", "status": "unchecked"},
+    {"paths": ["C E M"], "text": "亲姆", "roman": "chhiⁿ-ḿ", "say": "Chi M", "status": "unchecked"}
+  ]
+}

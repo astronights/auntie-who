@@ -1,0 +1,28 @@
+# Working notes
+
+Each relative opens a shared link, taps their name, and sees what to call everyone. First market: Chinese families in Singapore and Malaysia, for Chinese New Year on 6 February 2027. See README.md for running it and the file layout.
+
+## Phases: stop for the owner's review after each
+1. Demo with a made-up family. Built, awaiting review.
+2. Real families: create, edit, share by WhatsApp, family title edits (always win), "make one for your other side", privacy features, deploy. Check current hosting and database docs and terms first.
+3. Only if 10 families lead to 3 new ones by 20 January 2027: recordings, paid unlock (about S$9.90), poster, Stripe in test mode.
+
+Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddings. Do not block them.
+
+## Rules
+- Store facts only (people, parents, couples, sex, sibling birth order, who is older). Never store a calculated title.
+- Never guess. Missing fact: show the possible titles and ask. Path not covered: say so.
+- Titles live in data files, one per language. No language-specific words in the logic.
+- Only a fluent speaker's confirmation makes a title "checked".
+- Everyday Singapore and Malaysia usage over textbook terms, with alternatives.
+- Collect no birthdays, phone numbers or addresses. No trackers. No secrets in the repo.
+- Real family pages: unguessable view link, separate edit link, noindex, deletable.
+- Large text, large tap targets, strong contrast. Test at 375px wide.
+- The product name appears only in `public/config.js`. Do not tie name or look to one festival.
+- Never claim in public copy to be the first or only one.
+- Ask the owner before spending money, deploying publicly or taking live payments. Explain in plain language, with click-by-click steps.
+
+## Decisions
+- Cousins are compared by age, which birth order cannot give. The `older` list stores "A is older than B".
+- For a husband's or wife's relatives with no title of their own, use what the spouse says (`followSpouse`).
+- The owner is linking the repo to Vercel (the plan had been Cloudflare). `vercel.json` only says "serve `public/`", so either host works.
