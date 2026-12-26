@@ -102,8 +102,8 @@ async function contact(request, env, url) {
   // Says which setting is missing, by name only, to make setting up easier.
   if (!canContact(env)) {
     const missing = ['EMAIL', 'CONTACT_TO'].filter((name) => !env[name]);
-    const similar = Object.keys(env).filter((name) => /contact/i.test(name) && !name.includes('@'));
-    return json({ error: 'Messages are not switched on yet.', missing, similar }, 404);
+    const found = Object.keys(env).filter((name) => !name.includes('@'));
+    return json({ error: 'Messages are not switched on yet.', missing, found }, 404);
   }
   if (!request.headers.get('content-type')?.startsWith('application/json')) throw new BadRequest('Please reload the page and try again.');
   const text = await request.text();
