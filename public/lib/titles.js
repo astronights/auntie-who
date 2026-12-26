@@ -17,32 +17,70 @@ function matches(rule, { tokens, age }) {
   });
 }
 
+const ruleFor = (language, path) => language.titles.findIndex((rule) => matches(rule, path));
+
+// A family's own word. It is either for one pair of people (from, to) or for
+// everyone related in the same way (path, age).
+const asTitle = (own) => ({ text: own.text, roman: own.roman, status: 'family' });
+
+function ownWordForPath(language, own, path, rule) {
+  return own.find((o) => {
+    if (!o.path) return false;
+    const other = { tokens: o.path.split(' '), age: o.age };
+    // The word for one uncle on mum's side covers them all, as in the title file.
+    if (rule >= 0) return ruleFor(language, other) === rule;
+    return o.path === path.tokens.join(' ') && o.age === path.age;
+  });
+}
+
 // status 'known': one title.
 // status 'ask':   several possible titles, and `missing` says which facts decide.
 // status 'none':  this language file does not cover the relation.
-export function findTitle(language, relation) {
-  const { paths, missing } = possiblePaths(relation);
-  const found = paths.map((p) => language.titles.find((rule) => matches(rule, p)) ?? null);
+// `familyTitles` are the family's own words, which always win.
+export function findTitle(language, relation, familyTitles = []) {
+  const own = familyTitles.filter((t) => t.language === language.id);
+  const forPair = own.find((t) => t.from === relation.viewer && t.to === relation.relative);
+  if (forPair) return { status: 'known', title: asTitle(forPair), options: [asTitle(forPair)], missing: [], own: forPair };
 
-  if (found.every((t) => !t)) {
+  const { paths, missing } = possiblePaths(relation);
+  const found = paths.map((path) => {
+    const rule = ruleFor(language, path);
+    const word = ownWordForPath(language, own, path, rule);
+    if (word) return { rule, title: asTitle(word), own: word };
+    return rule >= 0 ? { rule, title: language.titles[rule] } : null;
+  });
+
+  if (found.every((f) => !f)) {
     const viaSpouse = language.followSpouse && fromSpouse(relation);
     if (viaSpouse) {
-      const result = findTitle(language, viaSpouse);
+      const { own: _, ...result } = findTitle(language, viaSpouse, familyTitles);
       return result.status === 'none' ? result : { ...result, sameAs: result.sameAs ?? viaSpouse.viewer };
     }
     return { status: 'none', options: [], missing: [] };
   }
 
-  // Listed in the order of the title file, so older always comes before younger.
-  const options = [...new Map(language.titles.filter((t) => found.includes(t)).map((t) => [t.text, t])).values()];
-  if (new Set(found.map((t) => t?.text)).size === 1) {
-    return { status: 'known', title: options[0], options, missing: [], numbered: numbered(language, options[0], relation) };
+  const text = (f) => f?.title.text;
+  if (new Set(found.map(text)).size === 1) {
+    const [{ title, own: word }] = found;
+    return { status: 'known', title, options: [title], missing: [], own: word, numbered: numbered(language, title, relation) };
   }
+  // Listed in the order of the title file, so older always comes before younger.
+  const ordered = found.filter(Boolean).sort((a, b) => a.rule - b.rule);
+  const options = [...new Map(ordered.map((f) => [f.title.text, f.title])).values()];
   // Only ask for facts that would change the answer.
-  const decides = (fact) => paths.some((p, i) => paths.some((q, j) => found[i]?.text !== found[j]?.text
-    && missing.every((m) => (m.key === fact.key) === (p.answers[m.key] !== q.answers[m.key]))));
-  const deciding = missing.filter(decides);
-  return { status: 'ask', options, missing: deciding.length ? deciding : missing };
+  const signature = (answers) => missing.map((m) => String(answers[m.key])).join();
+  const byAnswers = new Map(paths.map((p, i) => [signature(p.answers), text(found[i])]));
+  const flip = (fact, value) => (fact.type === 'sex' ? (value === 'm' ? 'f' : 'm') : !value);
+  const deciding = missing.filter((fact) => paths.some((p, i) => text(found[i])
+    !== byAnswers.get(signature({ ...p.answers, [fact.key]: flip(fact, p.answers[fact.key]) }))));
+  return { status: 'ask', options, missing: deciding };
+}
+
+// How to store a family's own word so that it covers everyone related in the
+// same way. Null when a missing fact means we cannot say which way that is.
+export function sharedPath(relation) {
+  const { paths } = possiblePaths(relation);
+  return paths.length === 1 ? { path: paths[0].tokens.join(' '), age: paths[0].age } : null;
 }
 
 function numbered(language, title, relation) {
@@ -63,7 +101,7 @@ export function findGreeting(language, occasion, title, generation, name) {
   const fill = (template, value) => template.replace('{who}', value);
   return {
     text: fill(greeting.text, title.useName ? name : title.text),
-    roman: fill(greeting.roman, title.useName ? name : title.roman),
+    roman: fill(greeting.roman, title.useName ? name : title.roman || title.text),
     english: greeting.english,
     status: greeting.status,
   };

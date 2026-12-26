@@ -3,8 +3,8 @@
 Each relative opens a shared link, taps their name, and sees what to call everyone. First market: Chinese families in Singapore and Malaysia, for Chinese New Year on 6 February 2027. See README.md for running it and the file layout.
 
 ## Phases: stop for the owner's review after each
-1. Demo with a made-up family. Built, awaiting review.
-2. Real families: create, edit, share by WhatsApp, family title edits (always win), "make one for your other side", privacy features, deploy. Check current hosting and database docs and terms first.
+1. Demo with a made-up family. Done.
+2. Built, awaiting review and going live (docs/going-live.md). Real families: create, edit, share by WhatsApp, family title edits (always win), "make one for your other side", privacy features, deploy. Check current hosting and database docs and terms first.
 3. Only if 10 families lead to 3 new ones by 20 January 2027: recordings, paid unlock (about S$9.90), poster, Stripe in test mode.
 
 Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddings. Do not block them.
@@ -29,3 +29,9 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - Free limits checked on that date: 100,000 Worker requests a day (static files are free and do not count), 5 million D1 rows read and 100,000 written a day, 500 MB per database, 7 days of recovery. Over the daily limit, queries fail until midnight UTC, so index lookups and keep a family to one read.
 - Titles are being reviewed by another AI, not a relative. Use `npm run review-sheet` to make the sheet. An AI review can correct a title but does not make it "checked".
 - First families will come from Reddit and Instagram, not from people the owner knows.
+- A family is one row of JSON in D1, saved whole with a version number so two editors cannot overwrite each other. The page and server both check it with `validate.js`.
+- The edit key sits after `#` in the edit link, so it never reaches server logs. Only its hash is stored. A lost edit link cannot be recovered.
+- Relatives are linked only through parents and couples. When a link has no name (a sibling added before any parent, or a removed grandparent), a `hidden` person holds it, and is dropped when no longer needed.
+- A family's own title is stored for one pair of people, or for a path, which covers everyone under the same rule in the title file.
+- Counts are daily totals only. A family counts when it reaches 3 people.
+- The size limit is 60 people. The free limit of 15 belongs to Phase 3 and is not confirmed.

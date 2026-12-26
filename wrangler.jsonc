@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "auntie-who",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public/",
+    "binding": "ASSETS",
+    // Pages go through the Worker to fill in the name. Scripts, styles and title
+    // data do not, so they are free and unlimited.
+    "run_worker_first": ["/", "/new", "/f/*", "/edit/*", "/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "auntie-who",
+      // Replace with the real ID once the database exists. It is not a secret.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  // Per visitor, per minute. Stops someone filling the database.
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "API_LIMIT", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+  ]
+}

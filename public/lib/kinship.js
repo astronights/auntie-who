@@ -2,7 +2,8 @@
 // Knows nothing about any language: titles live in data/titles/.
 //
 // Family facts:
-//   people:  [{ id, name, sex: 'm' | 'f' | null, parents: [id], birthOrder: number | null }]
+//   people:  [{ id, name, sex: 'm' | 'f' | null, parents: [id], birthOrder: number | null, hidden? }]
+//            A hidden person only links others together, such as a parent nobody has named.
 //   couples: [[id, id]]
 //   older:   [[olderId, youngerId]]   for people who are not siblings, such as cousins
 //
@@ -175,6 +176,7 @@ export function possiblePaths(relation) {
   });
   const older = compare && olderThan(compare.relative, compare.line);
 
+  if (missing.size > MAX_UNKNOWN) return { missing: [], paths: [] };
   let answers = [{}];
   for (const f of missing.values()) {
     const values = f.type === 'sex' ? ['m', 'f'] : [true, false];
@@ -189,6 +191,9 @@ export function possiblePaths(relation) {
     })),
   };
 }
+
+// More unknown facts than this and the possible titles stop being useful.
+export const MAX_UNKNOWN = 8;
 
 // Add an answer as a stored fact. Returns a new family.
 //   sex fact: 'm' | 'f'.   older fact: the id of the older person.
@@ -226,16 +231,17 @@ const VAGUE = {
 };
 
 // "Your dad's older brother's wife"
-export function describeInEnglish(relation) {
+export function describeInEnglish(relation, whose = 'Your') {
   const { paths } = possiblePaths(relation);
   const words = relation.hops.map((h, i) => {
     const options = new Set(paths.map((p) => p.tokens[i]));
+    if (!options.size) return VAGUE[h.step];
     if (options.size === 1) return WORDS[paths[0].tokens[i]];
     const sexes = new Set([...options].map((t) => t.at(-1)));
     if (h.step === 'sibling' && sexes.size === 1) return sexes.has('B') ? 'brother' : 'sister';
     return VAGUE[h.step];
   });
-  let text = `Your ${words.join('’s ')}`;
+  let text = `${whose} ${words.join('’s ')}`;
   const ages = new Set(paths.map((p) => p.age));
   if (relation.compare?.line === relation.viewer && relation.compare.relative === relation.relative && ages.size === 1) {
     text += `, ${[...ages][0]} than you`;

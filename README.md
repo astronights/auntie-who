@@ -2,28 +2,32 @@
 
 A mobile-first website that tells each person in a family what to call every other relative, in Mandarin and Hokkien. The working name is set in `public/config.js`.
 
-**Now: Phase 1, a demo with one made-up family.** No accounts, database or payments.
+**Now: Phase 2, real families.** Built and tested on a computer, not live yet. See `docs/going-live.md`.
 
 ## Run it
 
-Needs Node 20 or newer. There is nothing to install.
+Needs Node 22 or newer.
 
-    npm start                 # then open http://localhost:3000
-    HOST=0.0.0.0 npm start    # also lets a phone on the same Wi-Fi open it
+    npm install
+    npm start       # then open http://localhost:3000, with a local test database
     npm test
 
-The site is the `public/` folder, served as it is, with no build step.
+There is no build step. Cloudflare serves `public/` and runs `worker/index.js`.
 
 ## Where things are
 
 | File | What it holds |
 | --- | --- |
-| `public/config.js` | Name, languages, which greetings to show |
-| `public/data/demo-family.json` | Family facts only, never titles |
+| `public/config.js` | Name, link preview text, languages, which greetings to show |
+| `public/data/demo-family.json` | The made-up family: facts only, never titles |
 | `public/data/titles/*.json` | Titles and greetings, one file per language |
 | `public/lib/kinship.js` | Finds how two people are related |
-| `public/lib/titles.js` | Looks that up in a language file |
-| `public/app.js` | The screens |
+| `public/lib/titles.js` | Looks that up in a language file. A family's own words win |
+| `public/lib/edit.js` | Adding, changing and removing people |
+| `public/lib/validate.js` | What may be saved. Used by the page and the server |
+| `public/screens/` | Front page, relatives' pages and editing pages |
+| `worker/index.js` | Server: pages, saving, private edit links, counts |
+| `db/schema.sql` | Database tables |
 
 ## Correcting a title
 

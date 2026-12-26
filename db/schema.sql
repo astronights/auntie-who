@@ -1,0 +1,17 @@
+-- Run once, in the Cloudflare dashboard's D1 console.
+CREATE TABLE IF NOT EXISTS families (
+  view_id TEXT PRIMARY KEY,
+  edit_hash TEXT NOT NULL,
+  data TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1,
+  from_link INTEGER NOT NULL DEFAULT 0,
+  counted INTEGER NOT NULL DEFAULT 0
+) WITHOUT ROWID;
+
+-- Totals per day only. Nothing here points to a family.
+CREATE TABLE IF NOT EXISTS counts (
+  day TEXT NOT NULL,
+  event TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, event)
+) WITHOUT ROWID;

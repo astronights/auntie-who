@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b5345">
-<!-- The name is filled in from config.js -->
-<title>Family titles</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<!-- The server fills in the name and description from config.js -->
+<title>{{name}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{name}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body data-server="no">
 <div id="app"><p class="loading">Loading the family…</p></div>
 <noscript><p class="loading">Please turn on JavaScript to see the family.</p></noscript>
-<script type="module" src="app.js"></script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>
