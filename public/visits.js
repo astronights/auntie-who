@@ -10,5 +10,6 @@ export function countVisit() {
     const { origin } = new URL(document.referrer);
     if (origin !== location.origin) from = origin;
   }
-  new Image().src = `https://${config.goatcounter}.goatcounter.com/count?${new URLSearchParams({ p: location.pathname, t: document.title, r: from, rnd: Math.random().toString(36).slice(2) })}`;
+  // The account is shared with other sites, so each page is listed with this site's address.
+  new Image().src = `https://${config.goatcounter}.goatcounter.com/count?${new URLSearchParams({ p: location.host + location.pathname, t: document.title, r: from, rnd: Math.random().toString(36).slice(2) })}`;
 }

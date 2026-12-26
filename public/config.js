@@ -9,7 +9,7 @@ export const config = {
   familyDescription: 'Tap your name to see what to call everyone in our family.',
   // The site's code at goatcounter.com, for counting visits to the public pages.
   // Left empty, nothing is counted.
-  goatcounter: '',
+  goatcounter: 'astronights',
   privacyDate: '26 December 2026',
 };
 
