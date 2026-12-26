@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../worker/index.js';
 import { config } from '../public/config.js';
-import { newEditKey, viewKeyFrom, editProofFrom, scramble, unscramble } from '../public/lib/secret.js';
+import { newEditKey, viewKeyFrom, editProofFrom, scramble, unscramble, withoutKeys } from '../public/lib/secret.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const demo = JSON.parse(read('public/data/demo-family.json'));
@@ -161,6 +161,42 @@ test('pages carry the name, and family pages stay out of search engines', async 
     assert.equal(page.headers.get('x-robots-tag'), 'noindex, nofollow');
     assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
   }
+});
+
+test('a message is emailed on, and nothing is stored', async () => {
+  const sent = [];
+  const env = { ...makeEnv(), CONTACT_TO: 'inbox@example.com', EMAIL: { send: async (m) => { sent.push(m); } } };
+  const post = (body, e = env) => send(e, 'POST', '/api/contact', { body });
+  assert.equal((await post({ message: ' Hello ', reply: 'a@example.com' })).status, 200);
+  assert.equal(sent[0].to, 'inbox@example.com');
+  assert.equal(sent[0].from.email, 'contact@site.test');
+  assert.equal(sent[0].replyTo, 'a@example.com');
+  assert.ok(sent[0].text.startsWith('Hello\n'));
+  assert.equal((await post({ message: 'No reply needed' })).status, 200);
+  assert.ok(!('replyTo' in sent[1]));
+  for (const bad of [{}, { message: ' ' }, { message: 'x'.repeat(2001) }, { message: 'x', reply: 'nope' }, { message: 'x', reply: 'a@b.c\nBcc: d@e.f' }, 'null', '{']) assert.equal((await post(bad)).status, 400);
+  assert.equal(sent.length, 2);
+  // Off until it is set up, and the inbox is never given away.
+  assert.equal((await post({ message: 'x' }, makeEnv())).status, 404);
+  const broken = await post({ message: 'x' }, { ...env, EMAIL: { send: async () => { throw new Error('inbox@example.com refused'); } } });
+  assert.equal(broken.status, 503);
+  assert.ok(!broken.body.error.includes('inbox'));
+  const html = async (e) => (await worker.fetch(new Request('https://site.test/privacy'), e)).text();
+  assert.ok((await html(env)).includes('data-contact') && !(await html(env)).includes('inbox@'));
+  assert.ok(!(await html(makeEnv())).includes('data-contact'));
+});
+
+test('a family link in a message loses its secret part', () => {
+  assert.equal(withoutKeys('See https://x.fyi/f/abc_-1#KEY and /edit/zz#KEY2/share, #1'), 'See https://x.fyi/f/abc_-1 and /edit/zz #1');
+});
+
+test('visits are counted on public pages only', async () => {
+  const before = config.goatcounter;
+  config.goatcounter = 'test';
+  const rules = async (path) => (await worker.fetch(new Request(`https://site.test${path}`), makeEnv())).headers.get('content-security-policy');
+  for (const path of ['/', '/new', '/privacy', '/contact']) assert.ok((await rules(path)).includes('https://test.goatcounter.com'));
+  for (const path of [`/f/${'A'.repeat(22)}`, `/edit/${'A'.repeat(22)}`]) assert.ok(!(await rules(path)).includes('goatcounter'));
+  config.goatcounter = before;
 });
 
 test('the name is written in config.js only', async () => {

@@ -159,7 +159,7 @@ details > .button, details > p + .stack { margin-top: 12px; }
 .field { display: block; margin: 0 0 18px; padding: 0; border: 0; }
 label, legend { padding: 0; font-weight: 700; }
 .field .soft { font-weight: 500; }
-input[type=text], select { display: block; width: 100%; min-height: 54px; margin-top: 6px; padding: 8px 16px; border: 2px solid #cfc4c5; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 1.125rem; font-weight: 700; }
+input[type=text], input[type=email], textarea, select { display: block; width: 100%; min-height: 54px; margin-top: 6px; padding: 8px 16px; border: 2px solid #cfc4c5; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 1.125rem; font-weight: 700; }
 .panel > .field { margin: 0; }
 .choice { display: flex; align-items: center; gap: 10px; min-height: 54px; margin-top: 6px; padding: 6px 16px; border: 2px solid #cfc4c5; border-radius: 12px; cursor: pointer; }
 .choice:has(:checked) { border-color: var(--ink); background: var(--ground); }

@@ -48,3 +48,6 @@ export async function unscramble(text, viewKey) {
     throw new Error('This link is not quite right, so we cannot open the family. Please ask for the link again and copy all of it.');
   }
 }
+
+// Takes the secret part out of any family link in a piece of writing.
+export const withoutKeys = (text) => text.replace(/(\/(?:f|edit)\/[\w-]+)#[^\s]*/g, '$1');

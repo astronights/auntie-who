@@ -18,6 +18,8 @@ import { buildPanel, settingsPanel, personPanel, addPanel, sharePanel } from './
 import { posterScreen } from './screens/poster.js';
 import { homePage, newPage, brand } from './screens/home.js';
 import { privacyScreen } from './screens/privacy.js';
+import { contactScreen } from './screens/contact.js';
+import { countVisit } from './visits.js';
 import { el, linkButton, iconButton, icon } from './ui.js';
 
 const app = document.getElementById('app');
@@ -281,6 +283,8 @@ async function useLanguages(ids) {
 
 async function start() {
   document.title = config.name;
+  if (!ctx.id) countVisit();
+  if (area === 'contact' && document.body.dataset.contact) { app.replaceChildren(...contactScreen()); return; }
   if (area === 'privacy') { app.replaceChildren(...privacyScreen()); return; }
   if (area === 'new') { app.replaceChildren(...newPage()); return; }
   if (ctx.id) ({ family: saved, version } = await loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }));

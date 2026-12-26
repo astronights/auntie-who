@@ -17,7 +17,7 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - Titles live in data files, one per language. No language-specific words in the logic.
 - Only a fluent speaker's confirmation makes a title "checked".
 - Everyday Singapore and Malaysia usage over textbook terms, with alternatives.
-- Collect no birthdays, phone numbers or addresses. No trackers. No secrets in the repo.
+- Collect no birthdays, phone numbers or addresses. No trackers, except GoatCounter on the public pages (owner's choice, 26 December 2026), never on a family's page. No secrets in the repo.
 - Real family pages: unguessable view link, separate edit link, noindex, deletable.
 - Large text, large tap targets, strong contrast. Test at 375px wide.
 - The product name is Auntie Who (owner's choice, 26 December 2026). In the site it is written only in `public/config.js`. Do not tie name or look to one festival.
@@ -53,4 +53,4 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - One drawing (`tree/draw.js`) serves the screen, previews and poster. It is plain SVG, 3D included, with no library. Posters are made on the device and never uploaded.
 - The list view stays: it is easier for older relatives than the tree.
 - Every push to `main` updates the live site.
-- The owner's own name and email must not appear on the site, in the repo or in public posts (26 December 2026). The privacy contact stays empty until the site has its own address, which it needs before families are invited.
+- The owner's own name and email must not appear on the site, in the repo or in public posts (26 December 2026). Contact is a form: the Worker emails it to a Cloudflare secret, `CONTACT_TO`, and stores nothing. It shows only when that secret and the `EMAIL` binding exist, and must be on before families are invited.

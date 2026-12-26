@@ -9,8 +9,12 @@ Do these once, in order. Menu names can change a little over time.
 4. Open its **Console** tab, paste everything in `db/schema.sql`, and click **Execute**.
 5. Copy the **Database ID** shown on the page. It is not a secret. It goes into `wrangler.jsonc` as `database_id`. (Done.)
 
-## 2. Contact address
-Done. The address in `contact` in `public/config.js` is shown to everyone in the privacy notice. Change it there if you want a different one.
+## 2. Web address, contact form and visit counts
+1. The domain is bought elsewhere, so add it in Cloudflare (**Add a domain**, Free plan) and copy the two nameservers it gives into the seller's site.
+2. When Cloudflare says the domain is active, open **Email** for it, turn on Email Routing, and add and confirm the inbox that messages should go to. Use one without your name in it.
+3. In **Workers & Pages**, `auntie-who`, **Settings**, **Variables and Secrets**, add a **Secret** called `CONTACT_TO` with that inbox. It is never written in the code.
+4. In `wrangler.jsonc` add the domain, switch off the `workers.dev` address, and add the binding: `"send_email": [{ "name": "EMAIL" }]`.
+5. Put the site's GoatCounter code in `goatcounter` in `public/config.js`. Add `?ref=reddit` or `?ref=instagram` to links you post, to see which one works.
 
 ## 3. Connect GitHub
 1. In the left menu open **Workers & Pages**, then click **Create** and choose to import a repository.

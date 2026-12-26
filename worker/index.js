@@ -94,6 +94,37 @@ async function oneFamily(request, env, id) {
   return problem(405, 'Not allowed.');
 }
 
+// Passes a message on by email. Nothing is stored. The address it goes to is a secret
+// in Cloudflare (CONTACT_TO), never in this code.
+const canContact = (env) => Boolean(env.EMAIL && env.CONTACT_TO);
+async function contact(request, env, url) {
+  if (request.method !== 'POST') return problem(405, 'Not allowed.');
+  if (!canContact(env)) return problem(404, 'Messages are not switched on yet.');
+  if (!request.headers.get('content-type')?.startsWith('application/json')) throw new BadRequest('Please reload the page and try again.');
+  const text = await request.text();
+  if (text.length > 10000) throw new BadRequest('Your message is too long. Please make it shorter.');
+  let body;
+  try { body = JSON.parse(text); } catch { throw new BadRequest('Please reload the page and try again.'); }
+  const message = typeof body?.message === 'string' ? body.message.trim() : '';
+  const reply = typeof body?.reply === 'string' ? body.reply.trim() : '';
+  if (!message) throw new BadRequest('Please type a message.');
+  if (message.length > 2000) throw new BadRequest('Your message is too long. Please make it shorter.');
+  if (reply && (reply.length > 120 || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(reply))) throw new BadRequest('Please check your email address, or leave it empty.');
+  try {
+    await env.EMAIL.send({
+      to: env.CONTACT_TO,
+      from: { email: `contact@${url.hostname}`, name: config.name },
+      ...(reply && { replyTo: reply }),
+      subject: `Message from the ${config.name} site`,
+      text: `${message}\n\n--\n${reply ? `Reply to: ${reply}` : 'No email address was given.'}`,
+    });
+  } catch (error) {
+    console.error('Message not sent:', error.code ?? error.name);
+    return problem(503, 'We could not send your message just now. Please try again later.');
+  }
+  return json({ sent: true });
+}
+
 async function api(request, env, url) {
   const visitor = request.headers.get('cf-connecting-ip') ?? 'local';
   if (env.API_LIMIT && !(await env.API_LIMIT.limit({ key: visitor })).success) return problem(429, 'Too many tries. Please wait a minute and try again.');
@@ -105,6 +136,10 @@ async function api(request, env, url) {
       if (request.method !== 'POST') return problem(405, 'Not allowed.');
       if (env.CREATE_LIMIT && !(await env.CREATE_LIMIT.limit({ key: visitor })).success) return problem(429, 'Too many tries. Please wait a minute and try again.');
       return await createFamily(request, env);
+    }
+    if (url.pathname === '/api/contact') {
+      if (env.CREATE_LIMIT && !(await env.CREATE_LIMIT.limit({ key: `contact ${visitor}` })).success) return problem(429, 'Too many tries. Please wait a minute and try again.');
+      return await contact(request, env, url);
     }
     const id = url.pathname.match(/^\/api\/families\/([^/]+)$/)?.[1];
     if (id && VIEW_ID.test(id)) return await oneFamily(request, env, id);
@@ -121,18 +156,20 @@ const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 // One page for every address. Previews in WhatsApp show the site's name, never the family's.
 async function page(request, env, url) {
   const template = await env.ASSETS.fetch(new Request(new URL('/', url), { method: 'GET' }));
-  const isPrivate = !['/', '/privacy'].includes(url.pathname);
+  const isPrivate = !['/', '/privacy', '/contact'].includes(url.pathname);
+  // Visits are counted on public pages only. A family's page cannot reach GoatCounter at all.
+  const counter = config.goatcounter && ['/', '/new', '/privacy', '/contact'].includes(url.pathname) ? ` https://${config.goatcounter}.goatcounter.com` : '';
   const html = (await template.text())
     .replaceAll('{{name}}', escape(config.name))
     .replaceAll('{{description}}', escape(url.pathname.startsWith('/f/') ? config.familyDescription : config.description))
-    .replace('data-server="no"', 'data-server="yes"');
+    .replace('data-server="no"', `data-server="yes"${canContact(env) ? ' data-contact="yes"' : ''}`);
   return new Response(request.method === 'HEAD' ? null : html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-cache',
       'referrer-policy': 'no-referrer',
       'x-content-type-options': 'nosniff',
-      'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:${counter}; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       ...(isPrivate && { 'x-robots-tag': 'noindex, nofollow' }),
     },
   });

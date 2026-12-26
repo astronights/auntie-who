@@ -5,8 +5,9 @@ export const config = {
   // Shown under the name when a link is shared, for example in WhatsApp.
   description: 'See what to call everyone in the family, in Mandarin, Hokkien or Hindi.',
   familyDescription: 'Tap your name to see what to call everyone in our family.',
-  // The site's own address, shown in the privacy notice. Never a personal one. Empty shows none.
-  contact: '',
+  // The site's code at goatcounter.com, for counting visits to the public pages.
+  // Left empty, nothing is counted.
+  goatcounter: '',
   privacyDate: '26 December 2026',
 };
 

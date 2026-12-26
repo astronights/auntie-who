@@ -21,12 +21,13 @@ export function privacyScreen() {
       panel('What else we keep',
         p('We count how many families are made each day, and how many began from another family’s page. The totals do not say which families.'),
         p('Next to each scrambled family we keep the day it was last changed, how many times it was saved, and whether it began from another family’s page.'),
-        p('We don’t use ads, cookies or trackers, and we don’t sell or share anything. If you make a family, your own phone remembers its edit link and your name, to help you find it again.'),
+        config.goatcounter && p('We use GoatCounter to count visits to our public pages: the front page, the start page, this page and the contact page. It sees which page was opened, the site you came from, and the kind of browser and country. It uses no cookies. It is never used on a family’s page.'),
+        p(`We don’t use ads or cookies${config.goatcounter ? '' : ' or trackers'}, and we don’t sell anything. If you make a family, your own phone remembers its edit link and your name, to help you find it again.`),
         p('The site runs on Cloudflare. Like any web host, it sees visitors’ internet addresses. We use them for a moment to stop spam and do not save them in our database. Cloudflare may store and handle data outside your country.')),
       panel('How long, and how to delete',
         p('A family stays until someone deletes it. With the edit link, open Share and choose Delete this tree. It goes from the site straight away. Backups can keep the scrambled copy for up to 30 days.'),
         p('If you are on a family’s page and want your name changed or removed, ask whoever made it.'),
-        config.contact && el('p', {}, 'If they can’t help, or you have a question, write to ', el('a', { href: `mailto:${config.contact}` }, config.contact), '. To have a family deleted, send only the part of its link before the # sign, so that we cannot read the page.')),
+        document.body.dataset.contact && el('p', {}, 'If they can’t help, or you have a question, ', el('a', { href: '/contact' }, 'send us a message'), '. It is emailed to us and is not kept in our database. Your email address is only needed if you want a reply. To have a family deleted, include the family’s link. We take out the secret part before it is sent, so we cannot open the page.')),
       el('p', { cls: 'small' }, `Last changed ${config.privacyDate}.`)),
   ];
 }

@@ -3,10 +3,10 @@ import { visible } from './lib/edit.js';
 import { newEditKey, viewKeyFrom, editProofFrom, scramble, unscramble } from './lib/secret.js';
 
 // Talks to the server, and remembers on this phone only the edit links made here.
-async function call(method, path, { proof, body } = {}) {
+async function call(method, path, { proof, body } = {}, area = 'families') {
   let response;
   try {
-    response = await fetch(`/api/families${path}`, {
+    response = await fetch(`/api/${area}${path}`, {
       method,
       headers: { ...(proof && { authorization: `Bearer ${proof}` }), ...(body && { 'content-type': 'application/json' }) },
       body: body && JSON.stringify(body),
@@ -43,6 +43,8 @@ export async function saveFamily(id, key, input, version) {
   return { family, version: saved.version };
 }
 export const deleteFamily = async (id, key) => call('DELETE', `/${id}`, { proof: await editProofFrom(key) });
+
+export const sendMessage = (body) => call('POST', '', { body }, 'contact');
 
 // Private browsing and some in-app browsers refuse storage. The site works without it.
 const read = (storage, name, fallback) => { try { return JSON.parse(globalThis[storage].getItem(name)) ?? fallback; } catch { return fallback; } };
