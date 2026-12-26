@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../worker/index.js';
 import { config } from '../public/config.js';
+import { newEditKey, viewKeyFrom, editProofFrom, scramble, unscramble } from '../public/lib/secret.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const demo = JSON.parse(read('public/data/demo-family.json'));
@@ -32,89 +33,115 @@ const send = async (env, method, path, { key, body, headers = {} } = {}) => {
   return { status: response.status, headers: response.headers, body: await response.json() };
 };
 const counts = (env) => Object.fromEntries(env.db.prepare('SELECT event, SUM(n) AS n FROM counts GROUP BY event').all().map((r) => [r.event, r.n]));
-const one = { people: [demo.people[0]], couples: [], older: [], titles: [] };
+
+// What a browser would send.
+const key = newEditKey();
+const viewKey = await viewKeyFrom(key);
+const proof = await editProofFrom(key);
+const big = { data: await scramble(demo, viewKey), ready: true };
+const small = { data: await scramble({ people: [demo.people[0]] }, viewKey), ready: false };
+const create = async (env, body = big) => (await send(env, 'POST', '/api/families', { key: proof, body })).body;
 
 test('create, view, change and delete a family', async () => {
   const env = makeEnv();
-  const made = await send(env, 'POST', '/api/families', { body: { family: demo } });
-  assert.equal(made.status, 201);
-  const { id, key } = made.body;
+  const { id } = await create(env);
   assert.match(id, /^[\w-]{22}$/);
-  assert.match(key, /^[\w-]{32}$/);
-
   const seen = await send(env, 'GET', `/api/families/${id}`);
-  assert.equal(seen.body.family.people.length, demo.people.length);
+  assert.deepEqual(await unscramble(seen.body.data, viewKey), demo);
   assert.equal(seen.headers.get('x-robots-tag'), 'noindex, nofollow');
-  assert.ok(!JSON.stringify(seen.body).includes(key));
 
-  const saved = await send(env, 'PUT', `/api/families/${id}`, { key, body: { family: one, version: 1 } });
+  const saved = await send(env, 'PUT', `/api/families/${id}`, { key: proof, body: { ...small, version: 1 } });
   assert.equal(saved.body.version, 2);
-  assert.equal((await send(env, 'GET', `/api/families/${id}`)).body.family.people.length, 1);
+  assert.equal((await unscramble((await send(env, 'GET', `/api/families/${id}`)).body.data, viewKey)).people.length, 1);
 
-  assert.equal((await send(env, 'DELETE', `/api/families/${id}`, { key })).status, 200);
+  assert.equal((await send(env, 'DELETE', `/api/families/${id}`, { key: proof })).status, 200);
   assert.equal((await send(env, 'GET', `/api/families/${id}`)).status, 404);
   assert.equal(env.db.prepare('SELECT COUNT(*) AS n FROM families').get().n, 0);
 });
 
-test('the view link cannot change anything', async () => {
+test('nothing in the database is readable, and no key is stored', async () => {
   const env = makeEnv();
-  const { id } = (await send(env, 'POST', '/api/families', { body: { family: demo } })).body;
-  const wrong = 'A'.repeat(32);
-  for (const key of [undefined, wrong, id]) {
-    assert.equal((await send(env, 'PUT', `/api/families/${id}`, { key, body: { family: one, version: 1 } })).status, 403);
-    assert.equal((await send(env, 'DELETE', `/api/families/${id}`, { key })).status, 403);
-  }
-  assert.equal((await send(env, 'GET', `/api/families/${id}`, { key: wrong })).status, 403);
+  await create(env);
+  const all = JSON.stringify([env.db.prepare('SELECT * FROM families').all(), env.db.prepare('SELECT * FROM counts').all()]);
+  for (const p of demo.people) assert.ok(!all.includes(p.name) && !all.includes(p.id), p.name);
+  for (const secret of [key, viewKey, proof]) assert.ok(!all.includes(secret));
 });
 
-test('the edit key itself is never stored', async () => {
+test('the server refuses a family that is not scrambled', async () => {
   const env = makeEnv();
-  const { key } = (await send(env, 'POST', '/api/families', { body: { family: demo } })).body;
-  assert.ok(!JSON.stringify(env.db.prepare('SELECT * FROM families').all()).includes(key));
+  for (const data of [JSON.stringify(demo), demo, '1.short', `1.${'x'.repeat(50)} Ryan`, undefined]) {
+    assert.equal((await send(env, 'POST', '/api/families', { key: proof, body: { data, family: demo } })).status, 400);
+  }
+});
+
+test('the wrong key opens nothing, and changes are noticed', async () => {
+  await assert.rejects(unscramble(big.data, await viewKeyFrom(newEditKey())), /link is not quite right/);
+  const at = 40;
+  const altered = big.data.slice(0, at) + (big.data[at] === 'A' ? 'B' : 'A') + big.data.slice(at + 1);
+  await assert.rejects(unscramble(altered, viewKey), /link is not quite right/);
+  assert.notEqual(await scramble(demo, viewKey), big.data, 'never scrambled the same way twice');
+  assert.equal(new Set([key, viewKey, proof]).size, 3);
+});
+
+test('the view link cannot change anything', async () => {
+  const env = makeEnv();
+  const { id } = await create(env);
+  for (const wrong of [undefined, 'A'.repeat(43), id, viewKey, await editProofFrom(viewKey)]) {
+    assert.equal((await send(env, 'PUT', `/api/families/${id}`, { key: wrong, body: { ...small, version: 1 } })).status, 403);
+    assert.equal((await send(env, 'DELETE', `/api/families/${id}`, { key: wrong })).status, 403);
+  }
+  assert.equal((await send(env, 'GET', `/api/families/${id}`, { key: 'A'.repeat(43) })).status, 403);
 });
 
 test('two people saving at once do not overwrite each other', async () => {
   const env = makeEnv();
-  const { id, key } = (await send(env, 'POST', '/api/families', { body: { family: demo } })).body;
-  assert.equal((await send(env, 'PUT', `/api/families/${id}`, { key, body: { family: demo, version: 1 } })).status, 200);
-  assert.equal((await send(env, 'PUT', `/api/families/${id}`, { key, body: { family: one, version: 1 } })).status, 409);
+  const { id } = await create(env);
+  assert.equal((await send(env, 'PUT', `/api/families/${id}`, { key: proof, body: { ...big, version: 1 } })).status, 200);
+  assert.equal((await send(env, 'PUT', `/api/families/${id}`, { key: proof, body: { ...small, version: 1 } })).status, 409);
 });
 
-test('counts families once, when they reach three people, and links from real families only', async () => {
+test('counts families once, when they are big enough, and links from real families only', async () => {
   const env = makeEnv();
-  const a = (await send(env, 'POST', '/api/families', { body: { family: one } })).body;
+  const put = (id, version) => send(env, 'PUT', `/api/families/${id}`, { key: proof, body: { ...big, version } });
+  const a = await create(env, small);
   assert.deepEqual(counts(env), {});
-  await send(env, 'PUT', `/api/families/${a.id}`, { key: a.key, body: { family: demo, version: 1 } });
-  await send(env, 'PUT', `/api/families/${a.id}`, { key: a.key, body: { family: demo, version: 2 } });
+  await put(a.id, 1);
+  await put(a.id, 2);
   assert.deepEqual(counts(env), { family_created: 1 });
 
-  const b = (await send(env, 'POST', '/api/families', { body: { family: one, from: a.id } })).body;
-  await send(env, 'PUT', `/api/families/${b.id}`, { key: b.key, body: { family: demo, version: 1 } });
-  await send(env, 'POST', '/api/families', { body: { family: demo, from: 'B'.repeat(22) } });
+  const b = await create(env, { ...small, from: a.id });
+  await put(b.id, 1);
+  await create(env, { ...big, from: 'B'.repeat(22) });
   assert.deepEqual(counts(env), { family_created: 3, family_from_link: 1 });
-
-  await send(env, 'DELETE', `/api/families/${b.id}`, { key: b.key });
+  await send(env, 'DELETE', `/api/families/${b.id}`, { key: proof });
   assert.deepEqual(counts(env), { family_created: 3, family_from_link: 1 }, 'deleting a family keeps the totals');
-  assert.ok(!JSON.stringify(env.db.prepare('SELECT * FROM families').all()).includes(`"${b.id}"`));
 });
 
 test('bad requests are refused politely', async () => {
   const env = makeEnv();
-  const post = (body, headers) => send(env, 'POST', '/api/families', { body, headers });
+  const post = (body, headers, k = proof) => send(env, 'POST', '/api/families', { key: k, body, headers });
   assert.equal((await post('not json')).status, 400);
   assert.equal((await post('null')).status, 400);
-  assert.equal((await post({ family: { people: [] } })).status, 400);
-  assert.equal((await post(`"${'x'.repeat(70000)}"`)).status, 400);
-  assert.equal((await post({ family: demo }, { 'content-type': 'text/plain' })).status, 400);
-  assert.equal((await post({ family: demo }, { origin: 'https://elsewhere.test' })).status, 403);
+  assert.equal((await post(`"${'x'.repeat(90000)}"`)).status, 400);
+  assert.equal((await post(big, {}, 'short')).status, 400);
+  assert.equal((await post(big, { 'content-type': 'text/plain' })).status, 400);
+  assert.equal((await post(big, { origin: 'https://elsewhere.test' })).status, 403);
   assert.equal((await send(env, 'GET', '/api/families')).status, 405);
   assert.equal((await send(env, 'GET', '/api/families/short')).status, 404);
+});
+
+test('the largest allowed family fits', async () => {
+  const people = Array.from({ length: 60 }, (_, i) => ({ id: `p${i}`.padEnd(7, 'x'), name: '\u{20000}'.repeat(40), sex: 'm', parents: ['p0xxxxx', 'p1xxxxx'], birthOrder: 10 }));
+  const titles = Array.from({ length: 200 }, () => ({ language: 'zh', text: '伯'.repeat(10), roman: 'x'.repeat(20), from: 'p0xxxxx', to: 'p1xxxxx' }));
+  const data = await scramble({ people, couples: [], older: [], titles }, viewKey);
+  assert.ok(data.length < 80000, `${data.length}`);
+  assert.equal((await send(makeEnv(), 'POST', '/api/families', { key: proof, body: { data, ready: true } })).status, 201);
 });
 
 test('limits and a broken database give a clear message', async () => {
   const env = makeEnv();
   const limited = { ...env, CREATE_LIMIT: { limit: async () => ({ success: false }) } };
-  assert.equal((await send(limited, 'POST', '/api/families', { body: { family: demo } })).status, 429);
+  assert.equal((await send(limited, 'POST', '/api/families', { key: proof, body: big })).status, 429);
   const broken = { ...env, DB: { prepare() { throw new Error('limit reached'); } } };
   const result = await send(broken, 'GET', `/api/families/${'A'.repeat(22)}`);
   assert.equal(result.status, 503);
@@ -127,6 +154,7 @@ test('pages carry the name, and family pages stay out of search engines', async 
   const home = await get('/');
   assert.ok(home.html.includes(`<title>${config.name}</title>`) && !home.html.includes('{{'));
   assert.equal(home.headers.get('x-robots-tag'), null);
+  assert.equal((await get('/privacy')).headers.get('x-robots-tag'), null);
   for (const path of [`/f/${'A'.repeat(22)}`, `/edit/${'A'.repeat(22)}`, '/new']) {
     const page = await get(path);
     assert.equal(page.headers.get('x-robots-tag'), 'noindex, nofollow');

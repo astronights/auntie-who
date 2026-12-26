@@ -1,11 +1,13 @@
 // The server: gives out the page, and stores families in D1.
+// Families arrive scrambled (public/lib/secret.js). Nothing here can read them.
 import { config } from '../public/config.js';
-import { cleanFamily, FamilyError, LIMITS } from '../public/lib/validate.js';
 
 const VIEW_ID = /^[A-Za-z0-9_-]{22}$/;
-const EDIT_KEY = /^[A-Za-z0-9_-]{32}$/;
-// A family counts once it has this many named people, so that a first tap or a robot does not.
-const COUNT_FROM = 3;
+const EDIT_PROOF = /^[A-Za-z0-9_-]{43}$/;
+const SCRAMBLED = /^1\.[A-Za-z0-9_-]{40,}$/;
+const MAX_LENGTH = 80000;
+
+class BadRequest extends Error {}
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -17,21 +19,28 @@ function randomText(bytes) {
   return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(bytes)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 }
 
-// Only a fingerprint of the edit key is stored, so the database alone cannot open an edit link.
-async function fingerprint(key) {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+// Only a fingerprint of the edit proof is stored, so a copy of the database cannot be used to change anything.
+async function fingerprint(proof) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof));
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const proofFrom = (request) => request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
+
 async function readBody(request) {
-  if (!request.headers.get('content-type')?.startsWith('application/json')) throw new FamilyError('Something in this family is not in the right form.');
-  if (Number(request.headers.get('content-length')) > LIMITS.bytes) throw new FamilyError('This family is too large to save.');
+  const wrong = 'This family could not be saved. Please reload the page and try again.';
+  const large = 'This family is too large to save.';
+  if (!request.headers.get('content-type')?.startsWith('application/json')) throw new BadRequest(wrong);
+  if (Number(request.headers.get('content-length')) > MAX_LENGTH) throw new BadRequest(large);
   const text = await request.text();
-  if (text.length > LIMITS.bytes) throw new FamilyError('This family is too large to save.');
-  try { return JSON.parse(text) ?? {}; } catch { throw new FamilyError('Something in this family is not in the right form.'); }
+  if (text.length > MAX_LENGTH) throw new BadRequest(large);
+  let body;
+  try { body = JSON.parse(text); } catch { throw new BadRequest(wrong); }
+  // Refuses anything readable, so names can never be stored by mistake.
+  if (typeof body?.data !== 'string' || !SCRAMBLED.test(body.data)) throw new BadRequest(wrong);
+  return body;
 }
 
-const isBigEnough = (family) => family.people.filter((p) => !p.hidden).length >= COUNT_FROM;
 function countStatements(env, fromLink) {
   const day = new Date().toISOString().slice(0, 10);
   const add = (event) => env.DB.prepare('INSERT INTO counts (day, event, n) VALUES (?1, ?2, 1) ON CONFLICT (day, event) DO UPDATE SET n = n + 1').bind(day, event);
@@ -40,28 +49,28 @@ function countStatements(env, fromLink) {
 
 async function createFamily(request, env) {
   const body = await readBody(request);
-  const family = cleanFamily(body.family);
+  const proof = proofFrom(request);
+  if (!EDIT_PROOF.test(proof)) throw new BadRequest('This family could not be saved. Please reload the page and try again.');
   const from = VIEW_ID.test(body.from ?? '') && await env.DB.prepare('SELECT 1 FROM families WHERE view_id = ?1').bind(body.from).first();
   const id = randomText(16);
-  const key = randomText(24);
-  const counted = isBigEnough(family);
+  const counted = body.ready === true;
   await env.DB.batch([
     env.DB.prepare('INSERT INTO families (view_id, edit_hash, data, from_link, counted) VALUES (?1, ?2, ?3, ?4, ?5)')
-      .bind(id, await fingerprint(key), JSON.stringify(family), from ? 1 : 0, counted ? 1 : 0),
+      .bind(id, await fingerprint(proof), body.data, from ? 1 : 0, counted ? 1 : 0),
     ...(counted ? countStatements(env, from) : []),
   ]);
-  return json({ id, key, version: 1 }, 201);
+  return json({ id, version: 1 }, 201);
 }
 
 async function oneFamily(request, env, id) {
   const row = await env.DB.prepare('SELECT edit_hash, data, version, from_link, counted FROM families WHERE view_id = ?1').bind(id).first();
   if (!row) return problem(404, 'This family is not here. It may have been deleted, or the link may be incomplete.');
-  const key = request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
-  const canEdit = EDIT_KEY.test(key) && await fingerprint(key) === row.edit_hash;
+  const proof = proofFrom(request);
+  const canEdit = EDIT_PROOF.test(proof) && await fingerprint(proof) === row.edit_hash;
 
   if (request.method === 'GET') {
-    if (key && !canEdit) return problem(403, 'This edit link is not right. Please check that you copied all of it.');
-    return json({ family: JSON.parse(row.data), version: row.version });
+    if (proof && !canEdit) return problem(403, 'This edit link is not right. Please check that you copied all of it.');
+    return json({ data: row.data, version: row.version });
   }
   if (!canEdit) return problem(403, 'You need the private edit link to change this family.');
   if (request.method === 'DELETE') {
@@ -70,16 +79,15 @@ async function oneFamily(request, env, id) {
   }
   if (request.method === 'PUT') {
     const body = await readBody(request);
-    const family = cleanFamily(body.family);
     // Saves only if nobody else saved since this page loaded the family.
     const saved = await env.DB.prepare('UPDATE families SET data = ?1, version = version + 1 WHERE view_id = ?2 AND version = ?3')
-      .bind(JSON.stringify(family), id, Number(body.version) || 0).run();
+      .bind(body.data, id, Number(body.version) || 0).run();
     if (!saved.meta.changes) return problem(409, 'Someone else changed this family just now. We have loaded their changes. Please make yours again.');
-    if (!row.counted && isBigEnough(family)) {
+    if (!row.counted && body.ready === true) {
       const first = await env.DB.prepare('UPDATE families SET counted = 1 WHERE view_id = ?1 AND counted = 0').bind(id).run();
       if (first.meta.changes) await env.DB.batch(countStatements(env, row.from_link));
     }
-    return json({ family, version: row.version + 1 });
+    return json({ version: row.version + 1 });
   }
   return problem(405, 'Not allowed.');
 }
@@ -100,7 +108,7 @@ async function api(request, env, url) {
     if (id && VIEW_ID.test(id)) return await oneFamily(request, env, id);
     return problem(404, 'This family is not here. It may have been deleted, or the link may be incomplete.');
   } catch (error) {
-    if (error instanceof FamilyError) return problem(400, error.message);
+    if (error instanceof BadRequest) return problem(400, error.message);
     console.error(error.message);
     return problem(503, 'We could not reach the families just now. Please try again in a few minutes.');
   }
@@ -111,7 +119,7 @@ const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 // One page for every address. Previews in WhatsApp show the site's name, never the family's.
 async function page(request, env, url) {
   const template = await env.ASSETS.fetch(new Request(new URL('/', url), { method: 'GET' }));
-  const isFamily = url.pathname !== '/';
+  const isPrivate = !['/', '/privacy'].includes(url.pathname);
   const html = (await template.text())
     .replaceAll('{{name}}', escape(config.name))
     .replaceAll('{{description}}', escape(url.pathname.startsWith('/f/') ? config.familyDescription : config.description))
@@ -123,7 +131,7 @@ async function page(request, env, url) {
       'referrer-policy': 'no-referrer',
       'x-content-type-options': 'nosniff',
       'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-      ...(isFamily && { 'x-robots-tag': 'noindex, nofollow' }),
+      ...(isPrivate && { 'x-robots-tag': 'noindex, nofollow' }),
     },
   });
 }

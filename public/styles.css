@@ -139,3 +139,7 @@ summary { min-height: 44px; padding: 8px 0; font-size: 1.25rem; font-weight: 800
 .loading .button { margin-top: 20px; }
 [hidden] { display: none !important; }
 main.wrap { padding-bottom: 40px; }
+
+.gap { margin-top: 10px; }
+.foot { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+.panel p a { overflow-wrap: anywhere; }

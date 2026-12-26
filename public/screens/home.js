@@ -9,7 +9,7 @@ import { el, bar, linkButton, button, panel, field, textInput, choices, form, cu
 const promises = () => el('ul', { cls: 'promises' }, [
   'Free, with no download and no sign-up',
   'Nicknames are fine. We never ask for birthdays, phone numbers or addresses',
-  'Only people with your link can open your family’s page, and we ask search engines to stay away',
+  'Names are scrambled before we save them. Only people with your link can read them',
   'No ads or trackers. Delete everything whenever you like',
 ].map((text) => el('li', {}, text)));
 
@@ -28,7 +28,8 @@ export function homeScreen(ctx) {
         el('h2', {}, 'Try it: who are you?'),
         el('p', { cls: 'under' }, 'This is a made-up family. Tap any name to see everyone through their eyes.')),
       nameGrid(ctx),
-      ctx.server && panel('Made for real families', promises(), button('Make one for your family', start, 'solid'))),
+      ctx.server && panel('Made for real families', promises(), button('Make one for your family', start, 'solid')),
+      ctx.server && el('p', { cls: 'status' }, el('a', { cls: 'foot', href: '/privacy' }, 'Your privacy'))),
   ];
 }
 
@@ -52,6 +53,6 @@ export function newScreen() {
       el('p', {}, 'Begin with yourself. Next you’ll add your parents, brothers, sisters and so on.'),
       field('Your name or nickname', name, 'Use the name the family knows.'),
       choices('sex', 'You are', [['m', 'Male'], ['f', 'Female']], start.sex))),
-      panel('Before you start', promises())),
+      panel('Before you start', promises(), el('a', { cls: 'foot', href: '/privacy' }, 'Your privacy'))),
   ];
 }

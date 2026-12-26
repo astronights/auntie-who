@@ -1,10 +1,14 @@
+import { cleanFamily } from './lib/validate.js';
+import { visible } from './lib/edit.js';
+import { newEditKey, viewKeyFrom, editProofFrom, scramble, unscramble } from './lib/secret.js';
+
 // Talks to the server, and remembers on this phone only the edit links made here.
-async function call(method, path, { key, body } = {}) {
+async function call(method, path, { proof, body } = {}) {
   let response;
   try {
     response = await fetch(`/api/families${path}`, {
       method,
-      headers: { ...(key && { authorization: `Bearer ${key}` }), ...(body && { 'content-type': 'application/json' }) },
+      headers: { ...(proof && { authorization: `Bearer ${proof}` }), ...(body && { 'content-type': 'application/json' }) },
       body: body && JSON.stringify(body),
     });
   } catch {
@@ -14,10 +18,31 @@ async function call(method, path, { key, body } = {}) {
   if (!response.ok) throw Object.assign(new Error(result.error ?? 'Something went wrong. Please try again.'), { status: response.status });
   return result;
 }
-export const createFamily = (family, from) => call('POST', '', { body: { family, from } });
-export const loadFamily = (id, key) => call('GET', `/${id}`, { key });
-export const saveFamily = (id, key, family, version) => call('PUT', `/${id}`, { key, body: { family, version } });
-export const deleteFamily = (id, key) => call('DELETE', `/${id}`, { key });
+
+// The server cannot see inside a family, so the page says when there are enough
+// people for it to count as a real one.
+const COUNT_FROM = 3;
+async function pack(family, key) {
+  return { data: await scramble(family, await viewKeyFrom(key)), ready: visible(family).length >= COUNT_FROM };
+}
+
+export async function createFamily(input, from) {
+  const key = newEditKey();
+  const { id } = await call('POST', '', { proof: await editProofFrom(key), body: { ...await pack(cleanFamily(input), key), from } });
+  return { id, key };
+}
+// Pass the edit key to edit, or only the view key to look.
+export async function loadFamily(id, { editKey, viewKey }) {
+  const { data, version } = await call('GET', `/${id}`, { proof: editKey && await editProofFrom(editKey) });
+  // Checked again here because the server cannot check it.
+  return { family: cleanFamily(await unscramble(data, viewKey ?? await viewKeyFrom(editKey))), version };
+}
+export async function saveFamily(id, key, input, version) {
+  const family = cleanFamily(input);
+  const saved = await call('PUT', `/${id}`, { proof: await editProofFrom(key), body: { ...await pack(family, key), version } });
+  return { family, version: saved.version };
+}
+export const deleteFamily = async (id, key) => call('DELETE', `/${id}`, { proof: await editProofFrom(key) });
 
 // Private browsing and some in-app browsers refuse storage. The site works without it.
 const read = (storage, name, fallback) => { try { return JSON.parse(globalThis[storage].getItem(name)) ?? fallback; } catch { return fallback; } };

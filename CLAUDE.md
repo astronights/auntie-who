@@ -29,8 +29,10 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - Free limits checked on that date: 100,000 Worker requests a day (static files are free and do not count), 5 million D1 rows read and 100,000 written a day, 500 MB per database, 7 days of recovery. Over the daily limit, queries fail until midnight UTC, so index lookups and keep a family to one read.
 - Titles are being reviewed by another AI, not a relative. Use `npm run review-sheet` to make the sheet. An AI review can correct a title but does not make it "checked".
 - First families will come from Reddit and Instagram, not from people the owner knows.
-- A family is one row of JSON in D1, saved whole with a version number so two editors cannot overwrite each other. The page and server both check it with `validate.js`.
-- The edit key sits after `#` in the edit link, so it never reaches server logs. Only its hash is stored. A lost edit link cannot be recovered.
+- A family is one row of JSON in D1, saved whole with a version number so two editors cannot overwrite each other. It is scrambled in the browser first (`secret.js`), so only the page can check it, with `validate.js`, on saving and on opening.
+- Neither the owner nor the host can read families in the database. The view key sits after `#` in the view link and is made one way from the edit key, which sits after `#` in the edit link. The server only ever sees a separate edit proof and stores its hash. Never send, log or store either key. A lost link cannot be recovered.
+- Changing how links or scrambling work breaks every family already saved. Add a new format number in `secret.js` instead.
+- The privacy notice (`screens/privacy.js`) must match what is really saved. Update both together.
 - Relatives are linked only through parents and couples. When a link has no name (a sibling added before any parent, or a removed grandparent), a `hidden` person holds it, and is dropped when no longer needed.
 - A family's own title is stored for one pair of people, or for a path, which covers everyone under the same rule in the title file.
 - Counts are daily totals only. A family counts when it reaches 3 people.

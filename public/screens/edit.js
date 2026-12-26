@@ -199,7 +199,7 @@ export function shareScreen(ctx) {
         el('p', {}, 'Keep this for yourself. Anyone who has it can change or delete the family. If you lose it, we cannot send you a new one.'),
         el('div', { cls: 'answers' }, saveLinkButtons(ctx))),
       panel('Delete this family',
-        el('p', {}, 'Removes everything from the site straight away. Our host’s backups can keep a copy for up to 30 days.'),
+        el('p', {}, 'Removes everything from the site straight away. Our host’s backups can keep a scrambled copy for up to 30 days.'),
         button('Delete this family', () => { sure.hidden = false; }, 'plain'), sure, problem)),
   ];
 }

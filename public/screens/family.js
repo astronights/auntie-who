@@ -16,7 +16,7 @@ export function whoScreen(ctx) {
       el('p', { cls: 'brand' }, config.name),
       el('h1', { tabindex: '-1' }, 'Who are you?'),
       el('p', { cls: 'lead' }, 'Tap your name to see what to call everyone.'))),
-    el('main', { cls: 'wrap' }, nameGrid(ctx), otherSide(ctx)),
+    el('main', { cls: 'wrap' }, nameGrid(ctx), otherSide(ctx), el('p', { cls: 'status' }, el('a', { cls: 'foot', href: '/privacy' }, 'Your privacy'))),
   ];
 }
 

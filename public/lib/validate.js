@@ -1,6 +1,6 @@
-// Checks a family before it is saved. Used by the page and again by the server,
-// which keeps only the fields listed here.
-export const LIMITS = { people: 60, name: 40, titles: 200, order: 20, bytes: 60000 };
+// Checks a family before it is saved and again when it is opened. Only the fields
+// listed here are kept. The server cannot do this, because it cannot read families.
+export const LIMITS = { people: 60, name: 40, titles: 200, order: 20 };
 
 const ID = /^[a-z0-9]{1,16}$/;
 const TOKENS = /^(F|M|S|D|H|W|oB|yB|oZ|yZ)( (F|M|S|D|H|W|oB|yB|oZ|yZ)){0,11}$/;

@@ -1,17 +1,19 @@
 // Decides which screen to show.
 //   /              front page with the made-up family
 //   /new           start a family
-//   /f/<id>        a family, for relatives
-//   /edit/<id>#<key>   a family, for the person with the private edit link.
-//                  The key comes after # because browsers never send that part to a server.
+//   /privacy       privacy notice
+//   /f/<id>#<view key>     a family, for relatives
+//   /edit/<id>#<edit key>  a family, for the person with the private edit link
+// Keys come after # because browsers never send that part to a server.
 import { config } from './config.js';
 import { answerFact } from './lib/kinship.js';
 import { setAgeOrder, setSex, visible } from './lib/edit.js';
-import { cleanFamily } from './lib/validate.js';
+import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
 import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily } from './store.js';
 import { whoScreen, familyScreen, relativeScreen } from './screens/family.js';
 import { homeScreen, newScreen } from './screens/home.js';
+import { privacyScreen } from './screens/privacy.js';
 import { peopleScreen, personScreen, addScreen, titlesScreen, shareScreen } from './screens/edit.js';
 import { ROLES } from './lib/edit.js';
 import { el, linkButton } from './ui.js';
@@ -27,26 +29,28 @@ let message = '';
 
 const ctx = {
   id: area === 'f' || area === 'edit' ? id : null,
-  key: area === 'edit' ? location.hash.slice(1).split('/')[0] : null,
+  // The edit key on an edit page, the view key on a family's page.
+  key: area === 'f' || area === 'edit' ? location.hash.slice(1).split('/')[0] : null,
+  viewKey: null,
   canEdit: area === 'edit',
   server: document.body.dataset.server === 'yes',
   languages: [],
   voices: new Map(),
   family: null,
-  link: (route) => `#${area === 'edit' ? `${ctx.key}/` : ''}${route}`,
+  link: (route) => `#${ctx.key ? `${ctx.key}/` : ''}${route}`,
   render,
   notice: () => message && el('p', { cls: 'note good', role: 'status' }, message),
-  get viewUrl() { return `${location.origin}/f/${id}`; },
+  get viewUrl() { return `${location.origin}/f/${id}#${ctx.viewKey}`; },
   get editUrl() { return `${location.origin}/edit/${id}#${ctx.key}`; },
   get linkSaved() { return myFamilies().find((f) => f.id === id)?.saved; },
 
   // Saves to the server first, and only then shows the change.
   async save(next, done, route) {
     try {
-      ({ family: saved, version } = await saveFamily(id, ctx.key, cleanFamily(next), version));
+      ({ family: saved, version } = await saveFamily(id, ctx.key, next, version));
     } catch (error) {
       if (error.status === 409) {
-        ({ family: saved, version } = await loadFamily(id, ctx.key));
+        ({ family: saved, version } = await loadFamily(id, { editKey: ctx.key }));
         ctx.family = saved;
       }
       message = error.message;
@@ -96,6 +100,7 @@ if (!ctx.canEdit) {
 
 function chooseScreen(route) {
   if (area === 'new') return newScreen(ctx);
+  if (area === 'privacy') return privacyScreen();
   const person = (x) => visible(ctx.family).find((p) => p.id === x);
   if (ctx.canEdit) {
     const [word, personId, role] = route.split('/');
@@ -113,7 +118,7 @@ function chooseScreen(route) {
 
 function render() {
   let route = location.hash.slice(1);
-  if (ctx.canEdit) route = route.split('/').slice(1).join('/');
+  if (ctx.key) route = route.split('/').slice(1).join('/');
   const moved = route !== currentRoute;
   if (moved && !keepMessage) message = '';
   keepMessage = false;
@@ -136,15 +141,16 @@ async function getJson(path) {
 
 async function start() {
   document.title = config.name;
-  const family = ctx.id ? loadFamily(ctx.id, ctx.key) : getJson('/data/demo-family.json').then((f) => ({ family: { titles: [], ...f } }));
+  const family = ctx.id ? loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }) : getJson('/data/demo-family.json').then((f) => ({ family: { titles: [], ...f } }));
   [{ family: saved, version }, ...ctx.languages] = await Promise.all([family, ...config.languages.map((x) => getJson(`/data/titles/${x}.json`))]);
   ctx.family = saved;
+  ctx.viewKey = ctx.canEdit ? await viewKeyFrom(ctx.key) : ctx.key;
   if (ctx.canEdit) rememberFamily({ id, key: ctx.key, name: visible(saved)[0]?.name });
   history.scrollRestoration = 'manual';
   addEventListener('scroll', () => { if (currentRoute !== undefined) scrollPositions.set(currentRoute, scrollY); }, { passive: true });
   addEventListener('hashchange', () => {
-    // A different edit link pasted into the same tab.
-    if (ctx.canEdit && location.hash.slice(1).split('/')[0] !== ctx.key) location.reload();
+    // A different link pasted into the same tab.
+    if (ctx.id && location.hash.slice(1).split('/')[0] !== ctx.key) location.reload();
     else render();
   });
   render();
@@ -157,8 +163,8 @@ async function start() {
   }
 }
 
-if (area === 'edit' && !ctx.key) {
-  app.replaceChildren(el('div', { cls: 'loading' }, el('p', {}, 'This edit link is incomplete. Please check that you copied all of it.'), linkButton('Go to the front page', '/')));
+if (ctx.id && !(ctx.canEdit ? EDIT_KEY : VIEW_KEY).test(ctx.key)) {
+  app.replaceChildren(el('div', { cls: 'loading' }, el('p', {}, 'This link is incomplete. Please ask for it again, or check that you copied all of it.'), linkButton('Go to the front page', '/')));
 } else {
   start().catch((error) => {
     console.error(error);

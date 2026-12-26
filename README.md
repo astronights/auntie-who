@@ -24,7 +24,8 @@ There is no build step. Cloudflare serves `public/` and runs `worker/index.js`.
 | `public/lib/kinship.js` | Finds how two people are related |
 | `public/lib/titles.js` | Looks that up in a language file. A family's own words win |
 | `public/lib/edit.js` | Adding, changing and removing people |
-| `public/lib/validate.js` | What may be saved. Used by the page and the server |
+| `public/lib/validate.js` | What may be saved |
+| `public/lib/secret.js` | Scrambles families before they are saved, and makes the keys in the links |
 | `public/screens/` | Front page, relatives' pages and editing pages |
 | `worker/index.js` | Server: pages, saving, private edit links, counts |
 | `db/schema.sql` | Database tables |
