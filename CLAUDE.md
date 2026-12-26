@@ -20,7 +20,7 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - Collect no birthdays, phone numbers or addresses. No trackers. No secrets in the repo.
 - Real family pages: unguessable view link, separate edit link, noindex, deletable.
 - Large text, large tap targets, strong contrast. Test at 375px wide.
-- The product name appears only in `public/config.js`. Do not tie name or look to one festival.
+- The product name is Auntie Who (owner's choice, 26 December 2026). In the site it is written only in `public/config.js`. Do not tie name or look to one festival.
 - Never claim in public copy to be the first or only one.
 - Ask the owner before spending money, deploying publicly or taking live payments. Explain in plain language, with click-by-click steps.
 

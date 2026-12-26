@@ -1,7 +1,7 @@
 // Everything the owner may want to change in one place.
 export const config = {
-  // Working name. This is the only place the name is written.
-  name: 'What do I call you?',
+  // Chosen by the owner. This is the only place the name is written.
+  name: 'Auntie Who',
   // Shown under the name when a link is shared, for example in WhatsApp.
   description: 'See what to call everyone in the family, in Mandarin, Hokkien or Hindi.',
   familyDescription: 'Tap your name to see what to call everyone in our family.',

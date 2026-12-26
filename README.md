@@ -1,6 +1,6 @@
 # Family titles
 
-A mobile-first website that tells each person in a family what to call every other relative, in Mandarin, Hokkien or Hindi. The working name is set in `public/config.js`.
+A mobile-first website that tells each person in a family what to call every other relative, in Mandarin, Hokkien or Hindi. The name is set in `public/config.js`.
 
 **Now: Phase 2, real families.** Built and tested on a computer, not live yet. See `docs/going-live.md`.
 
