@@ -1,0 +1,60 @@
+// Writes docs/title-review.md: every title and greeting in one page, to be
+// pasted into another AI (or read by a person) for checking. Run: npm run review-sheet
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { config } from '../public/config.js';
+
+const WORDS = {
+  F: 'father', M: 'mother', S: 'son', D: 'daughter', H: 'husband', W: 'wife',
+  oB: 'older brother', yB: 'younger brother', oZ: 'older sister', yZ: 'younger sister',
+  P: 'parent (either)', B: 'brother', Z: 'sister', G: 'sibling', C: 'child', E: 'spouse',
+};
+const cell = (text) => String(text ?? '').replaceAll('|', '/');
+const table = (heads, rows) => [heads, heads.map(() => '---'), ...rows].map((r) => `| ${r.map(cell).join(' | ')} |`).join('\n');
+const inEnglish = (rule) => rule.paths.map((p) => p.split(' ').map((t) => WORDS[t]).join('’s ')).join('; or ')
+  + (rule.age ? ` (${rule.age} than the person of the same generation on the speaker’s own line)` : '');
+
+const root = new URL('../', import.meta.url);
+let page = `# Titles for review
+
+You are checking the words Chinese families in Singapore and Malaysia use for their relatives. Everything below is an unchecked draft.
+
+For each row, decide whether it is right for everyday speech in Singapore and Malaysia, not textbook or mainland usage. Look for:
+
+1. The wrong word for that relationship
+2. Characters, pinyin or Hokkien romanisation (Pe̍h-ōe-jī) that do not match each other, including tones
+3. Hokkien "everyday spelling" that a Singaporean or Malaysian would not recognise
+4. A missing alternative that many families use, and whether it is Singapore, Penang or southern Malaysia usage
+5. Greetings that sound unnatural, or are wrong for that person's age and position
+
+Reply only with rows that need a change: row number, what is wrong, your correction, how sure you are (high, medium or low), and a source if you have one. If you are not sure, say so. Do not invent sources. Finish with the row numbers you could not judge.
+
+"Called by name" means the site tells people to use the person's name, and shows the word only to explain the relationship.
+`;
+
+for (const id of config.languages) {
+  const language = JSON.parse(await readFile(new URL(`public/data/titles/${id}.json`, root)));
+  const code = language.name[0];
+  const hasSpelling = language.titles.some((t) => t.say);
+  page += `\n## ${language.name} titles\n\n${table(
+    ['Row', 'Speaker’s…', 'Title', 'Romanisation', ...(hasSpelling ? ['Everyday spelling'] : []), 'With a number', 'Alternatives', 'Called by name'],
+    language.titles.map((t, i) => [
+      `${code}${i + 1}`, inEnglish(t), t.text, t.roman, ...(hasSpelling ? [t.say] : []),
+      t.numbered ? `${t.numbered.text} (${t.numbered.roman})` : '',
+      (t.alternatives ?? []).map((a) => `${a.text} ${a.roman}${a.note ? ` (${a.note})` : ''}`).join('; '),
+      t.useName ? 'yes' : '',
+    ]),
+  )}\n\nNumbers used in place of {n}: ${language.numbers.map((n) => `${n.text} ${n.roman}`).join(', ')}\n`;
+
+  const greetings = Object.entries(language.greetings).flatMap(([occasion, set]) => Object.entries(set).map(([who, g]) => [occasion, who, g]));
+  page += `\n## ${language.name} greetings\n\n{who} is the title, or the name for people called by name.\n\n${table(
+    ['Row', 'Occasion', 'Said to', 'Greeting', 'Romanisation', 'Meaning'],
+    greetings.map(([occasion, who, g], i) => [
+      `${code}G${i + 1}`, config.occasions.find((o) => o.id === occasion)?.label ?? occasion,
+      { grandparents: 'grandparents’ generation and above', parents: 'parents’ generation', peers: 'older people in the speaker’s generation', byName: 'anyone called by name' }[who],
+      g.text, g.roman, g.english,
+    ]),
+  )}\n`;
+}
+await mkdir(new URL('docs/', root), { recursive: true });
+await writeFile(new URL('docs/title-review.md', root), page);
+console.log('Wrote docs/title-review.md');

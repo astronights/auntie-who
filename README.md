@@ -27,6 +27,8 @@ The site is the `public/` folder, served as it is, with no build step.
 
 ## Correcting a title
 
+`npm run review-sheet` writes every title and greeting to `docs/title-review.md`, ready to paste into another AI for review.
+
 Find it in `public/data/titles/zh.json` (Mandarin) or `nan.json` (Hokkien) and edit the text. `paths` says who it is for: `F yB W` is father's younger brother's wife. The letters are explained at the top of `kinship.js` and `titles.js`.
 
 Change `"status": "unchecked"` to `"checked"` only when a fluent speaker has confirmed that title. A test currently insists that everything is unchecked; remove that line when the first ones are confirmed.

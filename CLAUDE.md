@@ -25,4 +25,7 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 ## Decisions
 - Cousins are compared by age, which birth order cannot give. The `older` list stores "A is older than B".
 - For a husband's or wife's relatives with no title of their own, use what the spouse says (`followSpouse`).
-- The owner is linking the repo to Vercel (the plan had been Cloudflare). `vercel.json` only says "serve `public/`", so either host works.
+- Hosting: Cloudflare Workers with static assets, plus D1 for real families (owner's choice, 26 December 2026). Cloudflare's docs recommend Workers over Pages for new projects. Vercel is only for viewing the demo; its free plan is non-commercial.
+- Free limits checked on that date: 100,000 Worker requests a day (static files are free and do not count), 5 million D1 rows read and 100,000 written a day, 500 MB per database, 7 days of recovery. Over the daily limit, queries fail until midnight UTC, so index lookups and keep a family to one read.
+- Titles are being reviewed by another AI, not a relative. Use `npm run review-sheet` to make the sheet. An AI review can correct a title but does not make it "checked".
+- First families will come from Reddit and Instagram, not from people the owner knows.
