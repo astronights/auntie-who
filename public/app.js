@@ -279,8 +279,9 @@ async function start() {
     const asked = new URLSearchParams(location.search).get('sample');
     if (asked) setStart({ ...getStart(), culture: asked });
     const { sample, languages, compare } = sampleById(asked ?? document.body.dataset.sample);
-    if (compare) ctx.others = await Promise.all(cultures.flatMap((c) => c.languages).map((x) => getJson(`/data/titles/${x}.json`)));
-    saved = { titles: [], title: '', style: 'garden', languages, ...await getJson(sample.path) };
+    // The front page keeps to one language for each culture. Real families can switch.
+    if (compare) ctx.others = await Promise.all(cultures.map((c) => c.languages[0]).map((x) => getJson(`/data/titles/${x}.json`)));
+    saved = { titles: [], title: '', style: 'garden', languages: languages.slice(0, 1), ...await getJson(sample.path) };
   }
   // A family sees the languages it was made with.
   await useLanguages(saved.languages);

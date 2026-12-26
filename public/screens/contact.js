@@ -1,5 +1,5 @@
 // A message to whoever runs the site. It is emailed on and never stored.
-import { brand } from './home.js';
+import { brand, foot } from './home.js';
 import { sendMessage } from '../store.js';
 import { withoutKeys } from '../lib/secret.js';
 import { el, linkButton, field, textInput, form } from '../ui.js';
@@ -18,6 +18,6 @@ export function contactScreen() {
   return [
     el('header', { cls: 'nav' }, brand(), linkButton('Cancel', '/')),
     main,
-    el('footer', { cls: 'foot' }, el('a', { href: '/privacy' }, 'Your privacy')),
+    foot(),
   ];
 }

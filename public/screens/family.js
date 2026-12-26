@@ -170,7 +170,7 @@ function question(ctx, index, fact) {
 }
 
 // The first greeting is shown. The rest are for particular days, so they wait behind a tap.
-// On the English sample only: the same relative in every language we have. The tree
+// On the English sample only: the same relative in one language from each culture. The tree
 // already shows the English word.
 function inOtherLanguages(ctx, relation, side) {
   if (!ctx.others || !relation) return null;

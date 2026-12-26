@@ -7,6 +7,12 @@ import { el, linkButton, field, textInput, choices, form } from '../ui.js';
 
 export const brand = () => el('a', { cls: 'brand', href: '/' }, el('img', { src: '/icon.svg', alt: '', width: 36, height: 36 }), el('span', {}, config.name));
 
+// The same foot on every public page.
+export function foot(words) {
+  const links = [['/privacy', 'Your privacy'], document.body.dataset.contact && ['/contact', 'Contact']].filter((l) => l && l[0] !== location.pathname);
+  return el('footer', { cls: 'foot' }, words && el('p', {}, words), el('nav', {}, links.map(([href, label]) => el('a', { href }, label))));
+}
+
 // One headline, one tree, one button. `stage` is the live tree, already built.
 export function homePage(ctx, stage) {
   const mine = ctx.server ? myFamilies() : [];
@@ -19,7 +25,7 @@ export function homePage(ctx, stage) {
         el('p', {}, config.tryIt),
         mine.length > 0 && el('div', { cls: 'mine' }, el('p', {}, 'Made on this device. Only you see this.'), mine.map((f) => linkButton(f.name ? `Open ${f.name}’s tree` : 'Open your tree', `/edit/${f.id}#${f.key}`)))),
       stage),
-    el('footer', { cls: 'foot' }, el('span', {}, 'No sign-up, no ads. Names are scrambled, so only people with your link can read them.'), ctx.server && el('a', { href: '/privacy' }, 'Your privacy'), document.body.dataset.contact && el('a', { href: '/contact' }, 'Contact')),
+    foot('No sign-up, no ads. Names are scrambled, so only people with your link can read them.'),
   ];
 }
 
@@ -54,6 +60,6 @@ export function newPage() {
     field('Your name or nickname', name),
     choices('sex', 'You are', [['m', 'Male'], ['f', 'Female']], start.sex),
     culture)),
-    el('footer', { cls: 'foot' }, el('span', {}, 'Names are scrambled before we save them.'), el('a', { href: '/privacy' }, 'Your privacy')),
+    foot('Names are scrambled before we save them.'),
   ];
 }
