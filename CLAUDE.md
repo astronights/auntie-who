@@ -5,7 +5,7 @@ Each relative opens a shared link, taps their name, and sees what to call everyo
 ## Phases: stop for the owner's review after each
 1. Demo with a made-up family. Done.
 2. Built, awaiting review and going live (docs/going-live.md). Real families: create, edit, share by WhatsApp, family title edits (always win), "make one for your other side", privacy features, deploy. Check current hosting and database docs and terms first.
-3. Only if 10 families lead to 3 new ones by 20 January 2027: recordings, paid unlock (about S$9.90), poster, Stripe in test mode.
+3. Only if 10 families lead to 3 new ones by 20 January 2027: recordings, paid unlock (about S$9.90), Stripe in test mode. The poster was moved forward to Phase 2 at the owner's request and is free for now.
 
 Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddings. Do not block them.
 
@@ -37,6 +37,11 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - A family's own title is stored for one pair of people, or for a path, which covers everyone under the same rule in the title file.
 - Counts are daily totals only. A family counts when it reaches 3 people.
 - The size limit is 60 people. The free limit of 15 belongs to Phase 3 and is not confirmed.
-- Inside the scrambled family: `bundle` (layout number), `kind` (only `family` so far), `languages`, then the facts. New family features and display choices go here, never finished drawings. `tests/bundles/` holds one saved family per layout; never edit those.
+- Inside the scrambled family: `bundle` (layout number), `kind` (only `family` so far), `languages`, `title` and `style` (layout 2), then the facts. New family features and display choices go here, never finished drawings. `tests/bundles/` holds one saved family per layout; never edit those.
 - Outside it, in their own tables when needed: payments (families could fake a mark in their own bundle) and lists of recordings (files go in R2, scrambled). Popularity of languages can only come from anonymous daily counts.
 - `updated_on` is the day of the last change. How long to keep unchanged families is not decided; two years was suggested. Nothing deletes them yet.
+- Look: clean and a bit festive, never cartoony (owner's words). White ground, deep red and gold, round seals with the title inside. No drawn faces, mascots, grass or bubbly lettering.
+- The tree is the main screen. Four looks: `clean`, `garden` (shown as Blossom), `code`, `space` (shown as 3D). The keys are saved inside families, so change the shown names in `tree/draw.js`, not the keys.
+- One drawing (`tree/draw.js`) serves the screen, previews and poster. It is plain SVG, 3D included, with no library. Posters are made on the device and never uploaded.
+- The list view stays: it is easier for older relatives than the tree.
+- Every push to `main` updates the live site.

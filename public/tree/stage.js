@@ -1,0 +1,221 @@
+// The live tree: tap people, drag to move, pinch or use the buttons to zoom, spin in 3D.
+import { layoutFamily, radiusOf } from './layout.js';
+import { drawPeople, drawLines, drawScenery, flatSpot, spaceSpot, svg } from './draw.js';
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+export class Tree {
+  // embedded: part of a longer page, so up and down must still scroll the page.
+  constructor(box, { onpick, embedded = false }) {
+    Object.assign(this, { box, onpick, embedded, camera: { x: 0, y: 0, zoom: 1 }, turn: 0.4, tilt: 0.16, known: new Set(), pointers: new Map() });
+    this.svg = svg('svg', { class: 'tree', role: 'group', 'aria-label': 'Family tree' });
+    this.world = svg('g');
+    this.svg.append(this.world);
+    box.append(this.svg);
+    this.resize = new ResizeObserver(() => { if (this.layout && box.clientWidth) this.frame(!this.placed); });
+    this.resize.observe(box);
+    this.listen();
+  }
+
+  show({ family, style, view }) {
+    const sameFamily = family === this.family;
+    const sameStyle = style === this.style;
+    const newViewer = view.viewer !== this.view?.viewer;
+    Object.assign(this, { family, style, view });
+    if (!sameFamily) this.layout = layoutFamily(family);
+    this.box.dataset.look = style;
+    const { nodes } = drawPeople(family, this.layout, style, view);
+    this.nodes = nodes;
+    this.wires = svg('g');
+    const scenery = drawScenery(this.layout, style, flatSpot(this.layout, style));
+    const focused = this.crowd?.contains(document.activeElement) && document.activeElement.dataset.id;
+    this.crowd = svg('g');
+    for (const [id, node] of nodes) {
+      const person = family.people.find((p) => p.id === id);
+      if (!person.hidden) {
+        node.setAttribute('role', 'button');
+        node.setAttribute('tabindex', '0');
+        const label = view.label?.(person);
+        node.setAttribute('aria-label', `${person.name}${view.viewer === id ? ', you' : label?.title ? `, ${label.title}` : ''}`);
+        node.classList.add('tap');
+      }
+      if (!this.known.has(id) && this.known.size) node.classList.add('new');
+      // Titles turn over one after another, spreading out from whoever is speaking.
+      if (newViewer && view.viewer) {
+        const [a, b] = [this.layout.spots.get(view.viewer), this.layout.spots.get(id)];
+        const wait = Math.hypot(a.x - b.x, a.y - b.y) * 0.45;
+        for (const t of node.querySelectorAll('.title')) { t.classList.add('flip'); t.style.animationDelay = `${wait}ms`; }
+      }
+      this.crowd.append(node);
+    }
+    this.known = new Set(nodes.keys());
+    this.world.replaceChildren(scenery.back, this.wires, ...(scenery.leaves ? [scenery.leaves] : []), this.crowd);
+    this.place();
+    if (!sameStyle || !this.placed) this.frame(true);
+    else if (!sameFamily || view.selected || newViewer) this.frame(false);
+    this.spin(style === 'space');
+    if (focused) nodes.get(focused)?.focus({ preventScroll: true });
+  }
+
+  place() {
+    const at = this.style === 'space' ? spaceSpot(this.layout, this.turn, this.tilt) : flatSpot(this.layout, this.style);
+    this.at = at;
+    const lines = drawLines(this.layout, this.style, at);
+    while (this.wires.childNodes.length < lines.length) this.wires.append(svg('path'));
+    lines.forEach((line, i) => { for (const [k, v] of Object.entries(line)) if (v !== undefined) this.wires.childNodes[i].setAttribute(k, v); });
+    const spots = [...this.nodes].map(([id, node]) => ({ node, ...at(id) }));
+    for (const s of spots) {
+      s.node.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) scale(${s.scale.toFixed(3)})`);
+      if (this.style === 'space') s.node.setAttribute('opacity', clamp(0.35 + 0.65 * (s.depth + 0.9), 0.35, 1).toFixed(2));
+    }
+    if (this.style === 'space') {
+      // Nearer people are drawn last. Moving elements loses keyboard focus, so only when needed.
+      const order = spots.sort((a, b) => a.depth - b.depth).map((s) => s.node);
+      if (order.some((n, i) => this.crowd.childNodes[i] !== n) && !this.crowd.contains(document.activeElement)) this.crowd.append(...order);
+    }
+  }
+
+  // Puts everyone in view, or moves to the chosen person when the tree is large.
+  frame(jump, whole = false) {
+    const w = this.box.clientWidth;
+    const full = this.box.clientHeight;
+    if (!w || !full) return;
+    this.svg.setAttribute('viewBox', `0 0 ${w} ${full}`);
+    // On a phone the front page's panel lies over the bottom of the tree.
+    const over = this.covered?.() ?? 0;
+    const h = full - over + (over ? 40 : 0);
+    const { layout } = this;
+    const space = this.style === 'space';
+    const radius = radiusOf(layout);
+    const wide = space ? radius * 2 + 190 : layout.width + (this.style === 'code' ? 260 : 170);
+    const tall = layout.height + ({ garden: 215, space: 250 }[this.style] ?? 150);
+    // Leave room for the buttons at the top.
+    const top = 62;
+    const all = Math.min(w / wide, (h - top - 66) / tall, 1.25);
+    const focus = this.view.selected ?? this.view.viewer;
+    // The front page still scrolls up and down, so there the tree only moves sideways and
+    // every generation has to fit.
+    const readable = this.embedded && w < 820 ? Math.max(all, Math.min(0.85, (full - 210) / tall)) : w < 620 ? 0.7 : 0.66;
+    const middle = { x: layout.width / 2 - (this.style === 'code' ? 40 : 0), y: layout.height / 2 + (this.style === 'garden' ? 30 : 22) };
+    let zoom = all;
+    let centre = middle;
+    if (!whole && all < readable && !space) {
+      zoom = jump || !this.placed ? readable : Math.max(this.camera.zoom, readable);
+      const spot = focus && layout.spots.has(focus) ? this.at(focus) : middle;
+      // Stay within the tree when it nearly fits.
+      const hold = (value, size, seen) => (seen >= size ? size / 2 : clamp(value, seen / 2 - 20, size - seen / 2 + 20));
+      centre = {
+        x: hold(spot.x + wide / 2 - middle.x, wide, w / zoom) - wide / 2 + middle.x,
+        y: hold(spot.y + 30 + tall / 2 - middle.y, tall, (h - top - 66) / zoom) - tall / 2 + middle.y,
+      };
+    }
+    const target = { zoom, x: w / 2 - centre.x * zoom, y: top + (h - top - 66) / 2 - centre.y * zoom };
+    this.move(target, jump || !this.placed);
+    this.placed = true;
+  }
+
+  move(target, jump) {
+    cancelAnimationFrame(this.moving);
+    const apply = () => this.world.setAttribute('transform', `translate(${this.camera.x} ${this.camera.y}) scale(${this.camera.zoom})`);
+    if (jump || calm.matches) { this.camera = target; apply(); return; }
+    const from = { ...this.camera };
+    const start = performance.now();
+    const tick = (now) => {
+      const t = clamp((now - start) / 450, 0, 1);
+      const e = 1 - (1 - t) ** 3;
+      for (const k of ['x', 'y', 'zoom']) this.camera[k] = from[k] + (target[k] - from[k]) * e;
+      apply();
+      if (t < 1) this.moving = requestAnimationFrame(tick);
+    };
+    this.moving = requestAnimationFrame(tick);
+  }
+
+  zoomBy(factor, x = this.box.clientWidth / 2, y = this.box.clientHeight / 2, jump = false) {
+    const zoom = clamp(this.camera.zoom * factor, 0.15, 2.5);
+    const f = zoom / this.camera.zoom;
+    this.move({ zoom, x: x - (x - this.camera.x) * f, y: y - (y - this.camera.y) * f }, jump);
+  }
+
+  // Turns slowly until someone takes hold of it, and brings the chosen person to the front.
+  spin(on) {
+    cancelAnimationFrame(this.spinning);
+    if (!on) return;
+    const chosen = this.view.selected ?? (this.held ? null : this.view.viewer);
+    if (chosen && chosen !== this.facing) {
+      this.facing = chosen;
+      const goal = -((this.layout.spots.get(chosen).x - this.layout.width / 2) / (this.layout.width + 190)) * 2 * Math.PI;
+      const from = this.turn;
+      const way = Math.atan2(Math.sin(goal - from), Math.cos(goal - from));
+      if (calm.matches) { this.turn = from + way; this.place(); return; }
+      const start = performance.now();
+      const swing = (now) => {
+        const t = clamp((now - start) / 700, 0, 1);
+        this.turn = from + way * (1 - (1 - t) ** 3);
+        this.place();
+        this.spinning = requestAnimationFrame(t < 1 ? swing : () => this.spin(true));
+      };
+      this.spinning = requestAnimationFrame(swing);
+      return;
+    }
+    if (calm.matches || this.held) return;
+    let last = performance.now();
+    const tick = (now) => {
+      if (!this.box.isConnected) return;
+      if (!this.view.selected && !document.hidden && !this.crowd.contains(document.activeElement)) { this.turn += Math.min(now - last, 50) * 0.00016; this.place(); }
+      last = now;
+      this.spinning = requestAnimationFrame(tick);
+    };
+    this.spinning = requestAnimationFrame(tick);
+  }
+
+  listen() {
+    const { svg: el, pointers } = this;
+    const pick = (event) => {
+      const id = event.target.closest?.('.tap')?.dataset.id;
+      if (id) this.onpick(id);
+    };
+    el.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(event); } });
+    el.addEventListener('click', (event) => { if (!this.dragged) pick(event); });
+    el.addEventListener('pointerdown', (event) => {
+      if (event.button) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 1) { this.dragged = false; this.travel = 0; }
+      cancelAnimationFrame(this.moving);
+    });
+    addEventListener('pointermove', (event) => {
+      const was = pointers.get(event.pointerId);
+      if (!was) return;
+      const now = { x: event.clientX, y: event.clientY };
+      const others = [...pointers].filter(([id]) => id !== event.pointerId).map(([, p]) => p);
+      pointers.set(event.pointerId, now);
+      const [dx, dy] = [now.x - was.x, now.y - was.y];
+      this.travel += Math.abs(dx) + Math.abs(dy);
+      if (this.travel < 7) return;
+      this.dragged = true;
+      if (others.length) {
+        const [o] = others;
+        const box = el.getBoundingClientRect();
+        const far = (p) => Math.hypot(p.x - o.x, p.y - o.y) || 1;
+        this.zoomBy(far(now) / far(was), (now.x + o.x) / 2 - box.left, (now.y + o.y) / 2 - box.top, true);
+      } else if (this.style === 'space') {
+        this.held = true;
+        cancelAnimationFrame(this.spinning);
+        this.turn += dx * 0.008;
+        if (!this.embedded || event.pointerType === 'mouse') this.tilt = clamp(this.tilt + dy * 0.004, -0.5, 0.7);
+        this.place();
+      } else {
+        this.move({ ...this.camera, x: this.camera.x + dx, y: this.camera.y + (this.embedded && event.pointerType !== 'mouse' ? 0 : dy) }, true);
+      }
+    });
+    const end = (event) => pointers.delete(event.pointerId);
+    addEventListener('pointerup', end);
+    addEventListener('pointercancel', end);
+    el.addEventListener('wheel', (event) => {
+      if (this.embedded && !event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const box = el.getBoundingClientRect();
+      this.zoomBy(Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0016)), event.clientX - box.left, event.clientY - box.top, true);
+    }, { passive: false });
+  }
+}

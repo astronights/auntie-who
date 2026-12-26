@@ -4,9 +4,12 @@ import { config } from '../config.js';
 
 // The layout of a saved family. Raise it when a change would be lost or misread by
 // an older page, and teach cleanFamily to read every earlier number.
-export const BUNDLE_VERSION = 1;
+//   1: people, couples, older, titles, languages
+//   2: adds title (the family's name for its page) and style (how the tree looks)
+export const BUNDLE_VERSION = 2;
 // What the page can show. Weddings and others may follow.
 const KINDS = ['family'];
+export const LOOKS = ['clean', 'garden', 'code', 'space'];
 
 export const LIMITS = { people: 60, name: 40, titles: 200, order: 20 };
 
@@ -84,5 +87,7 @@ export function cleanFamily(input) {
   check(titles.length <= LIMITS.titles, 'This family has too many titles of its own.');
   const older = pairs(input.older ?? []);
   check(older.length <= people.length * people.length, 'Something in this family is not in the right form.');
-  return { bundle: BUNDLE_VERSION, kind, languages, people, couples: pairs(input.couples ?? []), older, titles };
+  // An unknown look only changes the picture, so it falls back instead of failing.
+  const style = LOOKS.includes(input.style) ? input.style : LOOKS[0];
+  return { bundle: BUNDLE_VERSION, kind, languages, title: cleanText(input.title ?? '', 'family name'), style, people, couples: pairs(input.couples ?? []), older, titles };
 }

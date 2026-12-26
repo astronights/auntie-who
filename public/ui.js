@@ -1,4 +1,5 @@
 // Small building blocks shared by every screen.
+import { svg, seal, initial, SIDES } from './tree/draw.js';
 
 // Builds elements with text only, so a name can never be treated as code.
 export function el(tag, props = {}, ...children) {
@@ -16,20 +17,44 @@ export const han = (language, text, tag = 'span', extra = '') => el(tag, {
   cls: `han ${[...text].length > 3 ? 'long' : ''} ${extra}`.trim(), lang: language.htmlLang,
 }, text);
 
-export const bar = (label, action) => el('header', { cls: 'bar' }, el('div', { cls: 'wrap' }, label, action));
+const ICONS = {
+  back: '<path d="M15 5l-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', sound: '<path d="M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',
+  tree: '<path d="M12 8v4M6 16v-1.500Q6 12 8.500 12h7Q18 12 18 14.500V16"/><circle cx="12" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>', share: '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 13v5.500Q5 20 6.500 20h11q1.500 0 1.500-1.500V13"/>',
+  poster: '<path d="M7 9V4h10v5M7 17H4.500Q4 17 4 16.500v-6Q4 9 5.500 9h13q1.500 0 1.500 1.500v6q0 .5-.5.5H17M7 14h10v6H7z"/>', people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20q.5-6 6.500-6t6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500q3 1 3.500 5.500"/>',
+  words: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+};
+export function icon(name) {
+  const node = svg('svg', { viewBox: '0 0 24 24', class: 'icon', 'aria-hidden': 'true' }, ICONS[name]);
+  return node;
+}
+
+export function avatar(person, { side = 'plain', size = 'small' } = {}) {
+  const box = svg('svg', { viewBox: '-40 -40 80 80', class: `avatar ${size}`, 'aria-hidden': 'true' });
+  box.append(seal(initial(person.name), { fill: side === 'you' ? '#c4141f' : SIDES[side].disc, ring: '#d9a441', plain: true }));
+  return box;
+}
+
 export const button = (label, onclick, extra = '') => el('button', { cls: `button ${extra}`.trim(), type: 'button', onclick }, label);
 export const linkButton = (label, href, extra = '') => el('a', { cls: `button ${extra}`.trim(), href }, label);
-export const panel = (heading, ...children) => el('section', { cls: 'panel' }, el('h2', {}, heading), children);
+export const iconButton = (name, label, onclick, extra = '') => el('button', { cls: `round ${extra}`.trim(), type: 'button', onclick, 'aria-label': label, title: label }, icon(name));
+export const iconLink = (name, label, href) => el('a', { cls: 'round', href, 'aria-label': label, title: label }, icon(name));
+export const panel = (heading, ...children) => el('section', { cls: 'block' }, heading && el('h3', {}, heading), children);
+
+// The top of the side panel: what it is about, and a way out.
+export const head = (title, { sub, back, backLabel = 'Back', picture, action } = {}) => el('header', { cls: 'head' },
+  picture, el('div', { cls: 'grow' }, el('h2', { tabindex: '-1' }, title), sub && el('p', { cls: 'soft' }, sub)), action, back !== undefined && iconLink('close', backLabel, back));
 
 export function field(label, input, hint) {
-  return el('div', { cls: 'field' }, el('label', { for: input.id }, label), hint && el('p', { cls: 'soft', id: `${input.id}-hint` }, hint), input);
+  return el('div', { cls: 'field' }, el('label', { for: input.id }, label), hint && el('p', { cls: 'soft' }, hint), input);
 }
 export const textInput = (id, value = '', props = {}) => el('input', { id, type: 'text', maxlength: 40, autocomplete: 'off', value, ...props });
 
 export function choices(name, legend, options, chosen) {
-  return el('fieldset', { cls: 'field' }, el('legend', {}, legend),
+  return el('fieldset', { cls: 'field' }, el('legend', {}, legend), el('div', { cls: 'pair' },
     options.map(([value, label]) => el('label', { cls: 'choice' },
-      el('input', { type: 'radio', name, value, checked: value === chosen, required: true }), el('span', {}, label))));
+      el('input', { type: 'radio', name, value, checked: value === chosen }), el('span', {}, label)))));
 }
 
 export const checkbox = (id, label, checked) => el('label', { cls: 'choice' },
@@ -46,7 +71,7 @@ export const orderHint = 'Count all the brothers and sisters, even ones you donâ
 // A form that shows what went wrong and cannot be sent twice.
 export function form(onsubmit, label, ...fields) {
   const error = el('p', { cls: 'error', role: 'alert' });
-  const send = el('button', { cls: 'button solid', type: 'submit' }, label);
+  const send = el('button', { cls: 'button main', type: 'submit' }, label);
   return el('form', {
     novalidate: true,
     onsubmit: async (event) => {
@@ -66,34 +91,12 @@ export function copyButton(label, text) {
       await navigator.clipboard.writeText(text);
       node.textContent = 'Copied';
     } catch {
-      node.textContent = 'Press and hold the link above to copy it';
+      node.textContent = 'Press and hold the link to copy it';
     }
     setTimeout(() => { node.textContent = label; }, 3000);
   });
   return node;
 }
-export const whatsApp = (label, text, onclick) => el('a', {
-  cls: 'button solid', href: `https://wa.me/?text=${encodeURIComponent(text)}`, target: '_blank', rel: 'noopener noreferrer', onclick,
+export const whatsApp = (label, text) => el('a', {
+  cls: 'button main', href: `https://wa.me/?text=${encodeURIComponent(text)}`, target: '_blank', rel: 'noopener noreferrer',
 }, label);
-
-// A row of kopitiam cups, large to small, like a family lined up for a photo.
-export function cups() {
-  const sizes = [1, 0.86, 1.08, 0.94, 0.72, 0.58, 0.46];
-  let x = 4;
-  const cup = (scale, i) => {
-    const flower = [0, 72, 144, 216, 288].map((r) => `<ellipse cx="33" cy="40" rx="5" ry="8" transform="rotate(${r} 33 48)" fill="${i % 2 ? '#0f7a63' : '#f08a24'}"/>`).join('');
-    const out = `<g transform="translate(${x} ${104 - 88 * scale}) scale(${scale})">
-      <ellipse cx="36" cy="86" rx="40" ry="6" fill="#e9d7b6"/><ellipse cx="36" cy="84" rx="40" ry="5" fill="#fffaf0"/>
-      <path d="M58 30h8a12 12 0 0 1 0 26h-10" fill="none" stroke="#fffaf0" stroke-width="7"/>
-      <path d="M4 16h58l-6 56q-1 10-11 10H21q-10 0-11-10z" fill="#fffaf0"/>
-      <path d="M50 16h12l-6 56q-1 10-11 10h-9q12-6 14-66z" fill="#f0dfc0"/>
-      <ellipse cx="33" cy="16" rx="29" ry="7" fill="#fffaf0"/><ellipse cx="33" cy="17" rx="25" ry="5" fill="#6b3a1e"/>
-      ${flower}<circle cx="33" cy="48" r="4" fill="#fffaf0"/></g>`;
-    x += 86 * scale - 4;
-    return out;
-  };
-  const drawing = sizes.map(cup).join('');
-  const box = document.createElement('div');
-  box.innerHTML = `<svg class="cups" viewBox="0 0 ${Math.ceil(x + 4)} 108" aria-hidden="true"><rect y="98" x="-400" width="1400" height="20" fill="#073b31"/>${drawing}</svg>`;
-  return box.firstChild;
-}

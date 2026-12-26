@@ -24,8 +24,8 @@ export function newId(family) {
   }
 }
 
-export function startFamily(name, sex) {
-  return { people: [{ id: newId(), name, sex, parents: [], birthOrder: null }], couples: [], older: [], titles: [] };
+export function startFamily(name, sex, { title = '', style = 'clean' } = {}) {
+  return { title, style, people: [{ id: newId(), name, sex, parents: [], birthOrder: null }], couples: [], older: [], titles: [] };
 }
 
 export const visible = (family) => family.people.filter((p) => !p.hidden);
