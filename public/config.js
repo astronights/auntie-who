@@ -2,6 +2,8 @@
 export const config = {
   // Chosen by the owner. This is the only place the name is written.
   name: 'Auntie Who',
+  // In the browser tab, and as the heading when a link is shared.
+  title: 'Auntie Who?',
   // Shown under the name when a link is shared, for example in WhatsApp.
   description: 'See what to call everyone in the family, in Mandarin, Hokkien or Hindi.',
   // The top of the front page. Name only languages that are really there.
