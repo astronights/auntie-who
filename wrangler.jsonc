@@ -14,8 +14,8 @@
     {
       "binding": "DB",
       "database_name": "auntie-who",
-      // Replace with the real ID once the database exists. It is not a secret.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      // Says which database to use. It is not a secret.
+      "database_id": "b4a39fab-99e2-4540-be03-3a7efd94d1df"
     }
   ],
   // Per visitor, per minute. Stops someone filling the database.
