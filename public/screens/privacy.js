@@ -20,6 +20,7 @@ export function privacyScreen() {
         p('Anyone who has the family’s link can see the page, so share it only with people you trust. Anyone with the private edit link can also change or delete it. We ask search engines not to list family pages.')),
       panel('What else we keep',
         p('We count how many families are made each day, and how many began from another family’s page. The totals do not say which families.'),
+        p('We look at which country you are visiting from, only to choose the sample family on the front page. We do not keep it.'),
         p('Next to each scrambled family we keep the day it was last changed, how many times it was saved, and whether it began from another family’s page.'),
         config.goatcounter && p('We use GoatCounter to count visits to our public pages: the front page, the start page, this page and the contact page. It sees which page was opened, the site you came from, and the kind of browser and country. It uses no cookies. It is never used on a family’s page.'),
         p(`We don’t use ads or cookies${config.goatcounter ? '' : ' or trackers'}, and we don’t sell anything. If you make a family, your own phone remembers its edit link and your name, to help you find it again.`),

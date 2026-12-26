@@ -80,6 +80,22 @@ for (const [viewer, expected] of Object.entries(hindiCases)) {
   });
 }
 
+test('everyone on the English sample has a title in every language', () => {
+  const family = load('demo-family-english.json');
+  const en = load('titles/en.json');
+  assert.equal(title('leo', 'julia', family, en), 'Aunt');
+  assert.equal(title('leo', 'rose', family, en), 'Great-grandma');
+  assert.equal(title('sarah', 'george', family, en), 'Dad');
+  for (const { id } of family.people) {
+    if (id === 'leo') continue;
+    for (const language of [en, ...languages]) assert.notEqual(findTitle(language, relate('leo', id, family)).status, 'none', `${language.id}: ${id}`);
+  }
+  // Tapping round the whole sample never finds more gaps in English than in Mandarin.
+  for (const a of family.people) for (const b of family.people) {
+    if (a !== b && findTitle(zh, relate(a.id, b.id, family)).status !== 'none') assert.notEqual(findTitle(en, relate(a.id, b.id, family)).status, 'none', `${a.id} to ${b.id}`);
+  }
+});
+
 test('changing culture keeps the family and changes only the words', () => {
   assert.equal(title('ryan', 'huiling', demo, hi), 'बुआ');
   assert.equal(title('aarav', 'anita', hindi, zh), '姑姑');

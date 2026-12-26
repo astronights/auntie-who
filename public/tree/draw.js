@@ -59,8 +59,9 @@ function sealLines(words) {
   const letters = [...words];
   // Scripts written in square characters stack well. Everything else is set as words.
   if (!/^[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+$/u.test(words)) {
-    const cutAt = words.lastIndexOf(' ');
-    const lines = cutAt > 0 && letters.length > 5 ? [words.slice(0, cutAt), words.slice(cutAt + 1)] : [words];
+    // Long titles break at the space or hyphen nearest the middle.
+    const [cut] = [...words.matchAll(/[ -]/g)].map((m) => m.index + 1).sort((a, b) => Math.abs(a - words.length / 2) - Math.abs(b - words.length / 2));
+    const lines = cut && letters.length > 5 ? [words.slice(0, cut).trim(), words.slice(cut)] : [words];
     const font = /^[\x20-\x7e]+$/.test(words) ? SANS : TITLE;
     canvas ??= document.createElement('canvas').getContext('2d');
     canvas.font = `600 20px ${font}`;

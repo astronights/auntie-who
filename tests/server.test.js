@@ -190,6 +190,17 @@ test('a family link in a message loses its secret part', () => {
   assert.equal(withoutKeys('See https://x.fyi/f/abc_-1#KEY and /edit/zz#KEY2/share, #1'), 'See https://x.fyi/f/abc_-1 and /edit/zz #1');
 });
 
+test('the country picks the sample family, on the front and start pages only', async () => {
+  const sample = async (path, country) => {
+    const request = new Request(`https://site.test${path}`);
+    if (country) Object.defineProperty(request, 'cf', { value: { country } });
+    return (await (await worker.fetch(request, makeEnv())).text()).match(/data-sample="(\w+)"/)?.[1];
+  };
+  for (const [country, id] of [['SG', 'chinese'], ['CN', 'chinese'], ['IN', 'hindi'], ['US', 'english'], [undefined, 'english']]) assert.equal(await sample('/', country), id);
+  assert.equal(await sample('/new', 'IN'), 'hindi');
+  assert.equal(await sample(`/f/${'A'.repeat(22)}`, 'IN'), undefined);
+});
+
 test('visits are counted on public pages only', async () => {
   const before = config.goatcounter;
   config.goatcounter = 'test';

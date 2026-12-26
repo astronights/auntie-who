@@ -1,6 +1,6 @@
 // The server: gives out the page, and stores families in D1.
 // Families arrive scrambled (public/lib/secret.js). Nothing here can read them.
-import { config } from '../public/config.js';
+import { config, sampleFor } from '../public/config.js';
 
 const VIEW_ID = /^[A-Za-z0-9_-]{22}$/;
 const EDIT_PROOF = /^[A-Za-z0-9_-]{43}$/;
@@ -162,7 +162,7 @@ async function page(request, env, url) {
   const html = (await template.text())
     .replaceAll('{{name}}', escape(config.name))
     .replaceAll('{{description}}', escape(url.pathname.startsWith('/f/') ? config.familyDescription : config.description))
-    .replace('data-server="no"', `data-server="yes"${canContact(env) ? ' data-contact="yes"' : ''}`);
+    .replace('data-server="no"', `data-server="yes"${canContact(env) ? ' data-contact="yes"' : ''}${['/', '/new'].includes(url.pathname) ? ` data-sample="${sampleFor(request.cf?.country).id}"` : ''}`);
   return new Response(request.method === 'HEAD' ? null : html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',

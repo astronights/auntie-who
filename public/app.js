@@ -5,7 +5,7 @@
 //   /f/<id>#<view key>     a family, for relatives
 //   /edit/<id>#<edit key>  a family, for the person with the private edit link
 // Keys come after # because browsers never send that part to a server.
-import { config, cultures, cultureOf } from './config.js';
+import { config, cultures, cultureOf, sampleById } from './config.js';
 import { answerFact } from './lib/kinship.js';
 import { setAgeOrder, setSex, visible, familyName } from './lib/edit.js';
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
@@ -54,20 +54,6 @@ const ctx = {
   setLanguage(languageId) { ctx.languageId = languageId; render(); },
   setStyle: chooseStyle,
   get culture() { return cultureOf(ctx.languages.map((l) => l.id)); },
-  // The front page has a made-up family for each culture.
-  async showSample(cultureId) {
-    const { sample, languages } = cultures.find((c) => c.id === cultureId);
-    const family = await getJson(sample.path);
-    await useLanguages(languages);
-    saved = { titles: [], title: '', style: 'garden', languages, ...family };
-    ctx.family = saved;
-    answers = [];
-    // Someone who looked at this sample probably wants the same for their own family.
-    setStart({ ...getStart(), culture: cultureId });
-    history.replaceState(null, '', location.pathname);
-    app.replaceChildren(...homePage(ctx, parts.shell).filter(Boolean));
-    render();
-  },
   link: (route) => `#${ctx.key ? `${ctx.key}/` : ''}${route}`,
   render,
   notice: () => message && el('p', { cls: 'good', role: 'status' }, message),
@@ -289,7 +275,11 @@ async function start() {
   if (area === 'new') { app.replaceChildren(...newPage()); return; }
   if (ctx.id) ({ family: saved, version } = await loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }));
   else {
-    const { sample, languages } = cultures.find((c) => c.id === getStart()?.culture) ?? cultures[0];
+    // The server picks the sample by country. A link can ask for one, as in /?sample=hindi.
+    const asked = new URLSearchParams(location.search).get('sample');
+    if (asked) setStart({ ...getStart(), culture: asked });
+    const { sample, languages, compare } = sampleById(asked ?? document.body.dataset.sample);
+    if (compare) ctx.others = await Promise.all(cultures.flatMap((c) => c.languages).map((x) => getJson(`/data/titles/${x}.json`)));
     saved = { titles: [], title: '', style: 'garden', languages, ...await getJson(sample.path) };
   }
   // A family sees the languages it was made with.

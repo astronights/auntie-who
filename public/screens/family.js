@@ -130,7 +130,7 @@ export function relativePanel(ctx, viewer, person) {
   const { relation, result, side, parts } = titleFor(ctx, viewer, person);
   return [
     head(person.name, { sub: relation ? describeInEnglish(relation) : 'Not linked to you', picture: avatar(person, { side, size: 'large' }), back: ctx.link(viewer.id), backLabel: 'Close' }),
-    parts,
+    inOtherLanguages(ctx, relation, side) ?? parts,
     greetings(ctx, result, relation, person),
     otherWords(ctx, result),
     button(`See the tree as ${person.name}`, () => { location.hash = ctx.link(person.id); }, 'wide'),
@@ -170,6 +170,19 @@ function question(ctx, index, fact) {
 }
 
 // The first greeting is shown. The rest are for particular days, so they wait behind a tap.
+// On the English sample only: the same relative in every language we have. The tree
+// already shows the English word.
+function inOtherLanguages(ctx, relation, side) {
+  if (!ctx.others || !relation) return null;
+  const rows = ctx.others.map((language) => ({ language, result: findTitle(language, relation) })).filter((x) => x.result.options.length);
+  if (!rows.length) return null;
+  const card = el('ul', { cls: 'card across' }, rows.map(({ language, result }) => el('li', {},
+    el('span', {}, language.name),
+    result.options.map((o, i) => [i > 0 && 'or', han(language, o.text), el('span', { cls: 'roman' }, o.say ?? o.roman)]))));
+  card.style.setProperty('--soft', SIDES[side].soft);
+  card.style.setProperty('--deep', SIDES[side].deep);
+  return card;
+}
 function greetings(ctx, result, relation, person) {
   if (result.status !== 'known') return null;
   const { language } = ctx;

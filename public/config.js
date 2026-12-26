@@ -4,6 +4,8 @@ export const config = {
   name: 'Auntie Who',
   // Shown under the name when a link is shared, for example in WhatsApp.
   description: 'See what to call everyone in the family, in Mandarin, Hokkien or Hindi.',
+  // Under the headline on the front page. Name only languages that are really there.
+  languagesLine: 'In Mandarin, Hokkien and Hindi, with more languages on the way.',
   familyDescription: 'Tap your name to see what to call everyone in our family.',
   // The site's code at goatcounter.com, for counting visits to the public pages.
   // Left empty, nothing is counted.
@@ -21,6 +23,8 @@ export const cultures = [
     languages: ['zh', 'nan'],
     // The family on the front page, and who is speaking when it opens.
     sample: { path: '/data/demo-family.json', speaker: 'ryan' },
+    // Visitors from these countries see this family on the front page.
+    countries: ['CN', 'SG', 'MY', 'TW', 'HK', 'MO'],
     // An example for the box that asks for the family's name.
     familyName: 'The Tan family',
     // The seals before anyone is speaking, and the flowers. The page colours and pattern
@@ -40,6 +44,7 @@ export const cultures = [
     name: 'Hindi',
     languages: ['hi'],
     sample: { path: '/data/demo-family-hindi.json', speaker: 'aarav' },
+    countries: ['IN'],
     familyName: 'The Sharma family',
     theme: { seal: '#8a1550', petals: 9, flowers: ['#e58a12', '#f4bd45'] },
     font: '/fonts/devanagari.woff2',
@@ -50,5 +55,19 @@ export const cultures = [
     ],
   },
 ];
+
+// What everyone else sees on the front page: English words, with the words in all the
+// other languages on tapping. It is only a sample, so nobody can choose it for their tree.
+const everywhere = {
+  id: 'english',
+  languages: ['en'],
+  sample: { path: '/data/demo-family-english.json', speaker: 'leo' },
+  theme: cultures[0].theme,
+  occasions: [],
+  compare: true,
+};
+export const sampleFor = (country) => cultures.find((c) => c.countries.includes(country)) ?? everywhere;
+export const sampleById = (id) => cultures.find((c) => c.id === id) ?? everywhere;
+
 // A family is saved with its languages, which is enough to tell its culture.
-export const cultureOf = (languages) => cultures.find((c) => c.languages.some((l) => languages?.includes(l))) ?? cultures[0];
+export const cultureOf = (languages) => [...cultures, everywhere].find((c) => c.languages.some((l) => languages?.includes(l))) ?? cultures[0];

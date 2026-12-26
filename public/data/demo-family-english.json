@@ -1,0 +1,23 @@
+{
+  "people": [
+    {"id": "rose", "name": "Rose", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "george", "name": "George", "sex": "m", "parents": ["rose"], "birthOrder": 1},
+    {"id": "helen", "name": "Helen", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "peter", "name": "Peter", "sex": "m", "parents": [], "birthOrder": null},
+    {"id": "anne", "name": "Anne", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "david", "name": "David", "sex": "m", "parents": ["george", "helen"], "birthOrder": 1},
+    {"id": "laura", "name": "Laura", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "michael", "name": "Michael", "sex": "m", "parents": ["george", "helen"], "birthOrder": 2},
+    {"id": "sarah", "name": "Sarah", "sex": "f", "parents": ["peter", "anne"], "birthOrder": 1},
+    {"id": "julia", "name": "Julia", "sex": "f", "parents": ["george", "helen"], "birthOrder": 3},
+    {"id": "mark", "name": "Mark", "sex": "m", "parents": [], "birthOrder": null},
+    {"id": "daniel", "name": "Daniel", "sex": "m", "parents": ["peter", "anne"], "birthOrder": 2},
+    {"id": "emily", "name": "Emily", "sex": "f", "parents": ["peter", "anne"], "birthOrder": 3},
+    {"id": "jack", "name": "Jack", "sex": "m", "parents": ["david", "laura"], "birthOrder": 1},
+    {"id": "leo", "name": "Leo", "sex": "m", "parents": ["michael", "sarah"], "birthOrder": 1},
+    {"id": "mia", "name": "Mia", "sex": "f", "parents": ["michael", "sarah"], "birthOrder": 2},
+    {"id": "ella", "name": "Ella", "sex": "f", "parents": ["julia", "mark"], "birthOrder": 1}
+  ],
+  "couples": [["george", "helen"], ["peter", "anne"], ["david", "laura"], ["michael", "sarah"], ["julia", "mark"]],
+  "older": [["jack", "leo"], ["leo", "ella"]]
+}
