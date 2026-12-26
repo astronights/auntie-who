@@ -3,6 +3,10 @@
   "name": "auntie-who",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
+  // Cloudflare makes the DNS record and the certificate for this by itself.
+  "routes": [{ "pattern": "auntiewho.fyi", "custom_domain": true }],
+  // The old address, until the new one is seen working.
+  "workers_dev": true,
   "assets": {
     "directory": "./public/",
     "binding": "ASSETS",
