@@ -32,7 +32,7 @@ export function buildPanel(ctx) {
     head(familyName(ctx.family), { sub: people.length === 1 ? '1 person so far' : `${people.length} people. Titles are what ${ctx.speaker.name} would say.` }),
     ctx.notice(),
     questions(ctx, indexFamily(ctx.family)) ?? (!ctx.linkSaved && people.length > 1 && keepLink(ctx)),
-    el('p', {}, 'Tap anyone to add their family.'),
+    el('p', {}, 'Tap anyone to add their parents, brothers, sisters or children.'),
   ];
 }
 
@@ -134,7 +134,7 @@ export function personPanel(ctx, person) {
   return [
     head(person.name, { sub: said ? (said.relation ? describeInEnglish(said.relation, `${speaker.name}’s`) : 'Not linked yet') : `Titles are in ${person.name}’s words`, picture: avatar(person, { side: said ? said.side : 'you', size: 'large' }), back: ctx.link(''), backLabel: 'Done' }),
     ctx.notice(),
-    panel(`Add to ${person.name}’s family`, el('div', { cls: 'roles' }, kinds.map(([kind, label]) => el('a', { cls: 'role', href: ctx.link(`add/${person.id}/${kind}`) }, icon('plus'), label)))),
+    panel(`Add ${person.name}’s…`, el('div', { cls: 'roles' }, kinds.map(([kind, label]) => el('a', { cls: 'role', href: ctx.link(`add/${person.id}/${kind}`) }, icon('plus'), label)))),
     said && el('section', { cls: 'block said' }, el('h3', {}, `${speaker.name} says`), said.parts, said.relation && titleForm(ctx, said.relation, speaker, person, said.result)),
     el('details', { cls: 'block' }, el('summary', {}, `Edit ${person.name}`), details,
       spouses.map((s) => el('p', { cls: 'married' }, `Married to ${s.name || 'someone not named'} `, button('Not a couple', () => ctx.save(unlinkCouple(family, person.id, s.id), 'They are no longer shown as a couple.').catch(() => {}), 'plain'))),
