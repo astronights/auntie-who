@@ -160,6 +160,7 @@ test('pages carry the name, and family pages stay out of search engines', async 
     const page = await get(path);
     assert.equal(page.headers.get('x-robots-tag'), 'noindex, nofollow');
     assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
+    assert.match(page.headers.get('cache-control'), /no-transform/);
   }
 });
 
