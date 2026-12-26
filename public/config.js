@@ -4,8 +4,10 @@ export const config = {
   name: 'Auntie Who',
   // Shown under the name when a link is shared, for example in WhatsApp.
   description: 'See what to call everyone in the family, in Mandarin, Hokkien or Hindi.',
-  // Under the headline on the front page. Name only languages that are really there.
-  languagesLine: 'In Mandarin, Hokkien and Hindi, with more languages on the way.',
+  // The top of the front page. Name only languages that are really there.
+  headline: 'Auntie… who?',
+  intro: 'Know what to call every relative before they reach the door. In Mandarin, Hokkien and Hindi, with more on the way.',
+  tryIt: 'Go on, tap someone.',
   familyDescription: 'Tap your name to see what to call everyone in our family.',
   // The site's code at goatcounter.com, for counting visits to the public pages.
   // Left empty, nothing is counted.
