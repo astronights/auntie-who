@@ -1,5 +1,13 @@
 // Checks a family before it is saved and again when it is opened. Only the fields
 // listed here are kept. The server cannot do this, because it cannot read families.
+import { config } from '../config.js';
+
+// The layout of a saved family. Raise it when a change would be lost or misread by
+// an older page, and teach cleanFamily to read every earlier number.
+export const BUNDLE_VERSION = 1;
+// What the page can show. Weddings and others may follow.
+const KINDS = ['family'];
+
 export const LIMITS = { people: 60, name: 40, titles: 200, order: 20 };
 
 const ID = /^[a-z0-9]{1,16}$/;
@@ -20,6 +28,13 @@ export function cleanText(value, what = 'name') {
 
 export function cleanFamily(input) {
   check(input && typeof input === 'object', 'Something in this family is not in the right form.');
+  const bundle = input.bundle ?? 1;
+  const kind = input.kind ?? 'family';
+  // Saved by a newer page than this one. Opening it here could lose what is new.
+  check(Number.isInteger(bundle) && bundle >= 1 && bundle <= BUNDLE_VERSION && KINDS.includes(kind), 'This family was made with a newer version of the site. Please close this page and open the link again.');
+  const languages = [...new Set(list(input.languages ?? config.languages))];
+  check(languages.length >= 1 && languages.length <= 10 && languages.every((l) => ID.test(l)), 'Something in this family is not in the right form.');
+
   const people = list(input.people).map((p) => {
     check(p && ID.test(p.id), 'Something in this family is not in the right form.');
     const hidden = p.hidden === true;
@@ -69,5 +84,5 @@ export function cleanFamily(input) {
   check(titles.length <= LIMITS.titles, 'This family has too many titles of its own.');
   const older = pairs(input.older ?? []);
   check(older.length <= people.length * people.length, 'Something in this family is not in the right form.');
-  return { people, couples: pairs(input.couples ?? []), older, titles };
+  return { bundle: BUNDLE_VERSION, kind, languages, people, couples: pairs(input.couples ?? []), older, titles };
 }

@@ -41,8 +41,10 @@ async function readBody(request) {
   return body;
 }
 
+const today = () => new Date().toISOString().slice(0, 10);
+
 function countStatements(env, fromLink) {
-  const day = new Date().toISOString().slice(0, 10);
+  const day = today();
   const add = (event) => env.DB.prepare('INSERT INTO counts (day, event, n) VALUES (?1, ?2, 1) ON CONFLICT (day, event) DO UPDATE SET n = n + 1').bind(day, event);
   return [add('family_created'), ...(fromLink ? [add('family_from_link')] : [])];
 }
@@ -55,8 +57,8 @@ async function createFamily(request, env) {
   const id = randomText(16);
   const counted = body.ready === true;
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO families (view_id, edit_hash, data, from_link, counted) VALUES (?1, ?2, ?3, ?4, ?5)')
-      .bind(id, await fingerprint(proof), body.data, from ? 1 : 0, counted ? 1 : 0),
+    env.DB.prepare('INSERT INTO families (view_id, edit_hash, data, from_link, counted, updated_on) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+      .bind(id, await fingerprint(proof), body.data, from ? 1 : 0, counted ? 1 : 0, today()),
     ...(counted ? countStatements(env, from) : []),
   ]);
   return json({ id, version: 1 }, 201);
@@ -80,8 +82,8 @@ async function oneFamily(request, env, id) {
   if (request.method === 'PUT') {
     const body = await readBody(request);
     // Saves only if nobody else saved since this page loaded the family.
-    const saved = await env.DB.prepare('UPDATE families SET data = ?1, version = version + 1 WHERE view_id = ?2 AND version = ?3')
-      .bind(body.data, id, Number(body.version) || 0).run();
+    const saved = await env.DB.prepare('UPDATE families SET data = ?1, version = version + 1, updated_on = ?4 WHERE view_id = ?2 AND version = ?3')
+      .bind(body.data, id, Number(body.version) || 0, today()).run();
     if (!saved.meta.changes) return problem(409, 'Someone else changed this family just now. We have loaded their changes. Please make yours again.');
     if (!row.counted && body.ready === true) {
       const first = await env.DB.prepare('UPDATE families SET counted = 1 WHERE view_id = ?1 AND counted = 0').bind(id).run();

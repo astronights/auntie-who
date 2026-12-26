@@ -186,8 +186,15 @@ test('a husband or wife follows the family’s own word', () => {
 // ---------- Checking what is saved ----------
 test('only known facts are kept, and never a calculated title', () => {
   const clean = cleanFamily({ ...demo, extra: 1, people: demo.people.map((p) => ({ ...p, birthday: '1 Jan', phone: '123' })) });
-  assert.deepEqual(Object.keys(clean), ['people', 'couples', 'older', 'titles']);
+  assert.deepEqual(Object.keys(clean), ['bundle', 'kind', 'languages', 'people', 'couples', 'older', 'titles']);
   assert.deepEqual(Object.keys(clean.people[0]), ['id', 'name', 'sex', 'parents', 'birthOrder']);
+});
+
+test('a family from a newer version of the site is not opened, so nothing new is lost', () => {
+  assert.throws(() => cleanFamily({ ...demo, bundle: 2 }), /newer version/);
+  assert.throws(() => cleanFamily({ ...demo, kind: 'wedding' }), /newer version/);
+  assert.throws(() => cleanFamily({ ...demo, languages: [] }));
+  assert.deepEqual(cleanFamily({ ...demo, languages: ['zh', 'ta', 'zh'] }).languages, ['zh', 'ta']);
 });
 
 test('bad families are refused', () => {

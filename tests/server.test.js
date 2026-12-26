@@ -52,6 +52,7 @@ test('create, view, change and delete a family', async () => {
 
   const saved = await send(env, 'PUT', `/api/families/${id}`, { key: proof, body: { ...small, version: 1 } });
   assert.equal(saved.body.version, 2);
+  assert.equal(env.db.prepare('SELECT updated_on FROM families').get().updated_on, new Date().toISOString().slice(0, 10));
   assert.equal((await unscramble((await send(env, 'GET', `/api/families/${id}`)).body.data, viewKey)).people.length, 1);
 
   assert.equal((await send(env, 'DELETE', `/api/families/${id}`, { key: proof })).status, 200);

@@ -37,3 +37,6 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - A family's own title is stored for one pair of people, or for a path, which covers everyone under the same rule in the title file.
 - Counts are daily totals only. A family counts when it reaches 3 people.
 - The size limit is 60 people. The free limit of 15 belongs to Phase 3 and is not confirmed.
+- Inside the scrambled family: `bundle` (layout number), `kind` (only `family` so far), `languages`, then the facts. New family features and display choices go here, never finished drawings. `tests/bundles/` holds one saved family per layout; never edit those.
+- Outside it, in their own tables when needed: payments (families could fake a mark in their own bundle) and lists of recordings (files go in R2, scrambled). Popularity of languages can only come from anonymous daily counts.
+- `updated_on` is the day of the last change. How long to keep unchanged families is not decided; two years was suggested. Nothing deletes them yet.

@@ -5,7 +5,9 @@ CREATE TABLE IF NOT EXISTS families (
   data TEXT NOT NULL,
   version INTEGER NOT NULL DEFAULT 1,
   from_link INTEGER NOT NULL DEFAULT 0,
-  counted INTEGER NOT NULL DEFAULT 0
+  counted INTEGER NOT NULL DEFAULT 0,
+  -- Day of the last change, so that abandoned families can be found.
+  updated_on TEXT NOT NULL DEFAULT ''
 ) WITHOUT ROWID;
 
 -- Totals per day only. Nothing here points to a family.

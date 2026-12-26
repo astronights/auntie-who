@@ -142,7 +142,10 @@ async function getJson(path) {
 async function start() {
   document.title = config.name;
   const family = ctx.id ? loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }) : getJson('/data/demo-family.json').then((f) => ({ family: { titles: [], ...f } }));
-  [{ family: saved, version }, ...ctx.languages] = await Promise.all([family, ...config.languages.map((x) => getJson(`/data/titles/${x}.json`))]);
+  let languages;
+  [{ family: saved, version }, ...languages] = await Promise.all([family, ...config.languages.map((x) => getJson(`/data/titles/${x}.json`))]);
+  // A family sees the languages it was made with.
+  ctx.languages = languages.filter((l) => (saved.languages ?? config.languages).includes(l.id));
   ctx.family = saved;
   ctx.viewKey = ctx.canEdit ? await viewKeyFrom(ctx.key) : ctx.key;
   if (ctx.canEdit) rememberFamily({ id, key: ctx.key, name: visible(saved)[0]?.name });
