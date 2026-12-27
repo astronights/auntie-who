@@ -34,11 +34,15 @@ let message = '';
 let keepMessage = false;
 const poster = {};
 
+// A link made for one person: #key/for/their id. It opens as them and stays theirs.
+const madeFor = () => (area === 'f' && location.hash.slice(1).match(/^[^/]*\/for\/([^/]+)/)?.[1]) || null;
+
 const ctx = {
   id: area === 'f' || area === 'edit' ? id : null,
   // The edit key on an edit page, the view key on a family's page.
   key: area === 'f' || area === 'edit' ? location.hash.slice(1).split('/')[0] : null,
   viewKey: null,
+  only: madeFor(),
   canEdit: area === 'edit',
   demo: !area,
   server: document.body.dataset.server === 'yes',
@@ -56,7 +60,7 @@ const ctx = {
   setStyle: chooseStyle,
   get colour() { return ctx.family.colour ?? ctx.culture.theme.night; },
   get culture() { return cultureOf(ctx.languages.map((l) => l.id)); },
-  link: (route) => `#${ctx.key ? `${ctx.key}/` : ''}${route}`,
+  link: (route) => `#${ctx.key ? `${ctx.key}/` : ''}${ctx.only ? `for/${ctx.only}/` : ''}${route}`,
   render,
   notice: () => message && el('p', { cls: 'good', role: 'status' }, message),
   get viewUrl() { return `${location.origin}/f/${id}#${ctx.viewKey}`; },
@@ -150,7 +154,7 @@ function onpick(personId) {
 
 function readRoute() {
   let route = location.hash.slice(1);
-  if (ctx.key) route = route.split('/').slice(1).join('/');
+  if (ctx.key) route = route.split('/').slice(ctx.only ? 3 : 1).join('/');
   const person = (x) => visible(ctx.family).find((p) => p.id === x);
   const [word, personId, role] = route.split('/');
   if (word === 'poster') return { route, page: 'poster' };
@@ -165,7 +169,8 @@ function readRoute() {
     if (word === 'add' && person(personId) && ['parent', 'sibling', 'spouse', 'child'].includes(role)) return { route, page: 'build', person: person(personId), role };
     return { route, page: 'build' };
   }
-  const [a, b] = route.split('--').map(person);
+  const [picked, b] = route.split('--').map(person);
+  const a = ctx.only ? person(ctx.only) : picked;
   if (a) return { route, page: 'titles', viewer: a, relative: b === a ? undefined : b };
   if (ctx.demo && word !== 'who') return { route, page: 'titles', viewer: person(ctx.culture.sample.speaker) };
   return { route, page: 'titles' };
@@ -340,6 +345,7 @@ async function start() {
     if (compare) ctx.others = await Promise.all(cultures.map((c) => c.languages[0]).map((x) => getJson(`/data/titles/${x}.json`)));
     saved = { titles: [], title, style: 'lantern', languages: languages.slice(0, 1), ...await getJson(sample.path) };
   }
+  if (ctx.only && !visible(saved).some((p) => p.id === ctx.only)) { stop('This link no longer works. Please ask whoever sent it for a new one.'); return; }
   // A family sees the languages it was made with.
   await useLanguages(saved.languages);
   ctx.family = saved;
@@ -356,7 +362,7 @@ async function start() {
   }
   addEventListener('hashchange', () => {
     // A different link pasted into the same tab.
-    if (ctx.id && location.hash.slice(1).split('/')[0] !== ctx.key) location.reload();
+    if (ctx.id && (location.hash.slice(1).split('/')[0] !== ctx.key || madeFor() !== ctx.only)) location.reload();
     else render();
   });
   render();

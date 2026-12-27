@@ -72,7 +72,7 @@ async function toPicture(page, titleFont) {
 // language are the ones on the tree, and the paper turns to suit the shape of the family.
 export function posterScreen(ctx, o) {
   const people = visible(ctx.family);
-  const viewer = people.find((p) => p.id === o.viewer);
+  const viewer = people.find((p) => p.id === (ctx.only ?? o.viewer));
   const wide = layoutFamily(ctx.family).width > 700;
   const page = makePoster(ctx, { viewer, style: ctx.style, wide, language: ctx.language });
   const status = el('p', { cls: 'error', role: 'status' });
@@ -106,7 +106,7 @@ export function posterScreen(ctx, o) {
     stage: el('div', { cls: 'sheet' }, page),
     panel: [
       head('Poster', { back: ctx.link(ctx.canEdit ? 'share' : o.back ?? ''), backLabel: 'Close' }),
-      field('Whose titles?', who),
+      !ctx.only && field('Whose titles?', who),
       el('div', { cls: 'stack' }, button('Print or save as PDF', print, 'main'), button('Save as a picture', picture)),
       status,
       el('p', { cls: 'small' }, 'If printing does nothing, open this page in Chrome or Safari.'),

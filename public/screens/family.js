@@ -62,7 +62,7 @@ export const whoPanel = (ctx) => [
 
 export function viewerPanel(ctx, viewer) {
   return [
-    head(`You are ${viewer.name}`, { sub: whichOne(ctx.family, viewer.id), picture: avatar(viewer, { side: 'you', size: 'large' }), action: linkButton('Change', ctx.link(ctx.demo ? 'who' : '')) }),
+    head(`You are ${viewer.name}`, { sub: whichOne(ctx.family, viewer.id), picture: avatar(viewer, { side: 'you', size: 'large' }), action: !ctx.only && linkButton('Change', ctx.link(ctx.demo ? 'who' : '')) }),
     el('p', {}, 'Tap anyone to see what to call them.'),
     languageSwitch(ctx),
     legend(relativesOf(ctx, viewer)),
@@ -135,7 +135,7 @@ export function relativePanel(ctx, viewer, person) {
     inOtherLanguages(ctx, relation, side) ?? parts,
     extra.length > 0 && el('details', { cls: 'block' }, el('summary', {}, 'More ways to say it'), tint(el('div', { cls: 'card' }, extra.map((x) => phrase(ctx, ctx.language, x))), side)),
     looksWrong(ctx, relation, result),
-    button(`See the tree as ${person.name}`, () => { location.hash = ctx.link(person.id); }, 'wide'),
+    !ctx.only && button(`See the tree as ${person.name}`, () => { location.hash = ctx.link(person.id); }, 'wide'),
     result.options.some((o) => o.status === 'unchecked') && el('p', { cls: 'small' }, uncheckedNote()),
   ];
 }

@@ -304,9 +304,9 @@ export function sharePanel(ctx) {
   const links = el('div', { cls: 'links' });
   const linkFor = (personId) => {
     const person = visible(ctx.family).find((p) => p.id === personId);
-    const url = person ? `${ctx.viewUrl}/${person.id}` : ctx.viewUrl;
+    const url = person ? `${ctx.viewUrl}/for/${person.id}` : ctx.viewUrl;
     links.replaceChildren(
-      el('p', { role: 'status' }, person ? `Opens as ${person.name}, so there is no name to choose.` : 'They tap their own name when it opens.'),
+      el('p', { role: 'status' }, person ? `Always opens as ${person.name}. It stops working if you remove them.` : 'They tap their own name when it opens.'),
       el('div', { cls: 'stack' },
         whatsApp('Share on WhatsApp', `${person ? `${person.name}, see what to call everyone in our family.` : config.familyDescription}\n${url}`),
         copyButton('Copy the link', url)),
