@@ -300,15 +300,26 @@ export function sharePanel(ctx) {
     el('p', {}, 'This deletes the tree and every title, for everyone. It cannot be undone.'),
     button('Yes, delete everything', () => ctx.remove((message) => { problem.textContent = message; }), 'main'),
     button('No, keep it', () => { sure.hidden = true; }));
+  // One link for everyone, or one that opens as a certain person. Both show the whole family.
+  const links = el('div', { cls: 'links' });
+  const linkFor = (personId) => {
+    const person = visible(ctx.family).find((p) => p.id === personId);
+    const url = person ? `${ctx.viewUrl}/${person.id}` : ctx.viewUrl;
+    links.replaceChildren(
+      el('p', { role: 'status' }, person ? `Opens as ${person.name}, so there is no name to choose.` : 'They tap their own name when it opens.'),
+      el('div', { cls: 'stack' },
+        whatsApp('Share on WhatsApp', `${person ? `${person.name}, see what to call everyone in our family.` : config.familyDescription}\n${url}`),
+        copyButton('Copy the link', url)),
+      el('p', { cls: 'soft' }, 'Anyone with this link can see the names and how everyone is related. They cannot change anything. ',
+        el('a', { cls: 'inline', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'See what they will see')));
+  };
+  linkFor('');
   return [
-    head('Share', { sub: 'They tap their own name. No download, no sign-up.', back: ctx.link(''), backLabel: 'Done' }),
+    head('Share', { sub: 'No download, no sign-up.', back: ctx.link(''), backLabel: 'Done' }),
     ctx.notice(),
-    el('div', { cls: 'stack' },
-      whatsApp('Share on WhatsApp', `${config.familyDescription}\n${ctx.viewUrl}`),
-      copyButton('Copy the link', ctx.viewUrl),
-      linkButton('Print or save a poster', ctx.link('poster'))),
-    el('p', { cls: 'soft' }, 'Anyone with this link can see the names and how everyone is related. They cannot change anything. ',
-      el('a', { cls: 'inline', href: ctx.viewUrl, target: '_blank', rel: 'noopener noreferrer' }, 'See what they will see')),
+    dropdown('share-for', 'Who is it for?', [['', 'Everyone'], ...visible(ctx.family).map((p) => [p.id, fullName(ctx.family, p.id)])], '', { onchange: (e) => linkFor(e.target.value) }),
+    links,
+    linkButton('Print or save a poster', ctx.link('poster'), 'wide'),
     el('details', { cls: 'block' }, el('summary', {}, 'Your private edit link'),
       el('p', {}, 'Keep this for yourself. Anyone who has it can change or delete the tree. If you lose it, we cannot send you a new one.'),
       el('div', { cls: 'stack' }, saveLinkButtons(ctx))),
