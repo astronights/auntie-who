@@ -3,7 +3,7 @@ import { config, cultures } from '../config.js';
 import { startFamily, visible } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
 import { createFamily, getStart, setStart, myFamilies, rememberFamily } from '../store.js';
-import { el, linkButton, field, textInput, choices, form } from '../ui.js';
+import { el, linkButton, field, textInput, choices, dropdown, form } from '../ui.js';
 
 export const brand = () => el('a', { cls: 'brand', href: '/' }, el('img', { src: '/icon.svg', alt: '', width: 36, height: 36 }), el('span', {}, config.name));
 
@@ -36,7 +36,7 @@ export function newPage() {
     document.body.dataset.culture = id ?? '';
     title.setAttribute('placeholder', `For example, ${(cultures.find((c) => c.id === id) ?? cultures[0]).familyName}`);
   };
-  const culture = choices('culture', 'Culture', cultures.map((c) => [c.id, c.name]), start.culture);
+  const culture = dropdown('culture', 'Culture', cultures.map((c) => [c.id, c.name]), start.culture, { empty: 'Choose one' });
   culture.addEventListener('change', (e) => example(e.target.value));
   example(start.culture);
   // Kept off the front page, but someone who closed the page still needs a way back.

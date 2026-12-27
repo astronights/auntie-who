@@ -59,6 +59,11 @@ export function choices(name, legend, options, chosen) {
       el('input', { type: 'radio', name, value, checked: value === chosen }), el('span', {}, label)))));
 }
 
+// `empty` is what a list says before anything is chosen.
+export const dropdown = (id, label, options, chosen, { empty, ...props } = {}) => field(label, el('select', { id, name: id, ...props },
+  empty && el('option', { value: '', disabled: true, selected: !options.some(([value]) => value === chosen) }, empty),
+  options.map(([value, words]) => el('option', { value, selected: value === chosen }, words))));
+
 export const checkbox = (id, label, checked) => el('label', { cls: 'choice' },
   el('input', { type: 'checkbox', id, name: 'also', value: id, checked }), el('span', {}, label));
 

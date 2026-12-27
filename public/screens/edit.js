@@ -1,5 +1,5 @@
 // Beside the tree, for the person with the private edit link: add people, answer questions, share.
-import { config, cultures, cultureOf } from '../config.js';
+import { config, cultures } from '../config.js';
 import { indexFamily, describeInEnglish, isOlder } from '../lib/kinship.js';
 import {
   ROLES, visible, rolesFor, spousesOf, childrenWithOneParent, addRelative, changePerson,
@@ -11,7 +11,7 @@ import { layoutFamily } from '../tree/layout.js';
 import { titleFor, titleForm, treeLabel } from './family.js';
 import { rememberFamily } from '../store.js';
 import {
-  el, button, linkButton, panel, field, textInput, choices, checkbox, orderSelect, orderHint, form, copyButton, whatsApp, head, avatar, icon,
+  el, button, linkButton, panel, field, textInput, choices, dropdown, checkbox, orderSelect, orderHint, form, copyButton, whatsApp, head, avatar, icon,
 } from '../ui.js';
 
 const orNull = (select) => (select.value ? Number(select.value) : null);
@@ -31,6 +31,9 @@ export function buildPanel(ctx) {
     !ctx.linkSaved && people.length > 1 ? keepLink(ctx) : questions(ctx, indexFamily(ctx.family)),
     el('p', {}, 'Tap anyone to add their parents, brothers, sisters or children.'),
     carryOn(ctx),
+    dropdown('culture', 'Culture', cultures.map((c) => [c.id, c.name]), ctx.culture.id, {
+      onchange: (e) => ctx.save((f) => ({ ...f, languages: cultures.find((c) => c.id === e.target.value).languages }), 'Saved. Everyone’s titles have changed.').catch(() => {}),
+    }),
   ];
 }
 
@@ -132,23 +135,6 @@ function siblingForm(ctx, person, label, done, order) {
   order && birthOrderField(order));
 }
 const birthOrderField = (order) => el('details', { cls: 'block' }, el('summary', {}, 'Know their birth order?'), field('Birth order', order, orderHint));
-
-// ---------- Name and culture ----------
-export function settingsPanel(ctx) {
-  const title = textInput('family-title', ctx.family.title, {
-    placeholder: familyName(ctx.family),
-    // Saved on leaving the box, so there is no button to find.
-    onchange: () => ctx.save((family) => ({ ...family, title: title.value }), 'Saved.').catch(() => {}),
-  });
-  const culture = choices('culture', 'Culture', cultures.map((c) => [c.id, c.name]), cultureOf(ctx.family.languages).id);
-  culture.addEventListener('change', (e) => ctx.save((family) => ({ ...family, languages: cultures.find((c) => c.id === e.target.value).languages }), 'Saved. Everyone’s titles have changed.').catch(() => {}));
-  return [
-    head('Your tree', { back: ctx.link(''), backLabel: 'Done' }),
-    ctx.notice(),
-    field('Family name', title),
-    culture,
-  ];
-}
 
 // ---------- Design ----------
 export function designPanel(ctx) {

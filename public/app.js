@@ -8,13 +8,14 @@
 import { config, cultures, cultureOf, sampleById } from './config.js';
 import { answerFact } from './lib/kinship.js';
 import { setAgeOrder, setSex, visible, familyName, fullName, firstSteps } from './lib/edit.js';
+import { cleanText } from './lib/validate.js';
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
 import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
 import { STYLES, TITLE, useTheme, useColour } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
-import { buildPanel, settingsPanel, designPanel, personPanel, addPanel, stepPanel, endPanel, sharePanel } from './screens/edit.js';
+import { buildPanel, designPanel, personPanel, addPanel, stepPanel, endPanel, sharePanel } from './screens/edit.js';
 import { posterScreen } from './screens/poster.js';
 import { homePage, newPage, brand } from './screens/home.js';
 import { privacyScreen } from './screens/privacy.js';
@@ -64,9 +65,10 @@ const ctx = {
 
   // Saves to the server first, and only then shows the change.
   // One at a time, so quick taps cannot trip over each other.
-  // `next` is the whole family, or a function that changes the latest one.
+  // `next` is the whole family, or a function that changes the latest one. A half-filled form
+  // may hold a family from before the name or look changed, so those two come from here.
   async save(next, done, route) {
-    const turn = queue.then(() => saveFamily(id, ctx.key, typeof next === 'function' ? next({ ...saved, style: ctx.style }) : next, version));
+    const turn = queue.then(() => saveFamily(id, ctx.key, typeof next === 'function' ? next({ ...saved, style: ctx.style }) : { ...next, title: saved.title, style: ctx.style }, version));
     queue = turn.catch(() => {});
     try {
       ({ family: saved, version } = await turn);
@@ -137,7 +139,7 @@ function buildShell() {
   tree = new Tree(canvas, { embedded: ctx.demo, onpick });
   // On a phone the front page's panel lies over the tree instead of below it.
   tree.covered = () => (getComputedStyle(panel).position === 'absolute' ? panel.offsetHeight - 10 : 0);
-  parts = { canvas, list, sheet, corner, zoom, panel, shell: el('div', { cls: `shell${ctx.demo ? ' embedded' : ''}` }, stage, panel), menu: el('nav', { cls: 'tabs' }), title: ctx.canEdit ? el('a', { cls: 'family-name', href: ctx.link('settings') }, el('span'), icon('pencil')) : el('span', { cls: 'family-name' }, el('span')) };
+  parts = { canvas, list, sheet, corner, zoom, panel, shell: el('div', { cls: `shell${ctx.demo ? ' embedded' : ''}` }, stage, panel), menu: el('nav', { cls: 'tabs' }), title: ctx.canEdit ? el('button', { cls: 'family-name', type: 'button', onclick: editTitle }, el('span'), icon('pencil')) : el('span', { cls: 'family-name' }, el('span')) };
 }
 
 function onpick(personId) {
@@ -154,7 +156,7 @@ function readRoute() {
   if (word === 'poster') return { route, page: 'poster' };
   if (ctx.canEdit) {
     if (word === 'share') return { route, page: 'share' };
-    if (word === 'settings' || word === 'design') return { route, page: word };
+    if (word === 'design') return { route, page: word };
     const step = word === 'start' && firstSteps(ctx.family).find((s) => s.id === personId && s.person);
     // Too few people to share yet, so those carry on to the usual page.
     if (word === 'start' && ['done', 'share'].includes(personId) && visible(ctx.family).length > 2) return { route, page: 'build', ending: personId };
@@ -171,7 +173,6 @@ function readRoute() {
 
 function panelFor({ page, viewer, relative, person, role, step, ending }) {
   if (page === 'share') return sharePanel(ctx);
-  if (page === 'settings') return settingsPanel(ctx);
   if (page === 'design') return designPanel(ctx);
   if (step) return stepPanel(ctx, step);
   if (ending) return endPanel(ctx, ending);
@@ -207,7 +208,7 @@ function render() {
   if (page !== 'poster') { poster.viewer = ctx.canEdit ? ctx.speaker.id : viewer?.id ?? poster.viewer; poster.back = page === 'titles' ? route : ''; }
 
   const printing = page === 'poster' && posterScreen(ctx, poster);
-  const listing = !printing && ctx.mode === 'list' && !['settings', 'design'].includes(page) && Boolean(ctx.canEdit || viewer);
+  const listing = !printing && ctx.mode === 'list' && page !== 'design' && Boolean(ctx.canEdit || viewer);
   parts.canvas.hidden = Boolean(printing || listing);
   parts.zoom.hidden = parts.canvas.hidden;
   parts.list.hidden = !listing;
@@ -229,8 +230,37 @@ function render() {
   const items = ctx.canEdit ? [['share', 'Share', 'share']] : [['poster', 'Poster', 'poster']];
   parts.menu.replaceChildren(...items.map(([to, label, picture]) => el('a', { href: ctx.link(to), 'aria-current': to === page ? 'page' : null }, icon(picture), label)));
   parts.title.firstChild.textContent = familyName(ctx.family);
-  if (ctx.canEdit) parts.title.setAttribute('aria-label', `${familyName(ctx.family)}. Change the name or culture`);
+  if (ctx.canEdit) parts.title.setAttribute('aria-label', `${familyName(ctx.family)}. Change the name`);
   currentRoute = route;
+}
+
+// The family's name is changed where it is shown. The panel is left alone, so a
+// half-filled form is not lost.
+function editTitle() {
+  const input = el('input', { cls: 'family-name', type: 'text', maxlength: 40, autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', 'aria-label': 'Family name', value: ctx.family.title, placeholder: familyName({ ...ctx.family, title: '' }) });
+  let closed = false;
+  const close = () => { closed = true; input.replaceWith(parts.title); };
+  const save = async () => {
+    if (closed) return;
+    let title;
+    try { title = cleanText(input.value, 'family name'); } catch (error) { input.setCustomValidity(error.message); input.reportValidity(); return; }
+    close();
+    if (title === ctx.family.title) return;
+    const show = (name) => { ctx.family = { ...ctx.family, title: name }; if (app.querySelector('.panel form')) parts.title.firstChild.textContent = familyName(ctx.family); else render(); };
+    show(title);
+    const turn = queue.then(async () => { ({ family: saved, version } = await saveFamily(id, ctx.key, { ...saved, style: ctx.style, title }, version)); });
+    queue = turn.catch(() => {});
+    try { await turn; } catch (error) { message = error.message; show(saved.title); }
+  };
+  input.addEventListener('input', () => input.setCustomValidity(''));
+  input.addEventListener('blur', save);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); save().then(() => parts.title.focus()); }
+    if (e.key === 'Escape') { close(); parts.title.focus(); }
+  });
+  parts.title.replaceWith(input);
+  input.focus();
+  input.select();
 }
 
 // Changing the look leaves the panel alone, so a half-filled form is not lost.
