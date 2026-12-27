@@ -122,7 +122,7 @@ export class Tree {
     const focus = this.view.selected ?? this.view.viewer;
     // The front page still scrolls up and down, so there the tree only moves sideways and
     // every generation has to fit.
-    const readable = this.embedded && w >= 820 ? Math.min(all, 0.66) : this.embedded ? Math.max(all, Math.min(0.85, (full - 210) / tall)) : w < 620 ? 0.7 : 0.66;
+    const readable = this.embedded && w >= 820 ? Math.min(all, 0.66) : this.embedded ? Math.max(all, Math.min(0.85, (full - 150) / tall)) : w < 620 ? 0.7 : 0.66;
     const middle = { x: layout.width / 2 - (this.style === 'code' ? 40 : 0), y: high / 2 + (space ? 32 + room.below / 2 : (below - above) / 2) };
     let zoom = all;
     let centre = middle;

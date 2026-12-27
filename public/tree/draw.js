@@ -133,7 +133,11 @@ export function drawPeople(family, layout, style, view) {
     const inner = svg('g', { class: 'person' });
     g.append(inner);
     inner.append(svg('rect', { x: -57, y: -40, width: 114, height: 122, fill: 'transparent' }));
-    if (view.selected === p.id) inner.append(svg('circle', { r: lantern ? 49 : 44, fill: 'none', stroke: dark ? '#fff' : YOU, 'stroke-width': 3 }));
+    if (view.selected === p.id) {
+      // A lantern hangs lower, so its ring stays open where the name is.
+      const ring = { fill: 'none', stroke: dark ? '#fff' : YOU, 'stroke-width': 3, 'stroke-linecap': 'round' };
+      inner.append(lantern ? svg('path', { d: 'M-31 38A49 49 0 1 1 31 38', ...ring }) : svg('circle', { r: 44, ...ring }));
+    }
 
     const words = you ? 'You' : label ? (label.ask ? '?' : label.title ?? '–') : initial(p.name);
     const plain = you || !label || label.ask || !label.title;

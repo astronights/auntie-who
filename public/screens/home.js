@@ -63,6 +63,6 @@ export function newPage() {
     mine.length > 0 && el('details', { cls: 'block mine' }, el('summary', {}, 'Open a tree I already made'),
       el('p', { cls: 'soft' }, 'Made on this device. Only you see this.'),
       el('div', { cls: 'stack' }, mine.map((f) => linkButton(f.name ? `${f.name}’s tree` : 'Your tree', `/edit/${f.id}#${f.key}`))))),
-    foot('Names are scrambled', 'before we save them.'),
+    foot('Only your link can open it.', 'Names are scrambled before we save them.'),
   ];
 }

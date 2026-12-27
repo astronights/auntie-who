@@ -329,6 +329,7 @@ async function start() {
   if (area === 'contact' && document.body.dataset.contact) { app.replaceChildren(...contactScreen()); return; }
   if (area === 'privacy') { app.replaceChildren(...privacyScreen()); return; }
   if (area === 'new') { app.replaceChildren(...newPage()); return; }
+  if (area && !ctx.id) { stop('There is nothing at this address. Please check the link.'); return; }
   if (ctx.id) ({ family: saved, version } = await loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }));
   else {
     // The server picks the sample by country. A link can ask for one, as in /?sample=hindi.
