@@ -37,6 +37,31 @@ export const siblingsOf = (family, id) => {
     && p.parents.length === me.parents.length && p.parents.every((x) => me.parents.includes(x)));
 };
 
+// People can share a name. This says which one is meant, such as "Raj’s daughter", and
+// is empty when nobody else has the name.
+export function whichOne(family, id) {
+  const { name } = find(family, id);
+  const same = visible(family).filter((p) => p.name.toLowerCase() === name.toLowerCase());
+  if (same.length < 2) return '';
+  const hints = (p) => {
+    const word = (m, f, other) => ({ m, f })[p.sex] ?? other;
+    const by = (people, w) => people.filter((x) => x && !x.hidden).map((x) => `${x.name}’s ${w}`);
+    return [
+      ...by(p.parents.map((x) => find(family, x)), word('son', 'daughter', 'child')),
+      ...by(spousesOf(family, p.id), word('husband', 'wife', 'partner')),
+      ...by(childrenOf(family, p.id), word('dad', 'mum', 'parent')),
+      ...by(siblingsOf(family, p.id), word('brother', 'sister', 'sibling')),
+    ];
+  };
+  const taken = new Set(same.filter((p) => p.id !== id).flatMap(hints));
+  return hints(find(family, id)).find((h) => !taken.has(h)) ?? `${same.findIndex((p) => p.id === id) + 1} of ${same.length}`;
+}
+// The name, with that added when it is needed.
+export function fullName(family, id) {
+  const which = whichOne(family, id);
+  return find(family, id).name + (which && ` (${which})`);
+}
+
 // Which "add" buttons make sense for this person.
 export function rolesFor(family, id) {
   const person = find(family, id);

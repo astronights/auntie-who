@@ -3,7 +3,7 @@ import { config, cultures, cultureOf } from '../config.js';
 import { indexFamily, describeInEnglish, isOlder } from '../lib/kinship.js';
 import {
   ROLES, visible, rolesFor, spousesOf, childrenWithOneParent, addRelative, changePerson,
-  removePerson, linkCouple, unlinkCouple, openQuestions, setAgeOrder, setSex, familyName, firstSteps, siblingsOf,
+  removePerson, linkCouple, unlinkCouple, openQuestions, setAgeOrder, setSex, familyName, firstSteps, siblingsOf, fullName,
 } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
 import { STYLES, COLOURS, paperOf, stillTree, svg } from '../tree/draw.js';
@@ -16,12 +16,9 @@ import {
 
 const orNull = (select) => (select.value ? Number(select.value) : null);
 
-function freeName(ctx, value, except, family = ctx.family) {
+function typedName(value) {
   const name = cleanText(value);
   if (!name) throw new Error('Please type a name.');
-  if (visible(family).some((p) => p.id !== except && p.name.toLowerCase() === name.toLowerCase())) {
-    throw new Error(`There is already a ${name}. Add something to tell them apart, such as “${name} (small)”.`);
-  }
   return name;
 }
 
@@ -99,7 +96,7 @@ function parentFields(ctx, person, labelOf) {
       const names = [];
       for (const [role, input] of inputs) {
         if (!input.value.trim()) continue;
-        const name = freeName(ctx, input.value, null, next);
+        const name = typedName(input.value);
         next = addRelative(next, person.id, role, { name }).family;
         names.push(name);
       }
@@ -123,7 +120,7 @@ function siblingForm(ctx, person, label, done, order) {
       done();
       return;
     }
-    const value = freeName(ctx, name.value);
+    const value = typedName(name.value);
     await ctx.save(addRelative(ctx.family, person.id, choice.role, { name: value, age: choice.age, birthOrder: order ? orNull(order) : null }).family, `Added ${value}.`);
     document.getElementById('name')?.focus({ preventScroll: true });
   }, label,
@@ -192,7 +189,7 @@ function questions(ctx, index) {
   const { sexes, groups } = openQuestions(ctx.family, ctx.languages);
   const total = sexes.length + groups.length;
   if (!total) return null;
-  const name = (id) => index.people.get(id).name;
+  const name = (id) => fullName(ctx.family, id);
   const more = total > 1 && el('p', { cls: 'soft' }, `${total - 1} more after this.`);
   const save = (family) => ctx.save(family, 'Thank you. Saved.').catch(() => {});
   if (sexes.length) {
@@ -229,14 +226,14 @@ export function personPanel(ctx, person) {
   const name = textInput('name', person.name);
   const order = orderSelect('order', person.birthOrder);
   const details = form(async (f) => {
-    const change = { name: freeName(ctx, name.value, person.id), sex: new FormData(f).get('sex'), birthOrder: orNull(order) };
+    const change = { name: typedName(name.value), sex: new FormData(f).get('sex'), birthOrder: orNull(order) };
     await ctx.save(changePerson(family, person.id, change), 'Saved.');
   }, 'Save changes',
   field('Name or nickname', name),
   choices('sex', 'Male or female', [['m', 'Male'], ['f', 'Female']], person.sex),
   field('Birth order', order, orderHint));
 
-  const partner = el('select', { id: 'partner' }, others.map((p) => el('option', { value: p.id }, p.name)));
+  const partner = el('select', { id: 'partner' }, others.map((p) => el('option', { value: p.id }, fullName(family, p.id))));
   const sure = el('div', { cls: 'stack', hidden: true },
     el('p', {}, `Remove ${person.name}? Everyone else stays, and stays related.`),
     button(`Yes, remove ${person.name}`, () => ctx.save(removePerson(family, person.id), `${person.name} has been removed.`, '').catch(() => {}), 'main'),
@@ -287,7 +284,7 @@ export function addPanel(ctx, person, kind) {
   const name = textInput('name', '', { autocapitalize: 'words' });
   const also = kind === 'spouse' ? childrenWithOneParent(family, person.id) : spousesOf(family, person.id);
   return [...top, form(async (f) => {
-    const value = freeName(ctx, name.value);
+    const value = typedName(name.value);
     const role = only || new FormData(f).get('role');
     if (!role) throw new Error(`Please choose ${roles.map((r) => ROLES[r].label.toLowerCase()).join(' or ')}.`);
     const ticked = [...f.querySelectorAll('input[name=also]:checked')].map((i) => i.value);
@@ -298,7 +295,7 @@ export function addPanel(ctx, person, kind) {
   !only && choices('role', 'Who are you adding?', roles.map((r) => [r, ROLES[r].label])),
   also.length > 0 && el('fieldset', { cls: 'field' },
     el('legend', {}, kind === 'spouse' ? 'Also a parent of' : 'The other parent is'),
-    also.map((p) => checkbox(p.id, p.name || 'the other parent', true))),
+    also.map((p) => checkbox(p.id, p.name ? fullName(family, p.id) : 'the other parent', true))),
   kind === 'child' && birthOrderField(order))];
 }
 

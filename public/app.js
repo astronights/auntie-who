@@ -7,7 +7,7 @@
 // Keys come after # because browsers never send that part to a server.
 import { config, cultures, cultureOf, sampleById } from './config.js';
 import { answerFact } from './lib/kinship.js';
-import { setAgeOrder, setSex, visible, familyName, firstSteps } from './lib/edit.js';
+import { setAgeOrder, setSex, visible, familyName, fullName, firstSteps } from './lib/edit.js';
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
 import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
@@ -113,7 +113,7 @@ if (!ctx.canEdit) {
     const about = [viewer.id, person.id];
     const answer = answers.findLast(({ fact }) => (fact.type === 'older' ? about.includes(fact.a) && about.includes(fact.b) : about.includes(fact.person)));
     if (!answer) return null;
-    const name = (x) => saved.people.find((p) => p.id === x).name;
+    const name = (x) => fullName(saved, x);
     const said = answer.fact.type === 'older' ? `You said ${name(answer.value)} is older. ` : `You said ${name(answer.fact.person)} is ${answer.value === 'm' ? 'male' : 'female'}. `;
     return el('p', { cls: 'tip' }, said,
       ctx.id && 'Only you see this. Tell whoever made this page, so everyone gets it. ',

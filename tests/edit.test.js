@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  startFamily, addRelative, firstSteps, removePerson, changePerson, setAgeOrder, openQuestions, setTitle, removeTitle, visible, rolesFor, siblingsOf,
+  startFamily, addRelative, firstSteps, whichOne, fullName, removePerson, changePerson, setAgeOrder, openQuestions, setTitle, removeTitle, visible, rolesFor, siblingsOf,
 } from '../public/lib/edit.js';
 import { indexFamily, findRelation, isOlder } from '../public/lib/kinship.js';
 import { findTitle, sharedPath } from '../public/lib/titles.js';
@@ -250,4 +250,20 @@ test('the first steps ask about a parent’s family only when that parent is kno
   assert.deepEqual(firstSteps(family).filter((s) => s.person).map((s) => s.id), ['me-parent', 'me-sibling']);
   family = addRelative(family, me, 'mother', { name: 'Mum' }).family;
   assert.deepEqual(firstSteps(family).filter((s) => s.person).map((s) => s.id), ['me-parent', 'me-sibling', 'mum-parent', 'mum-sibling']);
+});
+
+test('two people can share a name, and are told apart by who they are', () => {
+  let family = startFamily('Ashmita', 'f');
+  const me = family.people[0].id;
+  assert.equal(fullName(family, me), 'Ashmita');
+  let raj; let cousin; let twin;
+  ({ family, id: raj } = addRelative(family, me, 'father', { name: 'Raj' }));
+  const anita = addRelative(family, raj, 'sister', { name: 'Anita' });
+  ({ family, id: cousin } = addRelative(anita.family, anita.id, 'daughter', { name: 'ashmita' }));
+  assert.equal(whichOne(family, me), 'Raj’s daughter');
+  assert.equal(whichOne(family, cousin), 'Anita’s daughter');
+  assert.equal(whichOne(family, raj), '');
+  // Nothing tells sisters with one name apart, so they are numbered.
+  ({ family, id: twin } = addRelative(family, me, 'sister', { name: 'Ashmita' }));
+  assert.equal(new Set([me, cousin, twin].map((id) => fullName(family, id).toLowerCase())).size, 3);
 });

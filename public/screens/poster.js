@@ -1,7 +1,7 @@
 // The poster: print it, save it as a PDF, or send it as a picture. All made on this
 // device, so the names never leave it.
 import { config, cultureOf } from '../config.js';
-import { visible, familyName } from '../lib/edit.js';
+import { visible, familyName, fullName } from '../lib/edit.js';
 import { layoutFamily } from '../tree/layout.js';
 import { stillTree, svg, SIDES, SANS, TITLE, STYLES, paperOf } from '../tree/draw.js';
 import { treeLabel, relativesOf } from './family.js';
@@ -108,7 +108,7 @@ export function posterScreen(ctx, o) {
     }
   };
   const who = el('select', { id: 'poster-who', onchange: (e) => { o.viewer = e.target.value || null; ctx.render(); } },
-    el('option', { value: '' }, 'Names only'), people.map((p) => el('option', { value: p.id, selected: p === viewer }, `What ${p.name} calls everyone`)));
+    el('option', { value: '' }, 'Names only'), people.map((p) => el('option', { value: p.id, selected: p === viewer }, `What ${fullName(ctx.family, p.id)} calls everyone`)));
 
   return {
     stage: el('div', { cls: 'sheet' }, page),

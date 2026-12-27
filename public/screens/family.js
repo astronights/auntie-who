@@ -2,14 +2,14 @@
 import { cultureOf } from '../config.js';
 import { indexFamily, findRelation, describeInEnglish, sideOf, generationOf } from '../lib/kinship.js';
 import { findTitle, findGreeting, sharedPath } from '../lib/titles.js';
-import { visible, setTitle, removeTitle } from '../lib/edit.js';
+import { visible, setTitle, removeTitle, whichOne, fullName } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
 import { speak } from '../lib/speech.js';
 import { setStart, sendMessage } from '../store.js';
 import { SIDES } from '../tree/draw.js';
 import { el, han, button, linkButton, panel, field, textInput, checkbox, form, head, avatar, iconButton, languageSwitch } from '../ui.js';
 
-export const nameGrid = (ctx, route = (p) => p.id) => el('ul', { cls: 'names' }, visible(ctx.family).map((p) => el('li', {}, el('a', { href: ctx.link(route(p)) }, avatar(p), el('span', {}, p.name)))));
+export const nameGrid = (ctx, route = (p) => p.id) => el('ul', { cls: 'names' }, visible(ctx.family).map((p) => el('li', {}, el('a', { href: ctx.link(route(p)) }, avatar(p), el('span', {}, p.name, whichOne(ctx.family, p.id) && el('small', {}, whichOne(ctx.family, p.id)))))));
 
 // What to write under each person on the tree, for whoever is speaking.
 export function treeLabel(ctx, viewerId, language) {
@@ -62,7 +62,7 @@ export const whoPanel = (ctx) => [
 
 export function viewerPanel(ctx, viewer) {
   return [
-    head(`You are ${viewer.name}`, { picture: avatar(viewer, { side: 'you', size: 'large' }), action: linkButton('Change', ctx.link(ctx.demo ? 'who' : '')) }),
+    head(`You are ${viewer.name}`, { sub: whichOne(ctx.family, viewer.id), picture: avatar(viewer, { side: 'you', size: 'large' }), action: linkButton('Change', ctx.link(ctx.demo ? 'who' : '')) }),
     el('p', {}, 'Tap anyone to see what to call them.'),
     languageSwitch(ctx),
     legend(relativesOf(ctx, viewer)),
@@ -109,12 +109,12 @@ export function titleFor(ctx, viewer, person) {
   const result = relation ? findTitle(language, relation, ctx.family.titles) : { status: 'none', options: [], missing: [] };
   const missing = result.missing.find((f) => (f.type === 'sex' ? [f.person] : [f.a, f.b]).every((id) => index.people.get(id).name));
   const side = relation ? sideOf(relation) : 'none';
-  const sameAs = result.sameAs && index.people.get(result.sameAs).name;
+  const sameAs = result.sameAs && fullName(ctx.family, result.sameAs);
   const card = tint(titleCard(ctx, result), side);
   return {
     relation, result, side, card,
     parts: [
-      missing && question(ctx, index, missing),
+      missing && question(ctx, missing),
       ctx.settled?.(viewer, person),
       languageSwitch(ctx),
       card,
@@ -182,8 +182,8 @@ const titleCard = (ctx, result) => el('section', { cls: 'card' },
   result.status === 'none' ? el('p', {}, 'We don’t have a title for this one yet. Your family may have its own.')
     : result.options.map((o, i) => phrase(ctx, ctx.language, { text: o.text, say: o.say, roman: o.roman, label: i > 0 && 'or' }, true)));
 
-function question(ctx, index, fact) {
-  const name = (id) => index.people.get(id).name;
+function question(ctx, fact) {
+  const name = (id) => fullName(ctx.family, id);
   const choice = (label, value) => button(label, () => ctx.answer(fact, value), 'dark');
   const older = fact.type === 'older';
   return el('section', { cls: 'question' },

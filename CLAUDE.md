@@ -51,6 +51,7 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - Sound is the phone's own voice, so it is missing on some phones and always for Hokkien. Recordings are Phase 3.
 - “Does this look wrong?” emails the title and the relationship through the contact form, never a name or which family. The first steps end by offering the family link, then the private edit link.
 - The picture for shared links (`public/share.png`) is the same on every page. No web manifest: it would make a family page saved to a phone open the front page.
+- Two people can have the same name. Wherever someone picks a person by name, `whichOne` in `lib/edit.js` adds who they are, such as “Raj’s daughter”.
 - While editing, the tree shows titles as the first person would say them, so there is no separate titles screen.
 - The front page's words can be playful (owner's choice). The pages where people add or look up family stay plain.
 - The front page has no culture switch (owner's choice, 26 December 2026). The country picks the sample: the Chinese one for mainland China, Singapore, Malaysia, Taiwan, Hong Kong and Macau, the Hindi one for India, and elsewhere an English one that lists one language per culture on tapping. The samples show one language each (Mandarin, not Hokkien); the Mandarin and Hokkien switch is for real families. `/?sample=hindi` or `/?sample=chinese` asks for one, for posts. The country is never stored.

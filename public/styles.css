@@ -125,6 +125,7 @@ summary { min-height: 44px; padding: 9px 0; font-weight: 700; cursor: pointer; }
 .dot { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 50%; }
 .names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .names a { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 7px 12px 7px 8px; border-radius: 12px; background: var(--ground); font-weight: 700; line-height: 1.15; text-decoration: none; }
+.names small { display: block; margin-top: 3px; color: var(--soft-ink); font-size: 0.9375rem; font-weight: 500; }
 .names a:hover { background: var(--tint); }
 .said { display: grid; gap: 12px; }
 .said h3 { margin: 0; }
