@@ -140,7 +140,7 @@ const birthOrderField = (order) => el('details', { cls: 'block' }, el('summary',
 export function designPanel(ctx) {
   const layout = layoutFamily(ctx.family);
   const looks = el('div', { cls: 'grid', role: 'group', 'aria-label': 'Design' }, Object.entries(STYLES).map(([id, s]) => {
-    const { root, box } = stillTree(ctx.family, layout, id, { viewer: ctx.speaker.id, label: treeLabel(ctx, ctx.speaker.id, ctx.language) });
+    const { root, box } = stillTree(ctx.family, layout, id, { viewer: ctx.speaker.id, label: treeLabel(ctx, ctx.speaker.id, ctx.language) }, familyName(ctx.family));
     const picture = svg('svg', { viewBox: `${box.x} ${box.y} ${box.width} ${box.height}`, 'aria-hidden': 'true' });
     picture.append(root);
     const preview = el('span', { cls: 'preview' }, picture);

@@ -1,14 +1,15 @@
 // The live tree: tap people, drag to move, pinch or use the buttons to zoom, spin in 3D.
 import { layoutFamily, radiusOf } from './layout.js';
-import { drawPeople, drawLines, drawScenery, flatSpot, spaceSpot, svg, STYLES, paperOf, heightOf } from './draw.js';
+import { drawPeople, drawLines, drawScenery, flatSpot, spaceSpot, placeSign, svg, STYLES, paperOf, heightOf } from './draw.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export class Tree {
   // embedded: part of a longer page, so up and down must still scroll the page.
-  constructor(box, { onpick, embedded = false }) {
-    Object.assign(this, { box, onpick, embedded, camera: { x: 0, y: 0, zoom: 1 }, turn: 0.4, tilt: 0.2, known: new Set(), pointers: new Map() });
+  // onsign: what tapping the family's name does, if anything.
+  constructor(box, { onpick, onsign, embedded = false }) {
+    Object.assign(this, { box, onpick, onsign, embedded, camera: { x: 0, y: 0, zoom: 1 }, turn: 0.4, tilt: 0.2, known: new Set(), pointers: new Map() });
     this.svg = svg('svg', { class: 'tree', role: 'group', 'aria-label': 'Family tree' });
     this.world = svg('g');
     this.svg.append(this.world);
@@ -18,11 +19,11 @@ export class Tree {
     this.listen();
   }
 
-  show({ family, style, view }) {
+  show({ family, style, view, name }) {
     const sameFamily = family === this.family;
     const sameStyle = style === this.style;
     const newViewer = view.viewer !== this.view?.viewer;
-    Object.assign(this, { family, style, view });
+    Object.assign(this, { family, style, view, name });
     if (!sameFamily) this.layout = layoutFamily(family);
     this.box.dataset.look = style;
     this.box.style.background = paperOf(style);
@@ -53,6 +54,8 @@ export class Tree {
     }
     this.known = new Set(nodes.keys());
     this.world.replaceChildren(scenery.back, this.wires, ...(scenery.leaves ? [scenery.leaves] : []), this.crowd);
+    this.nameplate = null;
+    this.rename(name);
     this.place();
     if (!sameStyle || !this.placed) this.frame(true);
     else if (!sameFamily || view.selected || newViewer) this.frame(false);
@@ -60,10 +63,26 @@ export class Tree {
     if (focused) nodes.get(focused)?.focus({ preventScroll: true });
   }
 
+  // Draws the name again on its own, so it can change while it is being typed.
+  rename(name) {
+    this.name = name;
+    const old = this.nameplate?.node;
+    // The small front page tree has no room to spare on a phone.
+    this.nameplate = this.embedded && this.box.clientWidth < 620 ? null : placeSign(name, this.layout, this.style, this.tilt);
+    old?.remove();
+    if (!this.nameplate) return;
+    const { node } = this.nameplate;
+    if (this.onsign) { node.classList.add('tap-sign'); node.setAttribute('role', 'button'); node.setAttribute('tabindex', '0'); node.setAttribute('aria-label', `${name}. Change the name`); }
+    this.world.append(node);
+  }
+
   place() {
     const at = this.style === 'space' ? spaceSpot(this.layout, this.turn, this.tilt) : flatSpot(this.layout, this.style);
     this.at = at;
-    if (this.style === 'space') this.scenery.move(at);
+    if (this.style === 'space') {
+      this.scenery.move(at);
+      if (this.nameplate && this.signTilt !== this.tilt) { this.signTilt = this.tilt; this.rename(this.name); }
+    }
     const lines = drawLines(this.layout, this.style, at);
     while (this.wires.childNodes.length < lines.length) this.wires.append(svg('path'));
     lines.forEach((line, i) => { for (const [k, v] of Object.entries(line)) if (v !== undefined) this.wires.childNodes[i].setAttribute(k, v); });
@@ -90,19 +109,21 @@ export class Tree {
     const over = this.covered?.() ?? 0;
     const h = full - over + (over ? 40 : 0);
     const { layout } = this;
+    const room = this.nameplate ?? { above: 0, below: 0, width: 0 };
     const space = this.style === 'space';
     const radius = radiusOf(layout);
-    const wide = space ? radius * 2.24 + 60 : layout.width + (this.style === 'code' ? 260 : 170);
-    const { above = 50, below = 90 } = STYLES[this.style];
+    const wide = Math.max(room.width + 40, space ? radius * 2.24 + 60 : layout.width + (this.style === 'code' ? 260 : 170));
+    const above = (STYLES[this.style].above ?? 50) + room.above;
+    const below = (STYLES[this.style].below ?? 90) + room.below;
     const high = heightOf(layout, this.style);
-    const tall = high + (space ? 355 : above + below + 10);
+    const tall = high + (space ? 355 + room.below : above + below + 10);
     const top = 16;
     const all = Math.min(w / wide, (h - top - 66) / tall, 1);
     const focus = this.view.selected ?? this.view.viewer;
     // The front page still scrolls up and down, so there the tree only moves sideways and
     // every generation has to fit.
-    const readable = this.embedded && w < 820 ? Math.max(all, Math.min(0.85, (full - 210) / tall)) : w < 620 ? 0.7 : 0.66;
-    const middle = { x: layout.width / 2 - (this.style === 'code' ? 40 : 0), y: high / 2 + (space ? 32 : (below - above) / 2) };
+    const readable = this.embedded && w >= 820 ? Math.min(all, 0.66) : this.embedded ? Math.max(all, Math.min(0.85, (full - 210) / tall)) : w < 620 ? 0.7 : 0.66;
+    const middle = { x: layout.width / 2 - (this.style === 'code' ? 40 : 0), y: high / 2 + (space ? 32 + room.below / 2 : (below - above) / 2) };
     let zoom = all;
     let centre = middle;
     if (!whole && all < readable && !(space && this.embedded)) {
@@ -181,6 +202,7 @@ export class Tree {
     const pick = (event) => {
       const id = event.target.closest?.('.tap')?.dataset.id;
       if (id) this.onpick(id);
+      else if (event.target.closest?.('.tap-sign')) this.onsign();
     };
     el.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(event); } });
     el.addEventListener('click', (event) => { if (!this.dragged) pick(event); });

@@ -84,9 +84,9 @@ function row(ctx, viewer, { person, relation, side }) {
   const title = result.status === 'none' ? el('span', { cls: 'soft' }, 'No title yet') : [
     han(language, result.options.map((o) => o.text).join(' / ')), el('span', { cls: 'roman' }, result.options.map((o) => o.say ?? o.roman).filter(Boolean).join(' / ')),
     result.status === 'ask' && el('span', { cls: 'ask' }, 'Which one?')];
-  const node = el('a', { cls: 'row', href: ctx.link(ctx.canEdit ? `person/${person.id}` : `${viewer.id}--${person.id}`) },
+  const node = el('a', { cls: 'row', href: ctx.link(`${viewer.id}--${person.id}`) },
     avatar(person, { side }),
-    el('span', { cls: 'who' }, el('b', {}, person.name), el('span', { cls: 'soft' }, relation ? describeInEnglish(relation, ctx.canEdit ? `${viewer.name}’s` : 'Your') : 'Not linked yet')),
+    el('span', { cls: 'who' }, el('b', {}, person.name), el('span', { cls: 'soft' }, relation ? describeInEnglish(relation) : 'Not linked yet')),
     el('span', { cls: 'what' }, title));
   node.style.setProperty('--soft', SIDES[side].soft);
   node.style.setProperty('--deep', SIDES[side].deep);

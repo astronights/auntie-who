@@ -1,5 +1,6 @@
 // Draws a family as SVG. The screen, the poster and the small previews all use this.
 import { ROW, radiusOf } from './layout.js';
+import { drawSign } from './sign.js';
 
 // row: how far apart the generations are. above, below, side: room the drawing needs round
 // the people. paper: the colour behind it. dark: pale words on a dark ground.
@@ -56,10 +57,13 @@ export const svg = (tag, props = {}, html) => {
 const text = (value, props) => { const t = svg('text', { 'text-anchor': 'middle', ...props }); t.textContent = value; return t; };
 
 let canvas;
-function fit(value, size, weight, width, family) {
+function measure(value, size, weight, family) {
   canvas ??= document.createElement('canvas').getContext('2d');
   canvas.font = `${weight} ${size}px ${family}`;
-  if (canvas.measureText(value).width <= width) return value;
+  return canvas.measureText(value).width;
+}
+function fit(value, size, weight, width, family) {
+  if (measure(value, size, weight, family) <= width) return value;
   const letters = [...value];
   while (letters.length > 1 && canvas.measureText(`${letters.join('')}…`).width > width) letters.pop();
   return `${letters.join('').trimEnd()}…`;
@@ -544,8 +548,35 @@ export function spaceSpot(layout, turn, tilt) {
   return at;
 }
 
+// The family's name in the manner of the design, in its place, and the extra room it needs.
+let signs = 0;
+export function placeSign(name, layout, style, tilt = 0.2) {
+  const { side = 78, above = 50, below = 90 } = STYLES[style];
+  const sign = drawSign(name, style, { width: style === 'space' ? radiusOf(layout) * 2.24 : layout.width + side + 78, reach: layout.width / 2 + 70, tilt }, {
+    svg, text, measure, fit, flower, theme, streams: STREAMS, next: () => { signs += 1; return signs; },
+    fonts: { name: `${SANS}, ${TITLE}`, mono: MONO }, inks: { gold: GOLD, ink: INK, bark: BARK },
+  });
+  const grows = style === 'garden' || style === 'space';
+  const middle = layout.width / 2;
+  const spot = {
+    lantern: [middle, -100],
+    code: [Math.max(-150 + sign.width / 2, middle - layout.width), -40],
+    garden: [middle, layout.height + FOOT + 44],
+    space: [middle, style === 'space' ? spaceSpot(layout, 0, tilt).flat(0, floorOf(layout), radiusOf(layout) * 1.12).y + 14 : 0],
+  }[style] ?? [middle, -above];
+  sign.node.setAttribute('transform', `translate(${spot[0]} ${spot[1]})`);
+  const extra = { lantern: 100 - above, garden: FOOT + 44 - below }[style] ?? 0;
+  return { ...sign, x: spot[0], above: grows ? 0 : sign.room + extra + 10, below: grows ? sign.room + extra + 10 : 0 };
+}
+
 // A still drawing with everyone in place, for posters and previews.
-export function stillTree(family, layout, style, view, turn = 0.35) {
+export function stillTree(family, layout, style, view, name, turn = 0.35) {
+  const sign = placeSign(name, layout, style);
+  // Widens the picture when the name is longer than the tree is wide.
+  const roomFor = (box) => {
+    const all = { x: Math.min(box.x, sign.x - sign.width / 2 - 16), y: box.y - sign.above, right: Math.max(box.right, sign.x + sign.width / 2 + 16), bottom: box.bottom + sign.below };
+    return { ...all, width: all.right - all.x, height: all.bottom - all.y };
+  };
   const at = style === 'space' ? spaceSpot(layout, turn, 0.2) : flatSpot(layout, style);
   const root = svg('g');
   const { nodes } = drawPeople(family, layout, style, view);
@@ -565,9 +596,11 @@ export function stillTree(family, layout, style, view, turn = 0.35) {
   if (style === 'space') {
     const [r, floor] = [moonOf(layout) + 16, layout.height / 2 + floorOf(layout)];
     const box = { x: layout.width / 2 - r, y: layout.height / 2 - 6 - r, right: layout.width / 2 + r, bottom: floor + 90 };
-    return { root, box: { ...box, width: box.right - box.x, height: box.bottom - box.y } };
+    root.append(sign.node);
+    return { root, box: roomFor(box) };
   }
   const { side = 78, above = 50, below = 90 } = STYLES[style];
   const box = { x: Math.min(...xs) - side - (style === 'lantern' ? 14 : 0), y: Math.min(...ys) - above, right: Math.max(...xs) + 78 + (style === 'lantern' ? 14 : 0), bottom: Math.max(...ys) + below };
-  return { root, box: { ...box, width: box.right - box.x, height: box.bottom - box.y } };
+  root.append(sign.node);
+  return { root, box: roomFor(box) };
 }

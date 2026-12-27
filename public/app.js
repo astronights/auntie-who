@@ -136,7 +136,7 @@ function buildShell() {
   const zoom = el('div', { cls: 'zoom' }, iconButton('fit', 'See everyone', () => tree.frame(false, true)));
   const panel = el('aside', { cls: 'panel', 'aria-label': 'Details' });
   stage.append(canvas, list, sheet, corner, zoom);
-  tree = new Tree(canvas, { embedded: ctx.demo, onpick });
+  tree = new Tree(canvas, { embedded: ctx.demo, onpick, onsign: ctx.canEdit && editTitle });
   // On a phone the front page's panel lies over the tree instead of below it.
   tree.covered = () => (getComputedStyle(panel).position === 'absolute' ? panel.offsetHeight - 10 : 0);
   parts = { canvas, list, sheet, corner, zoom, panel, shell: el('div', { cls: `shell${ctx.demo ? ' embedded' : ''}` }, stage, panel), menu: el('nav', { cls: 'tabs' }), title: ctx.canEdit ? el('button', { cls: 'family-name', type: 'button', onclick: editTitle }, el('span'), icon('pencil')) : el('span', { cls: 'family-name' }, el('span')) };
@@ -185,14 +185,15 @@ function panelFor({ page, viewer, relative, person, role, step, ending }) {
 function drawTree() {
   const { page, viewer, relative, person, step } = readRoute();
   const speaker = ctx.canEdit ? ctx.speaker : viewer;
-  if (!parts.canvas.hidden) tree.show({ family: ctx.family, style: ctx.style, view: { viewer: speaker?.id, selected: relative?.id ?? person?.id, label: speaker && treeLabel(ctx, speaker.id, ctx.language) } });
+  if (!parts.canvas.hidden) tree.show({ family: ctx.family, style: ctx.style, name: familyName(ctx.family), view: { viewer: speaker?.id, selected: relative?.id ?? person?.id, label: speaker && treeLabel(ctx, speaker.id, ctx.language) } });
   parts.corner.hidden = page === 'poster' || !(ctx.demo || speaker);
   const listing = ctx.mode === 'list';
   const looks = Object.keys(STYLES);
   parts.corner.replaceChildren(...[ctx.demo
     // The sample shows off one look at a time.
     ? el('button', { cls: 'button float', type: 'button', onclick: () => chooseStyle(looks[(looks.indexOf(ctx.style) + 1) % looks.length]) }, icon('look'), 'Another look')
-    : el('button', { cls: 'button float', type: 'button', onclick: () => { ctx.mode = listing ? 'tree' : 'list'; render(); } }, icon(listing ? 'tree' : 'list'), listing ? 'Tree' : 'List'),
+    // Relatives can swap the tree for a list in large words. Whoever builds it needs the tree.
+    : !ctx.canEdit && el('button', { cls: 'button float', type: 'button', onclick: () => { ctx.mode = listing ? 'tree' : 'list'; render(); } }, icon(listing ? 'tree' : 'list'), listing ? 'Tree' : 'List'),
   // The first steps are busy enough without it.
   ctx.canEdit && !step && page !== 'design' && el('a', { cls: 'button float', href: ctx.link('design') }, icon('look'), 'Design')].filter(Boolean));
   if (page === 'design') tree.frame(true, true);
@@ -208,13 +209,13 @@ function render() {
   if (page !== 'poster') { poster.viewer = ctx.canEdit ? ctx.speaker.id : viewer?.id ?? poster.viewer; poster.back = page === 'titles' ? route : ''; }
 
   const printing = page === 'poster' && posterScreen(ctx, poster);
-  const listing = !printing && ctx.mode === 'list' && page !== 'design' && Boolean(ctx.canEdit || viewer);
+  const listing = !printing && ctx.mode === 'list' && !ctx.canEdit && Boolean(viewer);
   parts.canvas.hidden = Boolean(printing || listing);
   parts.zoom.hidden = parts.canvas.hidden;
   parts.list.hidden = !listing;
   parts.sheet.hidden = !printing;
   parts.sheet.replaceChildren(...(printing ? [printing.stage] : []));
-  if (listing) parts.list.replaceChildren(...listView(ctx, ctx.canEdit ? ctx.speaker : viewer));
+  if (listing) parts.list.replaceChildren(...listView(ctx, viewer));
 
   // Redraw the panel, but not under someone's fingers.
   const contents = (printing ? printing.panel : panelFor(now)).flat(Infinity).filter(Boolean);
@@ -237,30 +238,41 @@ function render() {
 // The family's name is changed where it is shown. The panel is left alone, so a
 // half-filled form is not lost.
 function editTitle() {
-  const input = el('input', { cls: 'family-name', type: 'text', maxlength: 40, autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', 'aria-label': 'Family name', value: ctx.family.title, placeholder: familyName({ ...ctx.family, title: '' }) });
+  if (!parts.title.isConnected) return;
+  const unnamed = familyName({ ...ctx.family, title: '' });
+  // Looks like the title it stands in for, and is as wide as the words in it.
+  const input = el('input', { type: 'text', maxlength: 40, autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', 'aria-label': 'Family name', value: ctx.family.title, placeholder: unnamed });
+  const mirror = el('span', { 'aria-hidden': 'true' });
+  const box = el('span', { cls: 'family-name editing' }, el('span', { cls: 'typing' }, mirror, input));
+  const typed = () => { mirror.textContent = input.value || unnamed; input.setCustomValidity(''); };
   let closed = false;
-  const close = () => { closed = true; input.replaceWith(parts.title); };
+  const close = () => { closed = true; box.replaceWith(parts.title); };
   const save = async () => {
     if (closed) return;
     let title;
     try { title = cleanText(input.value, 'family name'); } catch (error) { input.setCustomValidity(error.message); input.reportValidity(); return; }
     close();
-    if (title === ctx.family.title) return;
-    const show = (name) => { ctx.family = { ...ctx.family, title: name }; if (app.querySelector('.panel form')) parts.title.firstChild.textContent = familyName(ctx.family); else render(); };
+    if (title === ctx.family.title) { showName(); return; }
+    const show = (name) => { ctx.family = { ...ctx.family, title: name }; if (app.querySelector('.panel form')) showName(); else render(); };
     show(title);
     const turn = queue.then(async () => { ({ family: saved, version } = await saveFamily(id, ctx.key, { ...saved, style: ctx.style, title }, version)); });
     queue = turn.catch(() => {});
     try { await turn; } catch (error) { message = error.message; show(saved.title); }
   };
-  input.addEventListener('input', () => input.setCustomValidity(''));
+  input.addEventListener('input', () => { typed(); tree.rename(input.value.trim() || unnamed); });
   input.addEventListener('blur', save);
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); save().then(() => parts.title.focus()); }
-    if (e.key === 'Escape') { close(); parts.title.focus(); }
+    if (e.key === 'Escape') { close(); showName(); parts.title.focus(); }
   });
-  parts.title.replaceWith(input);
+  typed();
+  parts.title.replaceWith(box);
   input.focus();
   input.select();
+}
+function showName() {
+  parts.title.firstChild.textContent = familyName(ctx.family);
+  if (!parts.canvas.hidden) tree.rename(familyName(ctx.family));
 }
 
 // Changing the look leaves the panel alone, so a half-filled form is not lost.
@@ -322,10 +334,10 @@ async function start() {
     // The server picks the sample by country. A link can ask for one, as in /?sample=hindi.
     const asked = new URLSearchParams(location.search).get('sample');
     if (asked) setStart({ ...getStart(), culture: asked });
-    const { sample, languages, compare } = sampleById(asked ?? document.body.dataset.sample);
+    const { sample, languages, compare, familyName: title } = sampleById(asked ?? document.body.dataset.sample);
     // The front page keeps to one language for each culture. Real families can switch.
     if (compare) ctx.others = await Promise.all(cultures.map((c) => c.languages[0]).map((x) => getJson(`/data/titles/${x}.json`)));
-    saved = { titles: [], title: '', style: 'lantern', languages: languages.slice(0, 1), ...await getJson(sample.path) };
+    saved = { titles: [], title, style: 'lantern', languages: languages.slice(0, 1), ...await getJson(sample.path) };
   }
   // A family sees the languages it was made with.
   await useLanguages(saved.languages);

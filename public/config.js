@@ -66,6 +66,7 @@ const everywhere = {
   id: 'english',
   languages: ['en'],
   sample: { path: '/data/demo-family-english.json', speaker: 'leo' },
+  familyName: 'The Carter family',
   theme: cultures[0].theme,
   occasions: [],
   compare: true,

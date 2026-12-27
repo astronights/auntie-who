@@ -20,11 +20,13 @@ export function makePoster(ctx, { viewer, style, wide, language }) {
   const layout = layoutFamily(ctx.family);
   const [w, h] = wide ? [LONG, SHORT] : [SHORT, LONG];
   const view = { viewer: viewer?.id, label: viewer && treeLabel(ctx, viewer.id, language) };
-  const { root, box } = stillTree(ctx.family, layout, style, view);
+  const { root, box } = stillTree(ctx.family, layout, style, view, familyName(ctx.family));
   const ink = STYLES[style].dark ? '#ffffff' : '#241a1c';
   const page = svg('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${w} ${h}`, width: w, height: h, class: 'poster' });
   page.append(svg('rect', { width: w, height: h, fill: paperOf(style) }));
-  const area = { x: 50, y: 135, w: w - 100, h: h - 220 };
+  // The family's name is part of the drawing.
+  const top = viewer ? 92 : 50;
+  const area = { x: 50, y: top, w: w - 100, h: h - top - 80 };
   const scale = Math.min(area.w / box.width, area.h / box.height, 2);
   const dx = area.x + (area.w - box.width * scale) / 2 - box.x * scale;
   const dy = (style === 'garden' ? area.y + area.h - box.height * scale : area.y + (area.h - box.height * scale) / 2) - box.y * scale;
@@ -32,9 +34,8 @@ export function makePoster(ctx, { viewer, style, wide, language }) {
   page.append(root);
   // A plain gold rule inside the edge.
   page.append(svg('rect', { x: 18, y: 18, width: w - 36, height: h - 36, fill: 'none', stroke: '#d9a441', 'stroke-width': 2 }));
-  page.append(write(familyName(ctx.family), w / 2, 72, 46, ink));
   if (viewer) {
-    page.append(write(`What ${viewer.name} calls everyone, in ${language.name}`, w / 2, 106, 21, ink, 'middle', 600));
+    page.append(write(`What ${viewer.name} calls everyone, in ${language.name}`, w / 2, 64, 23, ink, 'middle', 600));
     let x = 50;
     for (const g of relativesOf(ctx, viewer)) {
       page.append(svg('circle', { cx: x + 8, cy: h - 40, r: 8, fill: STYLES[style].dark ? SIDES[g.side].bright : SIDES[g.side].disc }), write(g.name, x + 23, h - 34, 17, ink, 'start', 700));
