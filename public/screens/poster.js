@@ -3,11 +3,10 @@
 import { config, cultureOf } from '../config.js';
 import { visible, familyName } from '../lib/edit.js';
 import { layoutFamily } from '../tree/layout.js';
-import { stillTree, svg, SIDES, SANS, TITLE } from '../tree/draw.js';
+import { stillTree, svg, SIDES, SANS, TITLE, STYLES, paperOf } from '../tree/draw.js';
 import { treeLabel, relativesOf } from './family.js';
 import { el, button, field, head } from '../ui.js';
 
-const PAPER = { clean: '#ffffff', garden: '#fffafa', code: '#151014', space: '#fffafa' };
 const LONG = 1414;
 const SHORT = 1000;
 
@@ -22,9 +21,9 @@ export function makePoster(ctx, { viewer, style, wide, language }) {
   const [w, h] = wide ? [LONG, SHORT] : [SHORT, LONG];
   const view = { viewer: viewer?.id, label: viewer && treeLabel(ctx, viewer.id, language) };
   const { root, box } = stillTree(ctx.family, layout, style, view);
-  const ink = style === 'code' ? '#ffffff' : '#241a1c';
+  const ink = STYLES[style].dark ? '#ffffff' : '#241a1c';
   const page = svg('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${w} ${h}`, width: w, height: h, class: 'poster' });
-  page.append(svg('rect', { width: w, height: h, fill: PAPER[style] }));
+  page.append(svg('rect', { width: w, height: h, fill: paperOf(style) }));
   const area = { x: 50, y: 135, w: w - 100, h: h - 220 };
   const scale = Math.min(area.w / box.width, area.h / box.height, 2);
   const dx = area.x + (area.w - box.width * scale) / 2 - box.x * scale;
@@ -38,7 +37,7 @@ export function makePoster(ctx, { viewer, style, wide, language }) {
     page.append(write(`What ${viewer.name} calls everyone, in ${language.name}`, w / 2, 106, 21, ink, 'middle', 600));
     let x = 50;
     for (const g of relativesOf(ctx, viewer)) {
-      page.append(svg('circle', { cx: x + 8, cy: h - 40, r: 8, fill: style === 'code' ? SIDES[g.side].bright : SIDES[g.side].disc }), write(g.name, x + 23, h - 34, 17, ink, 'start', 700));
+      page.append(svg('circle', { cx: x + 8, cy: h - 40, r: 8, fill: STYLES[style].dark ? SIDES[g.side].bright : SIDES[g.side].disc }), write(g.name, x + 23, h - 34, 17, ink, 'start', 700));
       x += 50 + g.name.length * 9.2;
     }
   }

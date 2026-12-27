@@ -1,12 +1,20 @@
 // Draws a family as SVG. The screen, the poster and the small previews all use this.
 import { ROW, radiusOf } from './layout.js';
 
+// row: how far apart the generations are. above, below, side: room the drawing needs round
+// the people. paper: the colour behind it. dark: pale words on a dark ground.
 export const STYLES = {
-  clean: { name: 'Classic' },
-  garden: { name: 'Blossom' },
-  space: { name: '3D garden' },
-  code: { name: 'Code' },
+  garden: { name: 'Blossom', above: 72, below: 136, paper: '#fffafa' },
+  lantern: { name: 'Lanterns', row: 1.16, above: 118, dark: true },
+  river: { name: 'Rivers', row: 1.24, above: 92, paper: '#f8fbfa' },
+  metro: { name: 'Metro', row: 1.16, above: 58, paper: '#fbfaf6' },
+  clean: { name: 'Classic', paper: '#ffffff' },
+  space: { name: '3D garden', paper: '#fffafa' },
+  code: { name: 'Code', side: 165, paper: '#151014', dark: true },
 };
+export const paperOf = (style) => STYLES[style].paper ?? theme.night;
+// How tall the people stand, first row to last.
+export const heightOf = (layout, style) => layout.height * (STYLES[style].row ?? 1);
 
 // Each side of the family has a colour: a disc, a pale fill, words on that fill, and a
 // bright one for dark backgrounds.
@@ -21,10 +29,10 @@ export const SIDES = {
   none: { disc: '#77717a', soft: '#efedf0', deep: '#4a454d', bright: '#b9c1ce' },
 };
 // Each culture has its own seal colour and flowers.
-const theme = { petals: 5, flowers: ['#d2374b', '#efa3b0'] };
-export function useTheme({ seal, petals, flowers }) {
+const theme = { petals: 5, flowers: ['#d2374b', '#efa3b0'], night: '#5b0c15' };
+export function useTheme({ seal, petals, flowers, night }) {
   SIDES.plain.disc = seal;
-  Object.assign(theme, { petals, flowers });
+  Object.assign(theme, { petals, flowers, night });
 }
 const YOU = '#c4141f';
 const GOLD = '#d9a441';
@@ -74,9 +82,14 @@ function sealLines(words) {
 }
 
 // The round seal each person is drawn as.
-export function seal(words, { fill, ring, ink = '#fff', plain = false }) {
+export function seal(words, { fill, ring, ink = '#fff', plain = false, shape = 'round' }) {
   const g = svg('g');
-  g.append(svg('circle', { r: 38, fill: 'none', stroke: ring, 'stroke-width': 1.6 }), svg('circle', { r: 34, fill }));
+  if (shape === 'lantern') {
+    // Two gold caps and a few ribs turn the seal into a paper lantern.
+    g.append(svg('g', {}, `<circle r="54" fill="${fill}" opacity=".16"/><rect x="-15" y="-42" width="30" height="8" rx="2" fill="${GOLD}"/><rect x="-15" y="33" width="30" height="7" rx="2" fill="${GOLD}"/>
+      <ellipse rx="42" ry="35" fill="${fill}"/><path d="M-12 -34Q-52 0 -12 34M12 -34Q52 0 12 34" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`));
+  } else if (shape === 'station') g.append(svg('circle', { r: 35, fill: '#fff', stroke: ring, 'stroke-width': 3 }), svg('circle', { r: 32, fill }));
+  else g.append(svg('circle', { r: 38, fill: 'none', stroke: ring, 'stroke-width': 1.6 }), svg('circle', { r: 34, fill }));
   const { lines, size, font } = plain ? { lines: [words], size: [...words].length > 1 ? 18 : 27, font: SANS } : sealLines(words);
   const word = svg('g', { class: 'title' });
   lines.forEach((line, i) => word.append(text(line, { y: size * (font === TITLE ? 0.35 : 0.34) + (i - (lines.length - 1) / 2) * size * 1.12, 'font-size': size, 'font-weight': 600, fill: ink, 'font-family': font })));
@@ -91,30 +104,37 @@ export function drawPeople(family, layout, style, view) {
   const nodes = new Map();
   const order = [...layout.spots].sort((a, b) => a[1].y - b[1].y || a[1].x - b[1].x).map(([id]) => id);
   const code = style === 'code';
+  const { dark } = STYLES[style];
+  const lantern = style === 'lantern';
+  const drop = style === 'metro' ? 5 : 0;
+  // Lines may pass behind the words here, so the words get an edge in the paper's colour.
+  const edge = ['space', 'river', 'lantern', 'metro'].includes(style) && { stroke: paperOf(style), 'stroke-width': 5, 'paint-order': 'stroke', 'stroke-linejoin': 'round' };
   const names = code ? MONO : SANS;
 
   for (const p of family.people) {
     const g = svg('g', { 'data-id': p.id });
     nodes.set(p.id, g);
-    if (p.hidden) { g.append(svg('circle', { r: 6, fill: code ? '#4a4048' : '#cfc7c9' })); continue; }
+    if (p.hidden) { g.append(svg('circle', { r: 6, fill: dark ? '#8d7a80' : '#cfc7c9' })); continue; }
     const label = view.label?.(p);
     const you = view.viewer === p.id;
     const side = SIDES[label?.side ?? (view.viewer ? 'none' : 'plain')];
     const inner = svg('g', { class: 'person' });
     g.append(inner);
     inner.append(svg('rect', { x: -57, y: -40, width: 114, height: 122, fill: 'transparent' }));
-    if (view.selected === p.id) inner.append(svg('circle', { r: 44, fill: 'none', stroke: code ? '#fff' : YOU, 'stroke-width': 3 }));
+    if (view.selected === p.id) inner.append(svg('circle', { r: lantern ? 49 : 44, fill: 'none', stroke: dark ? '#fff' : YOU, 'stroke-width': 3 }));
 
     const words = you ? 'You' : label ? (label.ask ? '?' : label.title ?? '–') : initial(p.name);
     const plain = you || !label || label.ask || !label.title;
     inner.append(seal(words, {
-      fill: you ? YOU : code ? '#1d171b' : side.disc, ring: code && !you ? side.bright : GOLD, ink: code && !you ? side.bright : '#fff', plain,
+      fill: lantern ? (you ? '#fff' : side.bright) : you ? YOU : code ? '#1d171b' : side.disc,
+      ring: code && !you ? side.bright : style === 'metro' ? INK : GOLD,
+      ink: lantern ? (you ? YOU : '#3d0a10') : code && !you ? side.bright : '#fff',
+      plain,
+      shape: { lantern: 'lantern', metro: 'station' }[style],
     }));
-    inner.append(text(fit(p.name, 15, 700, 108, names), { y: 58, 'font-size': code ? 14 : 15, 'font-weight': 700, fill: code ? '#fff' : INK, 'font-family': names }));
+    inner.append(text(fit(p.name, 15, 700, 108, names), { y: 58 + drop, 'font-size': code ? 14 : 15, 'font-weight': 700, fill: dark ? '#fff' : INK, 'font-family': names, ...edge }));
     const second = you ? code && '← this' : label ? (label.ask ? 'Which one?' : label.roman) : code && `[${order.indexOf(p.id)}]`;
-    // In 3D, lines pass behind the words, so the words get a white edge.
-    if (style === 'space') { const name = inner.lastChild; name.setAttribute('stroke', '#fff'); name.setAttribute('stroke-width', 5); name.setAttribute('paint-order', 'stroke'); }
-    if (second) inner.append(text(fit(second, 13, 500, 112, ROMAN), { y: 76, 'font-size': 13, 'font-weight': 500, fill: code ? '#cbbfc4' : label?.ask ? YOU : '#625559', 'font-family': code && !label ? MONO : ROMAN, class: 'title', ...(style === 'space' ? { stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' } : {}) }));
+    if (second) inner.append(text(fit(second, 13, 500, 112, ROMAN), { y: 76 + drop, 'font-size': 13, 'font-weight': 500, fill: dark ? '#e3cfc4' : label?.ask ? YOU : '#625559', 'font-family': code && !label ? MONO : ROMAN, class: 'title', ...edge }));
   }
   return { nodes };
 }
@@ -122,8 +142,28 @@ export function drawPeople(family, layout, style, view) {
 const BARK = '#5a3d38';
 const HALF = 40;
 const FOOT = 86;
+// Where a line leaves someone: under their name, or at the dot of a person without one.
+const footOf = (layout, id) => (layout.unnamed.has(id) ? 6 : FOOT);
+const headOf = (layout, id, usual) => (layout.unnamed.has(id) ? 6 : usual);
 
 // at(id) says where a person is now. Returns [{ d, ...how to draw it }].
+// Everyone is given a stream colour: their parents', or their own when nobody is above them.
+const STREAMS = ['#2a8c7f', '#c2417a', '#3f73b5', '#d08a1d', '#7a57b0', '#5f8f36', '#c4573a', '#4b6a7d'];
+function streamsOf(layout) {
+  const above = new Map(layout.groups.flatMap((g) => g.children.map((c) => [c, g.parents[0]])));
+  const colours = new Map();
+  let next = 0;
+  // Lines with many people below them take the first, clearest colours.
+  const below = (id, seen = new Set()) => { for (const g of layout.groups) if (g.parents.includes(id)) for (const c of g.children) if (!seen.has(c)) { seen.add(c); below(c, seen); } return seen.size; };
+  const tops = [...layout.spots.keys()].filter((id) => !above.has(id)).map((id) => [id, below(id)]).sort((a, b) => b[1] - a[1]);
+  for (const [id] of tops) {
+    const partner = layout.couples.find((c) => c.includes(id))?.find((x) => x !== id);
+    colours.set(id, partner && !above.has(partner) && colours.has(partner) ? colours.get(partner) : STREAMS[next++ % STREAMS.length]);
+  }
+  const colour = (id) => { if (!colours.has(id)) colours.set(id, colour(above.get(id))); return colours.get(id); };
+  return colour;
+}
+
 export function drawLines(layout, style, at) {
   const lines = [];
   const add = (d, props) => lines.push({ d, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...props });
@@ -136,7 +176,7 @@ export function drawLines(layout, style, at) {
       const [a, b] = parents.map(at);
       return [{ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, pair: true }];
     }
-    return parents.map((p) => ({ ...at(p), pair: false }));
+    return parents.map((p) => ({ ...at(p), pair: false, foot: footOf(layout, p) }));
   };
   const lane = new Map();
 
@@ -175,6 +215,77 @@ export function drawLines(layout, style, at) {
       const [x, y] = [(a.x + b.x) / 2, root.length > 1 ? (a.y + b.y) / 2 + 6 : a.y + (FOOT - 4) * a.scale];
       add(`M${x} ${y}C${x} ${y + (foot.y - y) * 0.5} ${foot.x} ${foot.y - (foot.y - y) * 0.45} ${foot.x} ${foot.y}`, { stroke: BARK, 'stroke-width': 11 * a.scale, opacity: haze(a.depth) });
     }
+    return lines;
+  }
+  if (style === 'river') {
+    const colour = streamsOf(layout);
+    for (const [a, b] of layout.couples) {
+      const [p, q] = [at(a), at(b)];
+      const mid = (p.x + q.x) / 2;
+      add(`M${p.x} ${p.y}Q${(p.x + mid) / 2} ${p.y} ${mid} ${p.y + 12}`, { stroke: colour(a), 'stroke-width': 14, opacity: 0.6 });
+      add(`M${q.x} ${q.y}Q${(q.x + mid) / 2} ${q.y} ${mid} ${q.y + 12}`, { stroke: colour(b), 'stroke-width': 14, opacity: 0.6 });
+    }
+    // One strand from each parent, side by side all the way down.
+    for (const { parents, children } of layout.groups) {
+      const paired = parents.length === 2 && near(...parents);
+      const sides = parents.length === 2 ? [...parents].sort((a, b) => at(a).x - at(b).x) : parents;
+      for (const c of children) {
+        const e = at(c);
+        sides.forEach((parent, i) => {
+          const s = paired ? { x: (at(sides[0]).x + at(sides[1]).x) / 2, y: at(parent).y + 12 } : { x: at(parent).x, y: at(parent).y + footOf(layout, parent) };
+          const shift = sides.length === 2 ? (i ? 6 : -6) : 0;
+          // Keeps the strands side by side where they run across.
+          const lift = -shift * Math.max(-1, Math.min(1, (e.x - s.x) / 60));
+          const from = (paired ? at(parent).y + FOOT - 14 : s.y) + lift;
+          const to = e.y - headOf(layout, c, 24) + lift;
+          const bend = (to - from) * 0.62;
+          add(`M${s.x + shift} ${s.y}V${from}C${s.x + shift} ${from + bend} ${e.x + shift} ${to - bend} ${e.x + shift} ${to}`, { stroke: colour(parent), 'stroke-width': sides.length === 2 ? 12 : 18, opacity: 0.6, 'stroke-linecap': 'butt' });
+        });
+      }
+    }
+    return lines;
+  }
+  if (style === 'lantern') {
+    for (const [a, b] of layout.couples) {
+      const [p, q] = [at(a), at(b)].sort((m, n) => m.x - n.x);
+      add(`M${p.x + 40} ${p.y}Q${(p.x + q.x) / 2} ${p.y + 22} ${q.x - 40} ${q.y}`, { stroke: GOLD, 'stroke-width': 2.5 });
+    }
+    for (const group of layout.groups) {
+      for (const s of starts(group)) {
+        const top = s.y + (s.pair ? FOOT - 6 : s.foot);
+        for (const c of group.children) {
+          const e = at(c);
+          const to = e.y - headOf(layout, c, 42);
+          add(`M${s.x} ${s.pair ? s.y + 11 : top}V${top}C${s.x} ${top + 52} ${e.x} ${to - 56} ${e.x} ${to}`, { stroke: GOLD, 'stroke-width': 2.2 });
+        }
+      }
+    }
+    return lines;
+  }
+  if (style === 'metro') {
+    const colour = streamsOf(layout);
+    // Husband and wife share one interchange. All the outlines first, so three can join up.
+    const pills = layout.couples.map(([a, b]) => `M${at(a).x} ${at(a).y}L${at(b).x} ${at(b).y}`);
+    const track = [];
+    for (const group of layout.groups) {
+      const row = layout.spots.get(group.children[0]).level;
+      const n = lane.get(row) ?? 0;
+      lane.set(row, n + 1);
+      for (const s of starts(group)) {
+        const from = s.pair ? s.y + 40 : s.y + (s.foot === FOOT ? FOOT + 9 : s.foot);
+        for (const c of group.children) {
+          const e = at(c);
+          const across = e.x - s.x;
+          const way = Math.sign(across);
+          const bus = e.y - HALF - 34 - (n % 3) * 13;
+          const turn = Math.min(18, Math.abs(across));
+          track.push([`M${s.x} ${from}V${bus}H${e.x - way * turn}L${e.x} ${bus + turn}V${e.y - headOf(layout, c, 38)}`, colour(group.parents[0])]);
+        }
+      }
+    }
+    for (const [d, stroke] of track) add(d, { stroke, 'stroke-width': 8 });
+    for (const d of pills) add(d, { stroke: INK, 'stroke-width': 88 });
+    for (const d of pills) add(d, { stroke: '#fff', 'stroke-width': 82 });
     return lines;
   }
   if (style === 'code') {
@@ -291,6 +402,8 @@ function moonGarden(layout) {
   return { back, leaves: front, move };
 }
 
+const coupleNear = (layout, [a, b]) => Boolean(b) && layout.couples.some((c) => c.includes(a) && c.includes(b)) && Math.abs(layout.spots.get(a).x - layout.spots.get(b).x) < 200;
+
 // Things behind the people: trunks and flowers for blossom, row numbers for code.
 export function drawScenery(layout, style, at) {
   if (style === 'space') { const garden = moonGarden(layout); garden.move(at); return garden; }
@@ -341,6 +454,50 @@ export function drawScenery(layout, style, at) {
     g.append(svg('g', {}, `${trunks}<path d="M-70 ${floor}H${layout.width + 70}" stroke="${GOLD}" stroke-width="2"/>`));
     return { back: g, leaves: svg('g', { 'aria-hidden': 'true' }, flowers) };
   }
+  if (style === 'river') {
+    // Each family comes down from further back than anyone remembers.
+    const colour = streamsOf(layout);
+    let springs = '';
+    for (const id of rootsOf(layout).flat()) {
+      const p = { ...at(id) };
+      if (layout.unnamed.has(id)) p.y += 30;
+      const shade = `spring${colour(id).slice(1)}`;
+      springs += `<linearGradient id="${shade}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colour(id)}" stop-opacity="0"/><stop offset="1" stop-color="${colour(id)}" stop-opacity=".6"/></linearGradient>
+        <path d="M${p.x - 6} ${p.y - 88}C${p.x - 16} ${p.y - 70} ${p.x - 2} ${p.y - 56} ${p.x - 9} ${p.y - 30}H${p.x + 9}C${p.x + 14} ${p.y - 56} ${p.x} ${p.y - 70} ${p.x + 6} ${p.y - 88}Z" fill="url(#${shade})"/>`;
+    }
+    g.append(svg('g', {}, springs));
+  }
+  if (style === 'lantern') {
+    // A beam across the top holds up everyone who has nobody above them.
+    const beam = -96;
+    const [strong, light] = theme.flowers;
+    let cords = '';
+    let flowers = '';
+    for (const id of rootsOf(layout).flat()) {
+      const p = at(id);
+      const { level } = layout.spots.get(id);
+      const blocked = [...layout.spots].some(([other, o]) => o.level < level && Math.abs(at(other).x - p.x) < 60);
+      if (!blocked) { cords += `<path d="M${p.x} ${beam}V${p.y - headOf(layout, id, 42)}" stroke="${GOLD}" stroke-width="2.2"/>`; flowers += flower(p.x, beam + 7, 1.1, strong); }
+    }
+    for (const group of layout.groups) {
+      const [a, b] = [at(group.parents[0]), at(group.parents.at(-1))];
+      const together = coupleNear(layout, group.parents);
+      const x = together ? (a.x + b.x) / 2 : a.x;
+      const y = a.y + (together ? 14 : footOf(layout, group.parents[0]) + 4);
+      if (together || !layout.unnamed.has(group.parents[0])) flowers += flower(x, y, 0.95, light);
+    }
+    const [left, right] = [-70, layout.width + 70];
+    let swags = '';
+    const count = Math.max(2, Math.round((right - left) / 150));
+    const step = (right - left) / count;
+    for (let k = 0; k < count; k++) {
+      const x = left + k * step;
+      swags += `M${x} ${beam + 4}Q${x + step / 2} ${beam + 40} ${x + step} ${beam + 4}`;
+      for (let n = 1; n < 6; n++) { const t = n / 6; flowers += flower(x + step * t, beam + 4 + 72 * t * (1 - t), n === 3 ? 0.85 : 0.6, n % 2 ? strong : light); }
+    }
+    g.append(svg('g', {}, `<path d="${swags}" fill="none" stroke="${GOLD}" stroke-width="1.5"/>${cords}<rect x="${left - 14}" y="${beam - 7}" width="${right - left + 28}" height="10" rx="5" fill="${GOLD}"/>`));
+    return { back: g, leaves: svg('g', { 'aria-hidden': 'true' }, flowers) };
+  }
   if (style === 'code') {
     for (let i = 0; i < layout.levels; i++) {
       g.append(svg('line', { x1: -150, x2: layout.width + 90, y1: i * ROW, y2: i * ROW, stroke: '#3a3037', 'stroke-width': 1.5, 'stroke-dasharray': '2 8' }));
@@ -354,7 +511,7 @@ export function drawScenery(layout, style, at) {
 // Where people stand in a look that does not move. The garden grows upwards.
 export const flatSpot = (layout, style) => (id) => {
   const s = layout.spots.get(id);
-  return { x: s.x, y: style === 'garden' ? layout.height - s.y : s.y, scale: 1, depth: 0 };
+  return { x: s.x, y: style === 'garden' ? layout.height - s.y : s.y * (STYLES[style].row ?? 1), scale: 1, depth: 0 };
 };
 
 // Wraps the tree round an upside-down cone that grows upwards, then looks at it from the front.
@@ -397,12 +554,12 @@ export function stillTree(family, layout, style, view, turn = 0.35) {
   }
   const xs = spots.map((s) => s.x);
   const ys = spots.map((s) => s.y);
-  const pad = style === 'code' ? 165 : 78;
   if (style === 'space') {
     const [r, floor] = [moonOf(layout) + 16, layout.height / 2 + floorOf(layout)];
     const box = { x: layout.width / 2 - r, y: layout.height / 2 - 6 - r, right: layout.width / 2 + r, bottom: floor + 90 };
     return { root, box: { ...box, width: box.right - box.x, height: box.bottom - box.y } };
   }
-  const box = { x: Math.min(...xs) - pad, y: Math.min(...ys) - (style === 'garden' ? 72 : 50), right: Math.max(...xs) + 78, bottom: Math.max(...ys) + (style === 'garden' ? 136 : 90) };
+  const { side = 78, above = 50, below = 90 } = STYLES[style];
+  const box = { x: Math.min(...xs) - side - (style === 'lantern' ? 14 : 0), y: Math.min(...ys) - above, right: Math.max(...xs) + 78 + (style === 'lantern' ? 14 : 0), bottom: Math.max(...ys) + below };
   return { root, box: { ...box, width: box.right - box.x, height: box.bottom - box.y } };
 }

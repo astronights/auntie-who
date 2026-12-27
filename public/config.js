@@ -9,7 +9,8 @@ export const config = {
   // The top of the front page. Name only languages that are really there.
   headline: 'Auntie… who?',
   intro: 'Know what to call every relative before they reach the door. In Mandarin, Hokkien and Hindi, with more on the way.',
-  tryIt: 'Go on, tap someone.',
+  demo: 'Live demo',
+  tryIt: 'Tap anyone to try it',
   familyDescription: 'Tap your name to see what to call everyone in our family.',
   // The site's code at goatcounter.com, for counting visits to the public pages.
   // Left empty, nothing is counted.
@@ -33,7 +34,7 @@ export const cultures = [
     familyName: 'The Tan family',
     // The seals before anyone is speaking, and the flowers. The page colours and pattern
     // are in styles.css under the same id.
-    theme: { seal: '#a3121b', petals: 5, flowers: ['#d2374b', '#efa3b0'] },
+    theme: { seal: '#a3121b', petals: 5, flowers: ['#d2374b', '#efa3b0'], night: '#5b0c15' },
     font: '/fonts/kai.woff2',
     // Who the review sheet is about.
     people: 'Chinese families in Singapore and Malaysia',
@@ -50,7 +51,7 @@ export const cultures = [
     sample: { path: '/data/demo-family-hindi.json', speaker: 'aarav' },
     countries: ['IN'],
     familyName: 'The Sharma family',
-    theme: { seal: '#8a1550', petals: 9, flowers: ['#e58a12', '#f4bd45'] },
+    theme: { seal: '#8a1550', petals: 9, flowers: ['#e58a12', '#f4bd45'], night: '#430d33' },
     font: '/fonts/devanagari.woff2',
     people: 'Hindi-speaking Indian families, in India and abroad',
     occasions: [

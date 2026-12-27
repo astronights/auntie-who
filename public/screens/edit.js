@@ -6,7 +6,7 @@ import {
   removePerson, linkCouple, unlinkCouple, openQuestions, setAgeOrder, setSex, familyName,
 } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
-import { STYLES, stillTree, svg } from '../tree/draw.js';
+import { STYLES, paperOf, stillTree, svg } from '../tree/draw.js';
 import { layoutFamily } from '../tree/layout.js';
 import { titleFor, titleForm, treeLabel } from './family.js';
 import { rememberFamily } from '../store.js';
@@ -50,7 +50,9 @@ export function settingsPanel(ctx) {
     const { root, box } = stillTree(ctx.family, layout, id, { viewer: ctx.speaker.id, label: treeLabel(ctx, ctx.speaker.id, ctx.language) });
     const picture = svg('svg', { viewBox: `${box.x} ${box.y} ${box.width} ${box.height}`, 'aria-hidden': 'true' });
     picture.append(root);
-    return el('label', { cls: 'look' }, el('input', { type: 'radio', name: 'style', value: id, checked: id === ctx.style, onchange: () => ctx.setStyle(id) }), el('span', { cls: 'preview', 'data-look': id }, picture), el('b', {}, s.name));
+    const preview = el('span', { cls: 'preview' }, picture);
+    preview.style.background = paperOf(id);
+    return el('label', { cls: 'look' }, el('input', { type: 'radio', name: 'style', value: id, checked: id === ctx.style, onchange: () => ctx.setStyle(id) }), preview, el('b', {}, s.name));
   }));
   return [
     head('Your tree', { back: ctx.link(''), backLabel: 'Done' }),

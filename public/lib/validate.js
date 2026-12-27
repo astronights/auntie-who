@@ -9,7 +9,7 @@ import { cultures } from '../config.js';
 export const BUNDLE_VERSION = 2;
 // What the page can show. Weddings and others may follow.
 const KINDS = ['family'];
-export const LOOKS = ['clean', 'garden', 'code', 'space'];
+export const LOOKS = ['clean', 'garden', 'code', 'space', 'lantern', 'river', 'metro'];
 
 export const LIMITS = { people: 60, name: 40, titles: 200, order: 20 };
 

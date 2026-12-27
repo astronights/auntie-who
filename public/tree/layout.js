@@ -174,6 +174,7 @@ export function layoutFamily(family) {
   const spots = new Map(family.people.map((p) => [p.id, { x: xOf(p.id) - left, y: level.get(p.id) * ROW, level: level.get(p.id) }]));
 
   return {
+    unnamed: new Set(family.people.filter((p) => p.hidden).map((p) => p.id)),
     spots, levels: rows.length, width: Math.max(...xs) - left, height: (rows.length - 1) * ROW, groups: [...groups.values()], couples: family.couples, crossings: tangles,
   };
 }

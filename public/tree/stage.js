@@ -1,6 +1,6 @@
 // The live tree: tap people, drag to move, pinch or use the buttons to zoom, spin in 3D.
 import { layoutFamily, radiusOf } from './layout.js';
-import { drawPeople, drawLines, drawScenery, flatSpot, spaceSpot, svg } from './draw.js';
+import { drawPeople, drawLines, drawScenery, flatSpot, spaceSpot, svg, STYLES, paperOf, heightOf } from './draw.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -25,6 +25,7 @@ export class Tree {
     Object.assign(this, { family, style, view });
     if (!sameFamily) this.layout = layoutFamily(family);
     this.box.dataset.look = style;
+    this.box.style.background = paperOf(style);
     const { nodes } = drawPeople(family, this.layout, style, view);
     this.nodes = nodes;
     this.wires = svg('g');
@@ -91,14 +92,16 @@ export class Tree {
     const space = this.style === 'space';
     const radius = radiusOf(layout);
     const wide = space ? radius * 2.24 + 60 : layout.width + (this.style === 'code' ? 260 : 170);
-    const tall = layout.height + ({ garden: 215, space: 355 }[this.style] ?? 150);
+    const { above = 50, below = 90 } = STYLES[this.style];
+    const high = heightOf(layout, this.style);
+    const tall = high + (space ? 355 : above + below + 10);
     const top = 16;
     const all = Math.min(w / wide, (h - top - 66) / tall, 1);
     const focus = this.view.selected ?? this.view.viewer;
     // The front page still scrolls up and down, so there the tree only moves sideways and
     // every generation has to fit.
     const readable = this.embedded && w < 820 ? Math.max(all, Math.min(0.85, (full - 210) / tall)) : w < 620 ? 0.7 : 0.66;
-    const middle = { x: layout.width / 2 - (this.style === 'code' ? 40 : 0), y: layout.height / 2 + ({ garden: 30, space: 32 }[this.style] ?? 22) };
+    const middle = { x: layout.width / 2 - (this.style === 'code' ? 40 : 0), y: high / 2 + (space ? 32 : (below - above) / 2) };
     let zoom = all;
     let centre = middle;
     if (!whole && all < readable && !(space && this.embedded)) {

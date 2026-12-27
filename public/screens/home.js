@@ -22,7 +22,7 @@ export function homePage(ctx, stage) {
       el('section', { cls: 'hero' },
         el('h1', {}, config.headline),
         el('p', {}, config.intro),
-        el('p', {}, config.tryIt),
+        el('p', { cls: 'demo' }, el('b', {}, config.demo), config.tryIt),
         mine.length > 0 && el('div', { cls: 'mine' }, el('p', {}, 'Made on this device. Only you see this.'), mine.map((f) => linkButton(f.name ? `Open ${f.name}’s tree` : 'Open your tree', `/edit/${f.id}#${f.key}`)))),
       stage),
     foot('No sign-up, no ads.', 'Names are scrambled, so only people with your link can read them.'),
