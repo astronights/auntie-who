@@ -180,7 +180,7 @@ function phrase(ctx, language, { label, text, say, roman, english, note }, big =
 
 const titleCard = (ctx, result) => el('section', { cls: 'card' },
   result.status === 'none' ? el('p', {}, 'We don’t have a title for this one yet. Your family may have its own.')
-    : result.options.map((o, i) => phrase(ctx, ctx.language, { text: o.text, say: o.say, roman: o.roman, label: i > 0 && 'or' }, true)));
+    : result.options.map((o, i) => phrase(ctx, ctx.language, { text: o.text, say: o.say, roman: o.roman, note: o.note, label: i > 0 && 'or' }, true)));
 
 function question(ctx, fact) {
   const name = (id) => fullName(ctx.family, id);
@@ -211,7 +211,7 @@ function greetings(ctx, result, relation, person) {
 function otherWords(result) {
   if (result.status !== 'known') return [];
   const numbers = (result.numbered ?? []).map((n, i, all) => ({ ...n, note: all.length > 1 ? 'by number; families count in different ways' : 'by number' }));
-  return [...numbers, ...(result.title.alternatives ?? [])].map(({ text, roman, note }) => ({ label: 'Another word', text, roman, note }));
+  return [...numbers, ...(result.title.alternatives ?? [])].map(({ text, say, roman, note }) => ({ label: 'Another word', text, say, roman, note }));
 }
 
 export const uncheckedNote = () => 'Suggested titles are not yet checked by a fluent speaker. If unsure, ask an older relative.';

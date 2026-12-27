@@ -40,8 +40,8 @@ for (const id of cultures.flatMap((c) => c.languages)) {
     language.titles.map((t, i) => [
       `${code}${i + 1}`, inEnglish(t), t.text, t.roman, ...(hasSpelling ? [t.say] : []),
       t.numbered ? `${t.numbered.text} (${t.numbered.roman})` : '',
-      (t.alternatives ?? []).map((a) => `${a.text} ${a.roman}${a.note ? ` (${a.note})` : ''}`).join('; '),
-      t.useName ? 'yes' : '',
+      (t.alternatives ?? []).map((a) => `${a.text} ${a.roman ?? ''}${a.say ? ` “${a.say}”` : ''}${a.note ? ` (${a.note})` : ''}`).join('; '),
+      [t.useName ? 'yes' : '', t.note].filter(Boolean).join('; '),
     ]),
   )}\n${language.numbers.length ? `\nNumbers used in place of {n}: ${language.numbers.map((n) => `${n.text} ${n.roman}`).join(', ')}\n` : ''}`;
 

@@ -56,21 +56,21 @@ Reply only with rows that need a change: row number, what is wrong, your correct
 | M36 | son’s daughter’s daughter; or daughter’s child’s daughter | 外曾孙女 | wài zēngsūnnǚ |  |  | yes |
 | M37 | father’s father | 爷爷 | yéye |  | 阿公 ā gōng |  |
 | M38 | father’s mother | 奶奶 | nǎinai |  | 阿嬷 ā mà |  |
-| M39 | mother’s father | 外公 | wàigōng |  | 公公 gōnggong |  |
-| M40 | mother’s mother | 外婆 | wàipó |  | 婆婆 pópo |  |
+| M39 | mother’s father | 外公 | wàigōng |  | 公公 gōnggong; 阿公 ā gōng |  |
+| M40 | mother’s mother | 外婆 | wàipó |  | 婆婆 pópo; 阿嬷 ā mà |  |
 | M41 | father’s father’s father | 太公 | tàigōng |  | 曾祖父 zēngzǔfù (when talking about him) |  |
 | M42 | father’s father’s mother | 太婆 | tàipó |  | 太嬷 tài mà; 曾祖母 zēngzǔmǔ (when talking about her) |  |
 | M43 | parent (either)’s parent (either)’s father | 太公 | tàigōng |  |  |  |
 | M44 | parent (either)’s parent (either)’s mother | 太婆 | tàipó |  | 太嬷 tài mà |  |
 | M45 | father’s older brother | 伯伯 | bóbo | {n}伯 ({n} bó) | 伯父 bófù |  |
 | M46 | father’s older brother’s wife | 伯母 | bómǔ | {n}伯母 ({n} bómǔ) |  |  |
-| M47 | father’s younger brother | 叔叔 | shūshu | {n}叔 ({n} shū) |  |  |
+| M47 | father’s younger brother | 叔叔 | shūshu | {n}叔 ({n} shū) | 小叔 xiǎoshū (for the youngest) |  |
 | M48 | father’s younger brother’s wife | 婶婶 | shěnshen | {n}婶 ({n} shěn) |  |  |
-| M49 | father’s sister | 姑姑 | gūgu | {n}姑 ({n} gū) |  |  |
+| M49 | father’s sister | 姑姑 | gūgu | {n}姑 ({n} gū) | 小姑 xiǎogū (for the youngest); 姑妈 gūmā (often when she is older or married) |  |
 | M50 | father’s sister’s husband | 姑丈 | gūzhàng | {n}姑丈 ({n} gūzhàng) |  |  |
-| M51 | mother’s brother | 舅舅 | jiùjiu | {n}舅 ({n} jiù) |  |  |
+| M51 | mother’s brother | 舅舅 | jiùjiu | {n}舅 ({n} jiù) | 小舅 xiǎojiù (for the youngest) |  |
 | M52 | mother’s brother’s wife | 舅母 | jiùmǔ | {n}舅母 ({n} jiùmǔ) | 舅妈 jiùmā |  |
-| M53 | mother’s sister | 阿姨 | āyí | {n}姨 ({n} yí) |  |  |
+| M53 | mother’s sister | 阿姨 | āyí | {n}姨 ({n} yí) | 小姨 xiǎoyí (for the youngest); 姨妈 yímā (often for Mum’s older sister) |  |
 | M54 | mother’s sister’s husband | 姨丈 | yízhàng | {n}姨丈 ({n} yízhàng) |  |  |
 | M55 | parent (either)’s father’s older brother | 伯公 | bógōng | {n}伯公 ({n} bógōng) |  |  |
 | M56 | parent (either)’s father’s older brother’s wife | 伯婆 | bópó | {n}伯婆 ({n} bópó) |  |  |
@@ -87,7 +87,7 @@ Reply only with rows that need a change: row number, what is wrong, your correct
 | M67 | father’s brother’s daughter (older than the person of the same generation on the speaker’s own line) | 堂姐 | tángjiě |  |  |  |
 | M68 | father’s brother’s daughter (younger than the person of the same generation on the speaker’s own line) | 堂妹 | tángmèi |  |  | yes |
 | M69 | father’s brother’s son’s wife (older than the person of the same generation on the speaker’s own line) | 堂嫂 | tángsǎo |  |  |  |
-| M70 | father’s brother’s son’s wife (younger than the person of the same generation on the speaker’s own line) | 堂弟妹 | táng dìmèi |  |  | yes |
+| M70 | father’s brother’s son’s wife (younger than the person of the same generation on the speaker’s own line) | 堂弟妹 | táng dìmèi |  | 堂弟妇 táng dìfù | yes |
 | M71 | father’s brother’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | 堂姐夫 | táng jiěfu |  |  |  |
 | M72 | father’s brother’s daughter’s husband (younger than the person of the same generation on the speaker’s own line) | 堂妹夫 | táng mèifu |  |  | yes |
 | M73 | father’s brother’s son’s son | 堂侄子 | táng zhízi |  |  | yes |
@@ -99,7 +99,7 @@ Reply only with rows that need a change: row number, what is wrong, your correct
 | M79 | father’s sister’s daughter; or mother’s sibling’s daughter (older than the person of the same generation on the speaker’s own line) | 表姐 | biǎojiě |  |  |  |
 | M80 | father’s sister’s daughter; or mother’s sibling’s daughter (younger than the person of the same generation on the speaker’s own line) | 表妹 | biǎomèi |  |  | yes |
 | M81 | father’s sister’s son’s wife; or mother’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | 表嫂 | biǎosǎo |  |  |  |
-| M82 | father’s sister’s son’s wife; or mother’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) | 表弟妹 | biǎo dìmèi |  |  | yes |
+| M82 | father’s sister’s son’s wife; or mother’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) | 表弟妹 | biǎo dìmèi |  | 表弟妇 biǎo dìfù | yes |
 | M83 | father’s sister’s daughter’s husband; or mother’s sibling’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | 表姐夫 | biǎo jiěfu |  |  |  |
 | M84 | father’s sister’s daughter’s husband; or mother’s sibling’s daughter’s husband (younger than the person of the same generation on the speaker’s own line) | 表妹夫 | biǎo mèifu |  |  | yes |
 | M85 | father’s sister’s son’s son; or mother’s sibling’s son’s son | 表侄子 | biǎo zhízi |  |  | yes |
@@ -116,8 +116,8 @@ Reply only with rows that need a change: row number, what is wrong, your correct
 | M96 | mother’s father’s brother’s daughter | 阿姨 | āyí |  | 堂姨 táng yí (when talking about her) |  |
 | M97 | mother’s father’s sister’s son; or mother’s mother’s sibling’s son | 舅舅 | jiùjiu |  | 表舅 biǎo jiù (when talking about him) |  |
 | M98 | mother’s father’s sister’s daughter; or mother’s mother’s sibling’s daughter | 阿姨 | āyí |  | 表姨 biǎo yí (when talking about her) |  |
-| M99 | husband’s father | 爸爸 | bàba |  | 公公 gōnggong (when talking about him) |  |
-| M100 | husband’s mother | 妈妈 | māma |  | 婆婆 pópo (when talking about her) |  |
+| M99 | husband’s father | 爸爸 | bàba |  | 公公 gōnggong (when talking about him); 家公 jiāgōng (when talking about him; common in Singapore) |  |
+| M100 | husband’s mother | 妈妈 | māma |  | 婆婆 pópo (when talking about her); 家婆 jiāpó (when talking about her; common in Singapore) |  |
 | M101 | wife’s father | 爸爸 | bàba |  | 岳父 yuèfù (when talking about him) |  |
 | M102 | wife’s mother | 妈妈 | māma |  | 岳母 yuèmǔ (when talking about her) |  |
 | M103 | husband’s older brother | 哥哥 | gēge |  | 大伯 dàbó (when talking about him) |  |
@@ -144,8 +144,8 @@ Numbers used in place of {n}: 大 dà, 二 èr, 三 sān, 四 sì, 五 wǔ, 六 
 | MG3 | Any day | older people in the speaker’s generation | {who}，你好！ | {who}, nǐ hǎo! | Hello! |
 | MG4 | Any day | anyone called by name | {who}，你好！ | {who}, nǐ hǎo! | Hello! |
 | MG5 | Chinese New Year | grandparents’ generation and above | {who}，新年快乐，身体健康！ | {who}, xīnnián kuàilè, shēntǐ jiànkāng! | Happy New Year, and good health! |
-| MG6 | Chinese New Year | parents’ generation | {who}，新年快乐，万事如意！ | {who}, xīnnián kuàilè, wànshì rúyì! | Happy New Year, may all go as you wish! |
-| MG7 | Chinese New Year | older people in the speaker’s generation | {who}，新年快乐，心想事成！ | {who}, xīnnián kuàilè, xīnxiǎng shìchéng! | Happy New Year, may your wishes come true! |
+| MG6 | Chinese New Year | parents’ generation | {who}，恭喜发财，万事如意！ | {who}, gōngxǐ fācái, wànshì rúyì! | Wishing you prosperity, may all go as you wish! |
+| MG7 | Chinese New Year | older people in the speaker’s generation | {who}，恭喜发财，心想事成！ | {who}, gōngxǐ fācái, xīnxiǎng shìchéng! | Wishing you prosperity, may your wishes come true! |
 | MG8 | Chinese New Year | anyone called by name | {who}，新年快乐，心想事成！ | {who}, xīnnián kuàilè, xīnxiǎng shìchéng! | Happy New Year, may your wishes come true! |
 
 ## Hokkien titles
@@ -153,19 +153,19 @@ Numbers used in place of {n}: 大 dà, 二 èr, 三 sān, 四 sì, 五 wǔ, 六 
 | Row | Speaker’s… | Title | Romanisation | Everyday spelling | With a number | Alternatives | Called by name |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | H1 | father | 阿爸 | a-pa | Ah Pa |  |  |  |
-| H2 | mother | 阿母 | a-bú | Ah Bu |  | 阿妈 a-ma |  |
+| H2 | mother | 阿母 | a-bú | Ah Bu |  | 阿妈 a-ma; Mak  (in Penang; from Malay) |  |
 | H3 | husband | 翁 | ang | Ang |  |  | yes |
 | H4 | wife | 某 | bó͘ | Boh |  |  | yes |
 | H5 | son | 后生 | hāu-seⁿ | Hau Sen |  |  | yes |
 | H6 | daughter | 查某囝 | cha-bó͘-kiáⁿ | Cha Bo Kia |  |  | yes |
-| H7 | son’s wife | 新妇 | sin-pū | Sin Pu |  |  | yes |
+| H7 | son’s wife | 新妇 | sin-pū | Sin Pu |  | 新妇 sim-pū “Sim Pu” (how many say it) | yes |
 | H8 | daughter’s husband | 囝婿 | kiáⁿ-sài | Kia Sai |  |  | yes |
-| H9 | older brother | 阿兄 | a-hiaⁿ | Ah Hia | {n}兄 ({n}-hiaⁿ) | 阿哥 a-ko |  |
+| H9 | older brother | 阿兄 | a-hiaⁿ | Ah Hia | {n}兄 ({n}-hiaⁿ) | 阿哥 a-ko “Ah Ko” (usual in Penang) |  |
 | H10 | younger brother | 小弟 | sió-tī | Sio Ti |  |  | yes |
 | H11 | older sister | 阿姊 | a-chí | Ah Chi | {n}姊 ({n}-chí) | 阿姐 a-ché |  |
 | H12 | younger sister | 小妹 | sió-mōe | Sio Mueh |  |  | yes |
 | H13 | older brother’s wife | 阿嫂 | a-só | Ah So | {n}嫂 ({n}-só) |  |  |
-| H14 | younger brother’s wife | 弟妇 | tē-hū | Teh Hu |  |  | yes |
+| H14 | younger brother’s wife | 弟妇 | tē-hū | Teh Hu |  | 弟妇 tī-hū “Ti Hu” (how it sounds in Penang) | yes |
 | H15 | older sister’s husband | 姊夫 | chí-hu | Chi Hu | {n}姊夫 ({n}-chí-hu) |  |  |
 | H16 | younger sister’s husband | 妹婿 | mōe-sài | Mueh Sai |  |  | yes |
 | H17 | brother’s son | 侄仔 | ti̍t-á | Tit Ah |  |  | yes |
@@ -189,32 +189,32 @@ Numbers used in place of {n}: 大 dà, 二 èr, 三 sān, 四 sì, 五 wǔ, 六 
 | H35 | father’s younger brother | 阿叔 | a-chek | Ah Chek | {n}叔 ({n}-chek) |  |  |
 | H36 | father’s younger brother’s wife | 阿婶 | a-chím | Ah Chim | {n}婶 ({n}-chím) |  |  |
 | H37 | father’s sister | 阿姑 | a-ko͘ | Ah Koh | {n}姑 ({n}-ko͘) |  |  |
-| H38 | father’s sister’s husband | 姑丈 | ko͘-tiūⁿ | Koh Tiu | {n}姑丈 ({n}-ko͘-tiūⁿ) |  |  |
+| H38 | father’s sister’s husband | 姑丈 | ko͘-tiūⁿ | Koh Tiu | {n}姑丈 ({n}-ko͘-tiūⁿ) | 姑丈 ko͘-tiāuⁿ “Koh Tiau” (how it sounds in Penang) |  |
 | H39 | mother’s brother | 阿舅 | a-kū | Ah Ku | {n}舅 ({n}-kū) |  |  |
 | H40 | mother’s brother’s wife | 阿妗 | a-kīm | Ah Kim | {n}妗 ({n}-kīm) |  |  |
 | H41 | mother’s sister | 阿姨 | a-î | Ah Ee | {n}姨 ({n}-î) |  |  |
-| H42 | mother’s sister’s husband | 姨丈 | î-tiūⁿ | Ee Tiu | {n}姨丈 ({n}-î-tiūⁿ) |  |  |
+| H42 | mother’s sister’s husband | 姨丈 | î-tiūⁿ | Ee Tiu | {n}姨丈 ({n}-î-tiūⁿ) | 姨丈 î-tiāuⁿ “Ee Tiau” (how it sounds in Penang) |  |
 | H43 | parent (either)’s father’s older brother | 伯公 | peh-kong | Peh Gong |  |  |  |
 | H44 | parent (either)’s father’s older brother’s wife | 姆婆 | ḿ-pô | M Por |  |  |  |
 | H45 | parent (either)’s father’s younger brother | 叔公 | chek-kong | Chek Gong |  |  |  |
 | H46 | parent (either)’s father’s younger brother’s wife | 婶婆 | chím-pô | Chim Por |  |  |  |
 | H47 | parent (either)’s father’s sister | 姑婆 | ko͘-pô | Koh Por |  |  |  |
-| H48 | parent (either)’s father’s sister’s husband; or parent (either)’s mother’s sister’s husband | 丈公 | tiūⁿ-kong | Tiu Gong |  |  |  |
+| H48 | parent (either)’s father’s sister’s husband; or parent (either)’s mother’s sister’s husband | 丈公 | tiūⁿ-kong | Tiu Gong |  | 丈公 tiāuⁿ-kong “Tiau Gong” (how it sounds in Penang) |  |
 | H49 | parent (either)’s mother’s brother | 舅公 | kū-kong | Ku Gong |  |  |  |
 | H50 | parent (either)’s mother’s brother’s wife | 妗婆 | kīm-pô | Kim Por |  |  |  |
 | H51 | parent (either)’s mother’s sister | 姨婆 | î-pô | Ee Por |  |  |  |
-| H52 | father’s brother’s son (older than the person of the same generation on the speaker’s own line) | 叔伯兄 | chek-peh-hiaⁿ | Chek Peh Hia |  | 阿兄 a-hiaⁿ (when speaking to him) |  |
+| H52 | father’s brother’s son (older than the person of the same generation on the speaker’s own line) | 叔伯兄 | chek-peh-hiaⁿ | Chek Peh Hia |  | 阿兄 a-hiaⁿ (when speaking to him); 堂哥 tông-ko “Tong Ko” (in Penang) |  |
 | H53 | father’s brother’s son (younger than the person of the same generation on the speaker’s own line) | 叔伯小弟 | chek-peh-sió-tī | Chek Peh Sio Ti |  |  | yes |
 | H54 | father’s brother’s daughter (older than the person of the same generation on the speaker’s own line) | 叔伯姊 | chek-peh-chí | Chek Peh Chi |  | 阿姊 a-chí (when speaking to her) |  |
 | H55 | father’s brother’s daughter (younger than the person of the same generation on the speaker’s own line) | 叔伯小妹 | chek-peh-sió-mōe | Chek Peh Sio Mueh |  |  | yes |
-| H56 | father’s brother’s son’s wife (older than the person of the same generation on the speaker’s own line) | 叔伯嫂 | chek-peh-só | Chek Peh So |  |  |  |
-| H57 | father’s brother’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | 叔伯姊夫 | chek-peh-chí-hu | Chek Peh Chi Hu |  |  |  |
-| H58 | father’s sister’s son; or mother’s sibling’s son (older than the person of the same generation on the speaker’s own line) | 表兄 | piáu-hiaⁿ | Piau Hia |  | 阿兄 a-hiaⁿ (when speaking to him) |  |
+| H56 | father’s brother’s son’s wife (older than the person of the same generation on the speaker’s own line) | 叔伯嫂 | chek-peh-só | Chek Peh So |  | 阿嫂 a-só “Ah So” (when speaking to her) |  |
+| H57 | father’s brother’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | 叔伯姊夫 | chek-peh-chí-hu | Chek Peh Chi Hu |  | 姊夫 chí-hu “Chi Hu” (when speaking to him) |  |
+| H58 | father’s sister’s son; or mother’s sibling’s son (older than the person of the same generation on the speaker’s own line) | 表兄 | piáu-hiaⁿ | Piau Hia |  | 阿兄 a-hiaⁿ (when speaking to him); 表哥 piáu-ko “Piau Ko” (in Penang) |  |
 | H59 | father’s sister’s son; or mother’s sibling’s son (younger than the person of the same generation on the speaker’s own line) | 表小弟 | piáu-sió-tī | Piau Sio Ti |  |  | yes |
 | H60 | father’s sister’s daughter; or mother’s sibling’s daughter (older than the person of the same generation on the speaker’s own line) | 表姊 | piáu-chí | Piau Chi |  | 阿姊 a-chí (when speaking to her) |  |
 | H61 | father’s sister’s daughter; or mother’s sibling’s daughter (younger than the person of the same generation on the speaker’s own line) | 表小妹 | piáu-sió-mōe | Piau Sio Mueh |  |  | yes |
-| H62 | father’s sister’s son’s wife; or mother’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | 表嫂 | piáu-só | Piau So |  |  |  |
-| H63 | father’s sister’s daughter’s husband; or mother’s sibling’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | 表姊夫 | piáu-chí-hu | Piau Chi Hu |  |  |  |
+| H62 | father’s sister’s son’s wife; or mother’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | 表嫂 | piáu-só | Piau So |  | 阿嫂 a-só “Ah So” (when speaking to her) |  |
+| H63 | father’s sister’s daughter’s husband; or mother’s sibling’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | 表姊夫 | piáu-chí-hu | Piau Chi Hu |  | 姊夫 chí-hu “Chi Hu” (when speaking to him) |  |
 | H64 | husband’s father | 阿爸 | a-pa | Ah Pa |  | 大官 ta-koaⁿ (when talking about him) |  |
 | H65 | husband’s mother | 阿母 | a-bú | Ah Bu |  | 大家 ta-ke (when talking about her) |  |
 | H66 | wife’s father | 阿爸 | a-pa | Ah Pa |  | 丈人 tiūⁿ-lâng (when talking about him) |  |
@@ -267,8 +267,8 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | HI22 | sibling’s daughter’s husband | दामाद | damaad |  |  | yes |
 | HI23 | son’s son | पोता | pota |  |  | yes |
 | HI24 | son’s daughter | पोती | poti |  |  | yes |
-| HI25 | daughter’s son | नाती | nati |  | नवासा nawasa; दोहता dohta (in the north-west) | yes |
-| HI26 | daughter’s daughter | नातिन | natin |  | नवासी nawasi; दोहती dohti (in the north-west) | yes |
+| HI25 | daughter’s son | नाती | nati |  | नवासा nawasa (more common in Urdu-speaking families); दोहता dohta (in the north-west) | yes |
+| HI26 | daughter’s daughter | नातिन | natin |  | नवासी nawasi (more common in Urdu-speaking families); दोहती dohti (in the north-west) | yes |
 | HI27 | child’s son’s wife | बहू | bahu |  |  | yes |
 | HI28 | child’s daughter’s husband | दामाद | damaad |  |  | yes |
 | HI29 | son’s son’s son | परपोता | parpota |  |  | yes |
@@ -279,7 +279,7 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | HI34 | brother’s son’s daughter | पोती | poti |  |  | yes |
 | HI35 | brother’s daughter’s son | नाती | nati |  |  | yes |
 | HI36 | brother’s daughter’s daughter | नातिन | natin |  |  | yes |
-| HI37 | father’s father | दादाजी | Dadaji |  | दादू Dadu (affectionate) |  |
+| HI37 | father’s father | दादाजी | Dadaji |  | दादू Dadu (affectionate); बाबा Baba (in and around Uttar Pradesh) |  |
 | HI38 | father’s mother | दादी | Dadi |  | दादी माँ Dadi maa |  |
 | HI39 | mother’s father | नानाजी | Nanaji |  | नानू Nanu (affectionate) |  |
 | HI40 | mother’s mother | नानी | Nani |  | नानी माँ Nani maa |  |
@@ -289,13 +289,13 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | HI44 | father’s mother’s mother; or mother’s parent (either)’s mother | परनानी | Parnani |  |  |  |
 | HI45 | father’s older brother | ताऊजी | Tauji |  | बड़े पापा Bade papa (in some families) |  |
 | HI46 | father’s older brother’s wife | ताईजी | Taiji |  | बड़ी मम्मी Badi mummy (in some families) |  |
-| HI47 | father’s younger brother | चाचा | Chacha |  | चाचू Chachu (affectionate); काका Kaka (in some regions) |  |
-| HI48 | father’s younger brother’s wife | चाची | Chachi |  | काकी Kaki (in some regions) |  |
-| HI49 | father’s sister | बुआ | Bua |  | फूफी Phuphi (in some families) |  |
+| HI47 | father’s younger brother | चाचा | Chacha |  | चाचाजी Chachaji (more respectful); चाचू Chachu (affectionate); काका Kaka (in some regions) |  |
+| HI48 | father’s younger brother’s wife | चाची | Chachi |  | चाचीजी Chachiji (more respectful); काकी Kaki (in some regions) |  |
+| HI49 | father’s sister | बुआ | Bua |  | फूफी Phuphi (in many Muslim families and some regions) |  |
 | HI50 | father’s sister’s husband | फूफाजी | Phuphaji |  |  |  |
-| HI51 | mother’s brother | मामा | Mama |  |  |  |
-| HI52 | mother’s brother’s wife | मामी | Mami |  |  |  |
-| HI53 | mother’s sister | मौसी | Mausi |  | मासी Maasi |  |
+| HI51 | mother’s brother | मामा | Mama |  | मामाजी Mamaji (more respectful) |  |
+| HI52 | mother’s brother’s wife | मामी | Mami |  | मामीजी Mamiji (more respectful) |  |
+| HI53 | mother’s sister | मौसी | Mausi |  | मौसीजी Mausiji (more respectful); मासी Maasi |  |
 | HI54 | mother’s sister’s husband | मौसाजी | Mausaji |  |  |  |
 | HI55 | father’s parent (either)’s brother; or father’s parent (either)’s sister’s husband | दादाजी | Dadaji |  |  |  |
 | HI56 | father’s parent (either)’s sister; or father’s parent (either)’s brother’s wife | दादी | Dadi |  |  |  |
@@ -318,7 +318,7 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | HI73 | mother’s sister’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | मौसेरी बहन mauseri behen (to say which kind of cousin) |  |
 | HI74 | mother’s sister’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | मौसेरी बहन mauseri behen (to say which kind of cousin) | yes |
 | HI75 | parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | भाभी | Bhabhi |  |  |  |
-| HI76 | parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) | भाभी | bhabhi |  |  | yes |
+| HI76 | parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) | भाभी | bhabhi |  | बहू bahu (said by older brothers in many families) | yes |
 | HI77 | parent (either)’s sibling’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | जीजाजी | Jijaji |  | जीजू Jiju (casual) |  |
 | HI78 | parent (either)’s sibling’s daughter’s husband (younger than the person of the same generation on the speaker’s own line) | बहनोई | behnoi |  |  | yes |
 | HI79 | parent (either)’s sibling’s son’s son | भतीजा | bhatija |  |  | yes |
@@ -335,22 +335,22 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | HI90 | father’s parent (either)’s sibling’s daughter’s husband | फूफाजी | Phuphaji |  |  |  |
 | HI91 | mother’s parent (either)’s sibling’s son’s wife | मामी | Mami |  |  |  |
 | HI92 | mother’s parent (either)’s sibling’s daughter’s husband | मौसाजी | Mausaji |  |  |  |
-| HI93 | husband’s father; or wife’s father | पापाजी | Papaji |  | ससुर sasur (when talking about him) |  |
-| HI94 | husband’s mother; or wife’s mother | मम्मीजी | Mummyji |  | सासू माँ Saasu maa; सास saas (when talking about her) |  |
+| HI93 | husband’s father; or wife’s father | पापाजी | Papaji |  | पापा Papa (in many families today); ससुर sasur (when talking about him) |  |
+| HI94 | husband’s mother; or wife’s mother | मम्मीजी | Mummyji |  | मम्मी Mummy (in many families today); सासू माँ Saasu maa; सास saas (when talking about her) |  |
 | HI95 | husband’s older brother | जेठजी | Jethji |  | भैया Bhaiya (what many say to him) |  |
 | HI96 | husband’s older brother’s wife | जेठानीजी | Jethaniji |  | दीदी Didi (what many say to her); भाभी Bhabhi (in some families) |  |
-| HI97 | husband’s younger brother | देवर | devar |  | भैया Bhaiya (in some families) | yes |
+| HI97 | husband’s younger brother | देवर | devar |  | देवरजी Devarji (older style); भैया Bhaiya (in some families) | yes |
 | HI98 | husband’s younger brother’s wife | देवरानी | devrani |  |  | yes |
 | HI99 | husband’s older sister | दीदी | Didi |  | ननद nanad (when talking about her) |  |
 | HI100 | husband’s younger sister | ननद | nanad |  |  | yes |
 | HI101 | husband’s sister’s husband | नंदोईजी | Nandoiji |  | जीजाजी Jijaji (in some families) |  |
-| HI102 | wife’s older brother | भैया | Bhaiya |  | साला saala (only when talking about him; rude if said to someone) |  |
+| HI102 | wife’s older brother | भैया | Bhaiya |  | भाई साहब Bhai sahab (more formal); साला saala (only when talking about him; rude if said to someone) |  |
 | HI103 | wife’s older brother’s wife | भाभी | Bhabhi |  | सलहज salhaj (when talking about her) |  |
-| HI104 | wife’s younger brother | साला | saala |  |  | yes |
+| HI104 | wife’s younger brother | साला | saala |  |  | yes; only when talking about him; rude if said to someone |
 | HI105 | wife’s younger brother’s wife | सलहज | salhaj |  |  | yes |
 | HI106 | wife’s older sister | दीदी | Didi |  | साली saali (when talking about her) |  |
-| HI107 | wife’s younger sister | साली | saali |  |  | yes |
-| HI108 | wife’s sister’s husband | साढ़ू भाई | Saadhu bhai |  | भाई साहब Bhai sahab (what many say to him) |  |
+| HI107 | wife’s younger sister | साली | saali |  |  | yes; only when talking about her |
+| HI108 | wife’s sister’s husband | भाई साहब | Bhai sahab |  | साढ़ू saadu (when talking about him) |  |
 | HI109 | child’s spouse’s father | समधीजी | Samdhiji |  |  |  |
 | HI110 | child’s spouse’s mother | समधनजी | Samdhanji |  |  |  |
 
@@ -362,7 +362,7 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | --- | --- | --- | --- | --- | --- |
 | HIG1 | Any day | grandparents’ generation and above | प्रणाम {who}! आपकी तबीयत कैसी है? | Pranaam {who}! Aapki tabiyat kaisi hai? | Respectful greetings! How is your health? |
 | HIG2 | Any day | parents’ generation | नमस्ते {who}! सब ठीक है? | Namaste {who}! Sab theek hai? | Hello! Is everything well? |
-| HIG3 | Any day | older people in the speaker’s generation | नमस्ते {who}! क्या हाल है? | Namaste {who}! Kya haal hai? | Hello! How are things? |
+| HIG3 | Any day | older people in the speaker’s generation | नमस्ते {who}! सब ठीक है? | Namaste {who}! Sab theek hai? | Hello! Is everything well? |
 | HIG4 | Any day | anyone called by name | {who}, क्या हाल है? | {who}, kya haal hai? | How are things? |
 | HIG5 | Diwali | grandparents’ generation and above | शुभ दीपावली {who}! आशीर्वाद दीजिए। | Shubh Deepavali {who}! Aashirvaad dijiye. | Happy Diwali! Please give me your blessing. |
 | HIG6 | Diwali | parents’ generation | शुभ दीपावली {who}! आपको ढेर सारी शुभकामनाएँ। | Shubh Deepavali {who}! Aapko dher saari shubhkaamnayein. | Happy Diwali! Many good wishes to you. |
