@@ -133,9 +133,8 @@ function siblingForm(ctx, person, label, done, order) {
 }
 const birthOrderField = (order) => el('details', { cls: 'block' }, el('summary', {}, 'Know their birth order?'), field('Birth order', order, orderHint));
 
-// ---------- Name, culture and look ----------
+// ---------- Name and culture ----------
 export function settingsPanel(ctx) {
-  const layout = layoutFamily(ctx.family);
   const title = textInput('family-title', ctx.family.title, {
     placeholder: familyName(ctx.family),
     // Saved on leaving the box, so there is no button to find.
@@ -143,7 +142,18 @@ export function settingsPanel(ctx) {
   });
   const culture = choices('culture', 'Culture', cultures.map((c) => [c.id, c.name]), cultureOf(ctx.family.languages).id);
   culture.addEventListener('change', (e) => ctx.save((family) => ({ ...family, languages: cultures.find((c) => c.id === e.target.value).languages }), 'Saved. Everyone’s titles have changed.').catch(() => {}));
-  const looks = el('div', { cls: 'grid' }, Object.entries(STYLES).map(([id, s]) => {
+  return [
+    head('Your tree', { back: ctx.link(''), backLabel: 'Done' }),
+    ctx.notice(),
+    field('Family name', title),
+    culture,
+  ];
+}
+
+// ---------- Design ----------
+export function designPanel(ctx) {
+  const layout = layoutFamily(ctx.family);
+  const looks = el('div', { cls: 'grid', role: 'group', 'aria-label': 'Design' }, Object.entries(STYLES).map(([id, s]) => {
     const { root, box } = stillTree(ctx.family, layout, id, { viewer: ctx.speaker.id, label: treeLabel(ctx, ctx.speaker.id, ctx.language) });
     const picture = svg('svg', { viewBox: `${box.x} ${box.y} ${box.width} ${box.height}`, 'aria-hidden': 'true' });
     picture.append(root);
@@ -164,12 +174,10 @@ export function settingsPanel(ctx) {
     return el('label', { title: c.name }, el('input', { type: 'radio', name: 'colour', value: id, 'aria-label': c.name, checked: id === ctx.colour, onchange: () => pickColour(id) }), dot);
   })));
   return [
-    head('Your tree', { back: ctx.link(''), backLabel: 'Done' }),
+    head('Design', { sub: 'Everyone in the family sees the one you pick.', back: ctx.link(''), backLabel: 'Done' }),
     ctx.notice(),
-    field('Family name', title),
-    culture,
     colours,
-    el('fieldset', { cls: 'field' }, el('legend', {}, 'Look'), looks),
+    looks,
   ];
 }
 

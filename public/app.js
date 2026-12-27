@@ -14,7 +14,7 @@ import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forge
 import { STYLES, TITLE, useTheme, useColour } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
-import { buildPanel, settingsPanel, personPanel, addPanel, stepPanel, endPanel, sharePanel } from './screens/edit.js';
+import { buildPanel, settingsPanel, designPanel, personPanel, addPanel, stepPanel, endPanel, sharePanel } from './screens/edit.js';
 import { posterScreen } from './screens/poster.js';
 import { homePage, newPage, brand } from './screens/home.js';
 import { privacyScreen } from './screens/privacy.js';
@@ -154,7 +154,7 @@ function readRoute() {
   if (word === 'poster') return { route, page: 'poster' };
   if (ctx.canEdit) {
     if (word === 'share') return { route, page: 'share' };
-    if (word === 'settings') return { route, page: 'settings' };
+    if (word === 'settings' || word === 'design') return { route, page: word };
     const step = word === 'start' && firstSteps(ctx.family).find((s) => s.id === personId && s.person);
     // Too few people to share yet, so those carry on to the usual page.
     if (word === 'start' && ['done', 'share'].includes(personId) && visible(ctx.family).length > 2) return { route, page: 'build', ending: personId };
@@ -172,6 +172,7 @@ function readRoute() {
 function panelFor({ page, viewer, relative, person, role, step, ending }) {
   if (page === 'share') return sharePanel(ctx);
   if (page === 'settings') return settingsPanel(ctx);
+  if (page === 'design') return designPanel(ctx);
   if (step) return stepPanel(ctx, step);
   if (ending) return endPanel(ctx, ending);
   if (page === 'build') return role ? addPanel(ctx, person, role) : person ? personPanel(ctx, person) : buildPanel(ctx);
@@ -181,16 +182,19 @@ function panelFor({ page, viewer, relative, person, role, step, ending }) {
 
 // The tree and the buttons over it.
 function drawTree() {
-  const { page, viewer, relative, person } = readRoute();
+  const { page, viewer, relative, person, step } = readRoute();
   const speaker = ctx.canEdit ? ctx.speaker : viewer;
   if (!parts.canvas.hidden) tree.show({ family: ctx.family, style: ctx.style, view: { viewer: speaker?.id, selected: relative?.id ?? person?.id, label: speaker && treeLabel(ctx, speaker.id, ctx.language) } });
   parts.corner.hidden = page === 'poster' || !(ctx.demo || speaker);
   const listing = ctx.mode === 'list';
   const looks = Object.keys(STYLES);
-  parts.corner.replaceChildren(ctx.demo
+  parts.corner.replaceChildren(...[ctx.demo
     // The sample shows off one look at a time.
     ? el('button', { cls: 'button float', type: 'button', onclick: () => chooseStyle(looks[(looks.indexOf(ctx.style) + 1) % looks.length]) }, icon('look'), 'Another look')
-    : el('button', { cls: 'button float', type: 'button', onclick: () => { ctx.mode = listing ? 'tree' : 'list'; render(); } }, icon(listing ? 'tree' : 'list'), listing ? 'Tree' : 'List'));
+    : el('button', { cls: 'button float', type: 'button', onclick: () => { ctx.mode = listing ? 'tree' : 'list'; render(); } }, icon(listing ? 'tree' : 'list'), listing ? 'Tree' : 'List'),
+  // The first steps are busy enough without it.
+  ctx.canEdit && !step && page !== 'design' && el('a', { cls: 'button float', href: ctx.link('design') }, icon('look'), 'Design')].filter(Boolean));
+  if (page === 'design') tree.frame(true, true);
 }
 
 function render() {
@@ -203,7 +207,7 @@ function render() {
   if (page !== 'poster') { poster.viewer = ctx.canEdit ? ctx.speaker.id : viewer?.id ?? poster.viewer; poster.back = page === 'titles' ? route : ''; }
 
   const printing = page === 'poster' && posterScreen(ctx, poster);
-  const listing = !printing && ctx.mode === 'list' && page !== 'settings' && Boolean(ctx.canEdit || viewer);
+  const listing = !printing && ctx.mode === 'list' && !['settings', 'design'].includes(page) && Boolean(ctx.canEdit || viewer);
   parts.canvas.hidden = Boolean(printing || listing);
   parts.zoom.hidden = parts.canvas.hidden;
   parts.list.hidden = !listing;
@@ -225,7 +229,7 @@ function render() {
   const items = ctx.canEdit ? [['share', 'Share', 'share']] : [['poster', 'Poster', 'poster']];
   parts.menu.replaceChildren(...items.map(([to, label, picture]) => el('a', { href: ctx.link(to), 'aria-current': to === page ? 'page' : null }, icon(picture), label)));
   parts.title.firstChild.textContent = familyName(ctx.family);
-  if (ctx.canEdit) parts.title.setAttribute('aria-label', `${familyName(ctx.family)}. Change the name, culture or look`);
+  if (ctx.canEdit) parts.title.setAttribute('aria-label', `${familyName(ctx.family)}. Change the name or culture`);
   currentRoute = route;
 }
 
