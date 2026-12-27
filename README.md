@@ -36,6 +36,8 @@ There is no build step. Cloudflare serves `public/` and runs `worker/index.js`.
 
 `npm run review-sheet` writes every title and greeting to `docs/title-review.md`, ready to paste into another AI for review.
 
+`node scripts/share-picture.js` redraws the picture shown when a link is shared (`public/share.png`) and the phone icons. It needs Playwright, and the site running on port 3000. Run it after changing the name or headline.
+
 Find it in `public/data/titles/zh.json` (Mandarin), `nan.json` (Hokkien) or `hi.json` (Hindi) and edit the text. `paths` says who it is for: `F yB W` is father's younger brother's wife. The letters are explained at the top of `kinship.js` and `titles.js`.
 
 Change `"status": "unchecked"` to `"checked"` only when a fluent speaker has confirmed that title. A test currently insists that everything is unchecked; remove that line when the first ones are confirmed.

@@ -134,24 +134,20 @@ details > .button, details > p + .stack { margin-top: 12px; }
 .married { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .undo { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 
-.card { padding: 14px 12px 16px; border-radius: 12px; background: var(--soft); color: var(--deep); text-align: center; }
+.card { padding: 2px 16px; border-radius: 12px; background: var(--soft); color: var(--deep); }
+.card > p { padding: 12px 0; }
 .han:lang(en) { font-family: inherit; }
-.across { margin: 0; padding: 6px 16px; list-style: none; }
-.across li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 7px 0; }
-.across li + li { border-top: 1px solid #0000001a; }
-.across li > :first-child { min-width: 76px; text-align: left; }
-.across .han { font-size: 1.75rem; line-height: 1.35; }
-.card .tag { font-size: 0.9375rem; font-weight: 700; }
-.card .big { font-size: 3.25rem; line-height: 1.2; }
-.card .big.long { font-size: 2.125rem; line-height: 1.5; }
-.card .say { font-size: 1.1875rem; font-weight: 700; line-height: 1.25; }
-.card .roman { font-size: 1.0625rem; }
-.listen { margin-top: 10px; border-color: #fff; }
-.bubble { margin-top: 8px; padding: 14px 16px; border-radius: 12px; background: var(--ground); }
-.bubble .han { font-size: 1.5rem; line-height: 1.35; }
-.words li { display: flex; align-items: baseline; gap: 12px; padding: 6px 0; }
-.words .han { flex: none; min-width: 84px; font-size: 1.5rem; }
-.words .soft { font-family: var(--roman); font-size: 1rem; }
+.phrase { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.phrase + .phrase { border-top: 1px solid #0000001f; }
+.phrase p { margin: 0; }
+.phrase .tag { font-size: 0.9375rem; font-weight: 700; }
+.phrase .han { font-size: 1.5rem; line-height: 1.35; }
+.phrase .roman { font-size: 1.0625rem; }
+.phrase .say { font-size: 1.1875rem; font-weight: 700; line-height: 1.25; }
+.phrase .meaning { color: var(--ink); font-size: 1rem; }
+.phrase .round { flex: none; background: #fff; color: inherit; }
+.main-phrase .han { font-size: 3.25rem; line-height: 1.2; }
+.main-phrase .han.long { font-size: 2.125rem; line-height: 1.5; }
 
 .roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .role { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 10px; font-weight: 700; line-height: 1.15; text-decoration: none; }

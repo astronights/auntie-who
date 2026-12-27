@@ -161,6 +161,7 @@ async function page(request, env, url) {
   const counter = config.goatcounter && ['/', '/new', '/privacy', '/contact'].includes(url.pathname) ? ` https://${config.goatcounter}.goatcounter.com` : '';
   const html = (await template.text())
     .replaceAll('{{title}}', escape(config.title))
+    .replaceAll('{{origin}}', escape(url.origin))
     .replaceAll('{{description}}', escape(url.pathname.startsWith('/f/') ? config.familyDescription : config.description))
     .replace('data-server="no"', `data-server="yes"${canContact(env) ? ' data-contact="yes"' : ''}${['/', '/new'].includes(url.pathname) ? ` data-sample="${sampleFor(request.cf?.country).id}"` : ''}`);
   return new Response(request.method === 'HEAD' ? null : html, {

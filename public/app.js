@@ -14,7 +14,7 @@ import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forge
 import { STYLES, TITLE, useTheme, useColour } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
-import { buildPanel, settingsPanel, personPanel, addPanel, stepPanel, sharePanel } from './screens/edit.js';
+import { buildPanel, settingsPanel, personPanel, addPanel, stepPanel, endPanel, sharePanel } from './screens/edit.js';
 import { posterScreen } from './screens/poster.js';
 import { homePage, newPage, brand } from './screens/home.js';
 import { privacyScreen } from './screens/privacy.js';
@@ -156,6 +156,8 @@ function readRoute() {
     if (word === 'share') return { route, page: 'share' };
     if (word === 'settings') return { route, page: 'settings' };
     const step = word === 'start' && firstSteps(ctx.family).find((s) => s.id === personId && s.person);
+    // Too few people to share yet, so those carry on to the usual page.
+    if (word === 'start' && ['done', 'share'].includes(personId) && visible(ctx.family).length > 2) return { route, page: 'build', ending: personId };
     if (step) return { route, page: 'build', person: step.person, step };
     if (word === 'person' && person(personId)) return { route, page: 'build', person: person(personId) };
     if (word === 'add' && person(personId) && ['parent', 'sibling', 'spouse', 'child'].includes(role)) return { route, page: 'build', person: person(personId), role };
@@ -167,10 +169,11 @@ function readRoute() {
   return { route, page: 'titles' };
 }
 
-function panelFor({ page, viewer, relative, person, role, step }) {
+function panelFor({ page, viewer, relative, person, role, step, ending }) {
   if (page === 'share') return sharePanel(ctx);
   if (page === 'settings') return settingsPanel(ctx);
   if (step) return stepPanel(ctx, step);
+  if (ending) return endPanel(ctx, ending);
   if (page === 'build') return role ? addPanel(ctx, person, role) : person ? personPanel(ctx, person) : buildPanel(ctx);
   if (viewer && relative) return relativePanel(ctx, viewer, relative);
   return viewer ? viewerPanel(ctx, viewer) : whoPanel(ctx);
@@ -217,7 +220,7 @@ function render() {
   parts.shell.classList.toggle('listing', Boolean(listing && viewer && !now.relative));
   drawTree();
   // After the first steps, show the whole family.
-  if (currentRoute?.startsWith('start/') && !route) tree.frame(false, true);
+  if (currentRoute?.startsWith('start/') && (!route || now.ending)) tree.frame(false, true);
   if (moved && currentRoute !== undefined && !ctx.demo) parts.panel.querySelector('h2')?.focus({ preventScroll: true });
   const items = ctx.canEdit ? [['share', 'Share', 'share']] : [['poster', 'Poster', 'poster']];
   parts.menu.replaceChildren(...items.map(([to, label, picture]) => el('a', { href: ctx.link(to), 'aria-current': to === page ? 'page' : null }, icon(picture), label)));
@@ -263,7 +266,7 @@ async function useLanguages(ids) {
   // Names are measured to fit, so wait for the lettering, but not for long.
   const words = ctx.languages.map((l) => l.titles[0].text).join('');
   await Promise.race([Promise.all([document.fonts.load('700 15px Figtree', 'A'), document.fonts.load(`600 27px ${TITLE}`, words)]), new Promise((done) => { setTimeout(done, 1500); })]).catch(() => {});
-  for (const language of ctx.languages) {
+  for (const language of [...ctx.languages, ...(ctx.others ?? [])]) {
     if (ctx.voices.has(language.id)) continue;
     ctx.voices.set(language.id, null);
     watchVoice(language.speech, (voice) => {

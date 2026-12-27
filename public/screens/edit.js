@@ -31,7 +31,7 @@ export function buildPanel(ctx) {
   return [
     head(familyName(ctx.family), { sub: people.length === 1 ? '1 person so far' : `${people.length} people. Titles are what ${ctx.speaker.name} would say.` }),
     ctx.notice(),
-    questions(ctx, indexFamily(ctx.family)) ?? (!ctx.linkSaved && people.length > 1 && keepLink(ctx)),
+    !ctx.linkSaved && people.length > 1 ? keepLink(ctx) : questions(ctx, indexFamily(ctx.family)),
     el('p', {}, 'Tap anyone to add their parents, brothers, sisters or children.'),
     carryOn(ctx),
   ];
@@ -54,7 +54,7 @@ export function stepPanel(ctx, step) {
   const steps = firstSteps(family).filter((s) => s.person || step.id === 'me-parent');
   const at = steps.findIndex((s) => s.id === step.id);
   const following = steps.slice(at + 1).find((s) => s.person || s.side !== 'me');
-  const onward = following ? `start/${following.id}` : '';
+  const onward = `start/${following ? following.id : 'done'}`;
   const label = following ? 'Next' : 'Finish';
   const top = (hint) => [head(stepTitle(step), { sub: `Step ${at + 1} of ${steps.length}. ${hint}`, back: ctx.link(''), backLabel: 'Finish' }), ctx.notice()];
   const go = () => { location.hash = ctx.link(onward); };
@@ -72,6 +72,20 @@ export function stepPanel(ctx, step) {
   const here = siblingsOf(family, person.id).filter((p) => !p.hidden).map((p) => p.name);
   return [head(stepTitle(step), { sub: `Step ${at + 1} of ${steps.length}. ${here.length ? `Added: ${here.join(', ')}.` : `None? Tap ${label}.`}`, back: ctx.link(''), backLabel: 'Finish' }),
     siblingForm(ctx, person, label, go)];
+}
+
+// The end of the first steps: anything still unclear, then straight to sharing.
+export function endPanel(ctx, ending) {
+  const ask = ending === 'done' && questions(ctx, indexFamily(ctx.family));
+  if (ask) return [head('Almost done', { back: ctx.link(''), backLabel: 'Close' }), ctx.notice(), ask, linkButton('Skip for now', ctx.link('start/share'), 'plain')];
+  return [
+    head('Your tree is ready', { sub: 'Send it to your family. They tap their own name and see what to call everyone.', back: ctx.link(''), backLabel: 'Close' }),
+    el('div', { cls: 'stack' },
+      whatsApp('Send to your family', `${config.familyDescription}\n${ctx.viewUrl}`),
+      copyButton('Copy the link', ctx.viewUrl)),
+    el('p', { cls: 'soft' }, 'Anyone with this link can see the names. They cannot change anything.'),
+    linkButton(ctx.linkSaved ? 'Add more people' : 'Next: keep your private edit link', ctx.link(''), 'plain'),
+  ];
 }
 
 // Dad and Mum together, whichever are missing.

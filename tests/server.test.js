@@ -224,3 +224,11 @@ test('the name is written in config.js only', async () => {
   const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'public', 'worker'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
   assert.deepEqual(files.filter((f) => read(f).includes(config.name)), ['public/config.js']);
 });
+
+test('every page shares the same picture, so a preview never shows a family', async () => {
+  for (const path of ['/', `/f/${'A'.repeat(22)}`]) {
+    const html = await (await worker.fetch(new Request(`https://site.test${path}`), makeEnv())).text();
+    assert.ok(html.includes('content="https://site.test/share.png"'));
+    assert.ok(!html.includes('{{'));
+  }
+});

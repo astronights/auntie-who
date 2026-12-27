@@ -24,6 +24,7 @@ export function privacyScreen() {
         p('Next to each scrambled family we keep the day it was last changed, how many times it was saved, and whether it began from another family’s page.'),
         config.goatcounter && p('We use GoatCounter to count visits to our public pages: the front page, the start page, this page and the contact page. It sees which page was opened, the site you came from, and the kind of browser and country. It uses no cookies. It is never used on a family’s page.'),
         p(`We don’t use ads or cookies${config.goatcounter ? '' : ' or trackers'}, and we don’t sell anything. If you make a family, your own phone remembers its edit link and your name, to help you find it again.`),
+        document.body.dataset.contact && p('If you tell us a title looks wrong, we are emailed the title, how the two people are related (such as “your mum’s older brother”) and what you typed. We are not told any names or which family it was.'),
         p('The site runs on Cloudflare. Like any web host, it sees visitors’ internet addresses. We use them for a moment to stop spam and do not save them in our database. Cloudflare may store and handle data outside your country.')),
       panel('How long, and how to delete',
         p('A family stays until someone deletes it. With the edit link, open Share and choose Delete this tree. It goes from the site straight away. Backups can keep the scrambled copy for up to 30 days.'),

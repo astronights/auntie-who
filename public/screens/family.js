@@ -5,9 +5,9 @@ import { findTitle, findGreeting, sharedPath } from '../lib/titles.js';
 import { visible, setTitle, removeTitle } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
 import { speak } from '../lib/speech.js';
-import { setStart } from '../store.js';
+import { setStart, sendMessage } from '../store.js';
 import { SIDES } from '../tree/draw.js';
-import { el, han, button, linkButton, panel, field, textInput, checkbox, form, head, avatar, icon, languageSwitch } from '../ui.js';
+import { el, han, button, linkButton, panel, field, textInput, checkbox, form, head, avatar, iconButton, languageSwitch } from '../ui.js';
 
 export const nameGrid = (ctx, route = (p) => p.id) => el('ul', { cls: 'names' }, visible(ctx.family).map((p) => el('li', {}, el('a', { href: ctx.link(route(p)) }, avatar(p), el('span', {}, p.name)))));
 
@@ -110,11 +110,9 @@ export function titleFor(ctx, viewer, person) {
   const missing = result.missing.find((f) => (f.type === 'sex' ? [f.person] : [f.a, f.b]).every((id) => index.people.get(id).name));
   const side = relation ? sideOf(relation) : 'none';
   const sameAs = result.sameAs && index.people.get(result.sameAs).name;
-  const card = titleCard(ctx, result);
-  card.style.setProperty('--soft', SIDES[side].soft);
-  card.style.setProperty('--deep', SIDES[side].deep);
+  const card = tint(titleCard(ctx, result), side);
   return {
-    relation, result, side,
+    relation, result, side, card,
     parts: [
       missing && question(ctx, index, missing),
       ctx.settled?.(viewer, person),
@@ -127,35 +125,62 @@ export function titleFor(ctx, viewer, person) {
 }
 
 export function relativePanel(ctx, viewer, person) {
-  const { relation, result, side, parts } = titleFor(ctx, viewer, person);
+  const { relation, result, side, card, parts } = titleFor(ctx, viewer, person);
+  const [hello, ...later] = greetings(ctx, result, relation, person);
+  if (hello) card.append(phrase(ctx, ctx.language, { label: 'Say hello', ...hello.g }));
+  // Greetings for particular days and other words wait behind one tap.
+  const extra = [...later.map(({ occasion, g }) => ({ label: `For ${occasion.label}`, ...g })), ...otherWords(result)];
   return [
     head(person.name, { sub: relation ? describeInEnglish(relation) : 'Not linked to you', picture: avatar(person, { side, size: 'large' }), back: ctx.link(viewer.id), backLabel: 'Close' }),
     inOtherLanguages(ctx, relation, side) ?? parts,
-    greetings(ctx, result, relation, person),
-    otherWords(ctx, result),
+    extra.length > 0 && el('details', { cls: 'block' }, el('summary', {}, 'More ways to say it'), tint(el('div', { cls: 'card' }, extra.map((x) => phrase(ctx, ctx.language, x))), side)),
+    looksWrong(ctx, relation, result),
     button(`See the tree as ${person.name}`, () => { location.hash = ctx.link(person.id); }, 'wide'),
     result.options.some((o) => o.status === 'unchecked') && el('p', { cls: 'small' }, uncheckedNote()),
   ];
 }
 
-function listenButton(ctx, language, text) {
-  const voice = ctx.voices.get(language.id);
-  // A voice cannot read a title typed in another script, such as English letters.
-  if (!voice || !new RegExp(`\\p{Script=${language.script}}`, 'u').test(text)) return null;
-  return el('button', { cls: 'button listen', type: 'button', onclick: () => speak(voice, text), 'aria-label': `Listen to ${text}` }, icon('sound'), 'Listen');
+// Sends the title and the relationship, never a name or which family it is.
+function looksWrong(ctx, relation, result) {
+  if (!document.body.dataset.contact || !relation || result.own) return null;
+  const shown = (ctx.others ? ctx.others.map((language) => ({ language, options: findTitle(language, relation).options })) : [{ language: ctx.language, options: result.options }])
+    .map(({ language, options }) => `${language.name}: ${options.map((o) => [o.text, o.roman].filter(Boolean).join(' ')).join(' / ') || 'no title'}`);
+  const word = textInput('better', '', { maxlength: 200 });
+  const box = el('details', { cls: 'block' }, el('summary', {}, result.status === 'none' ? 'Know the right word?' : 'Does this look wrong?'), form(async () => {
+    // A pasted link would say which family this is.
+    const said = word.value.replace(/\S+\/(f|edit)\/\S*/g, '').trim();
+    if (result.status === 'none' && !said) throw new Error('Please type the word.');
+    await sendMessage({ message: ['A title to check', describeInEnglish(relation), ...shown, `Rule: ${sharedPath(relation)?.path ?? 'depends on a missing fact'}`, `They say: ${said || '(nothing typed)'}`].join('\n') });
+    box.replaceWith(el('p', { cls: 'good', role: 'status' }, 'Thank you. We will check it.'));
+  }, 'Send', field('What would you say?', word, 'We get only the title and how you are related, no names.')));
+  return box;
 }
 
-function titleCard(ctx, result) {
-  const { language } = ctx;
-  return el('section', { cls: 'card' },
-    result.status === 'none' ? el('p', {}, 'We don’t have a title for this one yet. Your family may have its own.')
-      : result.options.map((o, i) => [
-        i > 0 && el('p', { cls: 'or' }, 'or'),
-        han(language, o.text, 'p', 'big'),
-        o.say && el('p', { cls: 'say' }, o.say),
-        o.roman && el('p', { cls: 'roman' }, o.roman),
-        listenButton(ctx, language, o.text)]));
+function tint(node, side) {
+  node.style.setProperty('--soft', SIDES[side].soft);
+  node.style.setProperty('--deep', SIDES[side].deep);
+  return node;
 }
+
+// The one way anything to say is shown: the words, how to say them, what they mean, and a
+// button to hear them if the phone has a voice for the language.
+function phrase(ctx, language, { label, text, say, roman, english, note }, big = false) {
+  const voice = ctx.voices.get(language.id);
+  // A voice cannot read a title typed in another script, such as English letters.
+  const heard = voice && new RegExp(`\\p{Script=${language.script}}`, 'u').test(text);
+  return el('div', { cls: `phrase${big ? ' main-phrase' : ''}` },
+    el('div', { cls: 'grow' },
+      label && el('p', { cls: 'tag' }, label),
+      han(language, text, 'p'),
+      say && el('p', { cls: 'say' }, say),
+      roman && el('p', { cls: 'roman' }, roman),
+      (english || note) && el('p', { cls: 'meaning' }, english ?? note)),
+    heard && iconButton('sound', `Listen to ${text}`, () => speak(voice, text)));
+}
+
+const titleCard = (ctx, result) => el('section', { cls: 'card' },
+  result.status === 'none' ? el('p', {}, 'We don’t have a title for this one yet. Your family may have its own.')
+    : result.options.map((o, i) => phrase(ctx, ctx.language, { text: o.text, say: o.say, roman: o.roman, label: i > 0 && 'or' }, true)));
 
 function question(ctx, index, fact) {
   const name = (id) => index.people.get(id).name;
@@ -169,37 +194,24 @@ function question(ctx, index, fact) {
       : [choice('Male', 'm'), choice('Female', 'f')]));
 }
 
-// The first greeting is shown. The rest are for particular days, so they wait behind a tap.
 // On the English sample only: the same relative in one language from each culture. The tree
 // already shows the English word.
 function inOtherLanguages(ctx, relation, side) {
   if (!ctx.others || !relation) return null;
-  const rows = ctx.others.map((language) => ({ language, result: findTitle(language, relation) })).filter((x) => x.result.options.length);
-  if (!rows.length) return null;
-  const card = el('ul', { cls: 'card across' }, rows.map(({ language, result }) => el('li', {},
-    el('span', {}, language.name),
-    result.options.map((o, i) => [i > 0 && 'or', han(language, o.text), el('span', { cls: 'roman' }, o.say ?? o.roman)]))));
-  card.style.setProperty('--soft', SIDES[side].soft);
-  card.style.setProperty('--deep', SIDES[side].deep);
-  return card;
-}
-function greetings(ctx, result, relation, person) {
-  if (result.status !== 'known') return null;
-  const { language } = ctx;
-  const [first, ...rest] = cultureOf([language.id]).occasions.map((occasion) => ({ occasion, g: findGreeting(language, occasion.id, result.title, generationOf(relation), person.name) })).filter((x) => x.g);
-  if (!first) return null;
-  const bubble = (g) => el('div', { cls: 'bubble' }, han(language, g.text, 'p'), el('p', { cls: 'roman' }, g.roman), el('p', { cls: 'soft' }, g.english), listenButton(ctx, language, g.text));
-  return [
-    panel('Say hello', bubble(first.g)),
-    rest.map(({ occasion, g }) => el('details', { cls: 'block' }, el('summary', {}, `For ${occasion.label}`), bubble(g))),
-  ];
+  const rows = ctx.others.flatMap((language) => findTitle(language, relation).options.map((o, i) => phrase(ctx, language, { label: i > 0 ? 'or' : language.name, text: o.text, say: o.say, roman: o.roman })));
+  return rows.length > 0 ? tint(el('section', { cls: 'card' }, rows), side) : null;
 }
 
-function otherWords({ language }, result) {
-  if (result.status !== 'known') return null;
+// The first one is for any day.
+function greetings(ctx, result, relation, person) {
+  if (result.status !== 'known') return [];
+  return cultureOf([ctx.language.id]).occasions.map((occasion) => ({ occasion, g: findGreeting(ctx.language, occasion.id, result.title, generationOf(relation), person.name) })).filter((x) => x.g);
+}
+
+function otherWords(result) {
+  if (result.status !== 'known') return [];
   const numbers = (result.numbered ?? []).map((n, i, all) => ({ ...n, note: all.length > 1 ? 'by number; families count in different ways' : 'by number' }));
-  const items = [...numbers, ...(result.title.alternatives ?? [])].map((a) => el('li', {}, han(language, a.text), el('span', { cls: 'soft' }, [a.roman, a.note].filter(Boolean).join(', '))));
-  return items.length > 0 && el('details', { cls: 'block' }, el('summary', {}, 'Other words families use'), el('ul', { cls: 'words' }, items));
+  return [...numbers, ...(result.title.alternatives ?? [])].map(({ text, roman, note }) => ({ label: 'Another word', text, roman, note }));
 }
 
 export const uncheckedNote = () => 'Suggested titles are not yet checked by a fluent speaker. If unsure, ask an older relative.';
