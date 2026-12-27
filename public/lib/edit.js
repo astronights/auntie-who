@@ -53,14 +53,21 @@ export function rolesFor(family, id) {
   });
 }
 
+// The first relatives to ask for, one step at a time. `side` is whose family a step is about.
+export function firstSteps(family) {
+  const me = visible(family)[0];
+  const parent = (sex) => me.parents.map((x) => find(family, x)).find((p) => p.sex === sex && !p.hidden);
+  return [['me', me], ['dad', parent('m')], ['mum', parent('f')]].flatMap(([side, person]) => ['parent', 'sibling'].map((kind) => ({ id: `${side}-${kind}`, side, kind, person })));
+}
+
 // Children who might also belong to a new husband or wife: ask, do not assume.
 export function childrenWithOneParent(family, id) {
   return childrenOf(family, id).filter((c) => c.parents.length === 1 && !c.hidden);
 }
 
 // `also` lists people to link as well: for a spouse, the children they share;
-// for a child, the other parent.
-export function addRelative(family, id, role, { name, birthOrder = null, also = [] }) {
+// for a child, the other parent. `age` says if a brother or sister is 'older' or 'younger'.
+export function addRelative(family, id, role, { name, birthOrder = null, also = [], age = null }) {
   const { kind, sex } = ROLES[role];
   const base = find(family, id);
   const person = { id: newId(family), name, sex, parents: [], birthOrder };
@@ -107,6 +114,7 @@ export function addRelative(family, id, role, { name, birthOrder = null, also = 
     }
     next = add(next, { ...person, parents: [...parents] });
   }
+  if (age) next = setAgeOrder(next, age === 'older' ? [person.id, id] : [id, person.id]);
   return { family: tidy(next), id: person.id };
 }
 

@@ -7,14 +7,14 @@
 // Keys come after # because browsers never send that part to a server.
 import { config, cultures, cultureOf, sampleById } from './config.js';
 import { answerFact } from './lib/kinship.js';
-import { setAgeOrder, setSex, visible, familyName } from './lib/edit.js';
+import { setAgeOrder, setSex, visible, familyName, firstSteps } from './lib/edit.js';
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
 import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
 import { STYLES, TITLE, useTheme } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
-import { buildPanel, settingsPanel, personPanel, addPanel, sharePanel } from './screens/edit.js';
+import { buildPanel, settingsPanel, personPanel, addPanel, stepPanel, sharePanel } from './screens/edit.js';
 import { posterScreen } from './screens/poster.js';
 import { homePage, newPage, brand } from './screens/home.js';
 import { privacyScreen } from './screens/privacy.js';
@@ -154,6 +154,8 @@ function readRoute() {
   if (ctx.canEdit) {
     if (word === 'share') return { route, page: 'share' };
     if (word === 'settings') return { route, page: 'settings' };
+    const step = word === 'start' && firstSteps(ctx.family).find((s) => s.id === personId && s.person);
+    if (step) return { route, page: 'build', person: step.person, step };
     if (word === 'person' && person(personId)) return { route, page: 'build', person: person(personId) };
     if (word === 'add' && person(personId) && ['parent', 'sibling', 'spouse', 'child'].includes(role)) return { route, page: 'build', person: person(personId), role };
     return { route, page: 'build' };
@@ -164,9 +166,10 @@ function readRoute() {
   return { route, page: 'titles' };
 }
 
-function panelFor({ page, viewer, relative, person, role }) {
+function panelFor({ page, viewer, relative, person, role, step }) {
   if (page === 'share') return sharePanel(ctx);
   if (page === 'settings') return settingsPanel(ctx);
+  if (step) return stepPanel(ctx, step);
   if (page === 'build') return role ? addPanel(ctx, person, role) : person ? personPanel(ctx, person) : buildPanel(ctx);
   if (viewer && relative) return relativePanel(ctx, viewer, relative);
   return viewer ? viewerPanel(ctx, viewer) : whoPanel(ctx);
@@ -211,6 +214,8 @@ function render() {
   parts.shell.classList.toggle('open', Boolean(now.relative) || route === 'who');
   parts.shell.classList.toggle('listing', Boolean(listing && viewer && !now.relative));
   drawTree();
+  // After the first steps, show the whole family.
+  if (currentRoute?.startsWith('start/') && !route) tree.frame(false, true);
   if (moved && currentRoute !== undefined && !ctx.demo) parts.panel.querySelector('h2')?.focus({ preventScroll: true });
   const items = ctx.canEdit ? [['share', 'Share', 'share']] : [['poster', 'Poster', 'poster']];
   parts.menu.replaceChildren(...items.map(([to, label, picture]) => el('a', { href: ctx.link(to), 'aria-current': to === page ? 'page' : null }, icon(picture), label)));

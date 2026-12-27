@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  startFamily, addRelative, removePerson, changePerson, setAgeOrder, openQuestions, setTitle, removeTitle, visible, rolesFor, siblingsOf,
+  startFamily, addRelative, firstSteps, removePerson, changePerson, setAgeOrder, openQuestions, setTitle, removeTitle, visible, rolesFor, siblingsOf,
 } from '../public/lib/edit.js';
 import { indexFamily, findRelation, isOlder } from '../public/lib/kinship.js';
 import { findTitle, sharedPath } from '../public/lib/titles.js';
@@ -231,4 +231,23 @@ test('the largest allowed family is still quick', () => {
   assert.ok(ms < 3000, `${Math.round(ms)} ms`);
   console.log(`largest family: ${Math.round(ms)} ms`);
   assert.ok(siblingsOf(family, sons[1]).length);
+});
+
+test('a brother or sister can be added as older or younger, without a birth order', () => {
+  let family = startFamily('Me', 'f');
+  const me = family.people[0].id;
+  const ben = addRelative(family, me, 'brother', { name: 'Ben', age: 'older' });
+  const amy = addRelative(ben.family, me, 'sister', { name: 'Amy', age: 'younger' });
+  ({ family } = amy);
+  assert.deepEqual(family.older.toSorted(), [[ben.id, me], [me, amy.id]].toSorted());
+  assert.equal(siblingsOf(family, me).length, 2);
+});
+
+test('the first steps ask about a parent’s family only when that parent is known', () => {
+  let family = startFamily('Me', 'f');
+  const me = family.people[0].id;
+  family = addRelative(family, me, 'brother', { name: 'Ben' }).family;
+  assert.deepEqual(firstSteps(family).filter((s) => s.person).map((s) => s.id), ['me-parent', 'me-sibling']);
+  family = addRelative(family, me, 'mother', { name: 'Mum' }).family;
+  assert.deepEqual(firstSteps(family).filter((s) => s.person).map((s) => s.id), ['me-parent', 'me-sibling', 'mum-parent', 'mum-sibling']);
 });

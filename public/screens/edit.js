@@ -3,7 +3,7 @@ import { config, cultures, cultureOf } from '../config.js';
 import { indexFamily, describeInEnglish, isOlder } from '../lib/kinship.js';
 import {
   ROLES, visible, rolesFor, spousesOf, childrenWithOneParent, addRelative, changePerson,
-  removePerson, linkCouple, unlinkCouple, openQuestions, setAgeOrder, setSex, familyName,
+  removePerson, linkCouple, unlinkCouple, openQuestions, setAgeOrder, setSex, familyName, firstSteps, siblingsOf,
 } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
 import { STYLES, paperOf, stillTree, svg } from '../tree/draw.js';
@@ -16,10 +16,10 @@ import {
 
 const orNull = (select) => (select.value ? Number(select.value) : null);
 
-function freeName(ctx, value, except) {
+function freeName(ctx, value, except, family = ctx.family) {
   const name = cleanText(value);
   if (!name) throw new Error('Please type a name.');
-  if (visible(ctx.family).some((p) => p.id !== except && p.name.toLowerCase() === name.toLowerCase())) {
+  if (visible(family).some((p) => p.id !== except && p.name.toLowerCase() === name.toLowerCase())) {
     throw new Error(`There is already a ${name}. Add something to tell them apart, such as “${name} (small)”.`);
   }
   return name;
@@ -33,8 +33,94 @@ export function buildPanel(ctx) {
     ctx.notice(),
     questions(ctx, indexFamily(ctx.family)) ?? (!ctx.linkSaved && people.length > 1 && keepLink(ctx)),
     el('p', {}, 'Tap anyone to add their parents, brothers, sisters or children.'),
+    carryOn(ctx),
   ];
 }
+
+// While the tree is small, a way back to the first steps.
+function carryOn(ctx) {
+  if (visible(ctx.family).length > 8) return null;
+  const next = firstSteps(ctx.family).find((s) => s.kind === 'parent' && s.person && ['father', 'mother'].every((role) => rolesFor(ctx.family, s.person.id).includes(role)));
+  return next && linkButton(`Add ${stepTitle(next).toLowerCase()}`, ctx.link(`start/${next.id}`), 'main');
+}
+
+// ---------- The first few relatives ----------
+const stepTitle = ({ side, kind }) => `Your ${side === 'me' ? '' : `${side}’s `}${kind === 'parent' ? 'parents' : 'brothers and sisters'}`;
+
+export function stepPanel(ctx, step) {
+  const { family } = ctx;
+  const { side, kind, person } = step;
+  // Dad's and Mum's families are asked about only once we know Dad and Mum.
+  const steps = firstSteps(family).filter((s) => s.person || step.id === 'me-parent');
+  const at = steps.findIndex((s) => s.id === step.id);
+  const following = steps.slice(at + 1).find((s) => s.person || s.side !== 'me');
+  const onward = following ? `start/${following.id}` : '';
+  const label = following ? 'Next' : 'Finish';
+  const top = (hint) => [head(stepTitle(step), { sub: `Step ${at + 1} of ${steps.length}. ${hint}`, back: ctx.link(''), backLabel: 'Finish' }), ctx.notice()];
+  const go = () => { location.hash = ctx.link(onward); };
+
+  if (kind === 'parent') {
+    const whose = { me: '', dad: 'His ', mum: 'Her ' }[side];
+    const { fields, add } = parentFields(ctx, person, (role) => (whose ? whose + ROLES[role].label.toLowerCase() : ROLES[role].label));
+    return [...top('Nicknames are fine. Leave empty if you don’t know.'), form(async () => {
+      const { next, names } = add();
+      if (names.length) await ctx.save(next, `Added ${names.join(' and ')}.`, onward);
+      else go();
+    }, label, fields)];
+  }
+
+  const here = siblingsOf(family, person.id).filter((p) => !p.hidden).map((p) => p.name);
+  return [head(stepTitle(step), { sub: `Step ${at + 1} of ${steps.length}. ${here.length ? `Added: ${here.join(', ')}.` : `None? Tap ${label}.`}`, back: ctx.link(''), backLabel: 'Finish' }),
+    siblingForm(ctx, person, label, go)];
+}
+
+// Dad and Mum together, whichever are missing.
+function parentFields(ctx, person, labelOf) {
+  const missing = rolesFor(ctx.family, person.id).filter((role) => ROLES[role].kind === 'parent');
+  const inputs = missing.map((role) => [role, textInput(`name-${role}`, '', { autocapitalize: 'words' })]);
+  return {
+    fields: el('div', { cls: 'two' }, inputs.map(([role, input]) => field(labelOf(role), input))),
+    add() {
+      let next = ctx.family;
+      const names = [];
+      for (const [role, input] of inputs) {
+        if (!input.value.trim()) continue;
+        const name = freeName(ctx, input.value, null, next);
+        next = addRelative(next, person.id, role, { name }).family;
+        names.push(name);
+      }
+      return { next, names };
+    },
+  };
+}
+
+// Type a name, then one tap adds them. Older or younger is easier to know than a birth
+// order, and is enough for most titles. The form stays, ready for the next one.
+function siblingForm(ctx, person, label, done, order) {
+  const name = textInput('name', '', { autocapitalize: 'words' });
+  let picked;
+  const pick = (words, role, age) => button(words, (e) => { picked = { role, age }; e.target.form.requestSubmit(); });
+  const unsure = el('div', { cls: 'pair', hidden: true }, pick('Brother', 'brother'), pick('Sister', 'sister'));
+  return form(async () => {
+    const choice = picked;
+    picked = null;
+    if (!choice) {
+      if (name.value.trim()) throw new Error(`Tap how ${cleanText(name.value)} is related, to add them.`);
+      done();
+      return;
+    }
+    const value = freeName(ctx, name.value);
+    await ctx.save(addRelative(ctx.family, person.id, choice.role, { name: value, age: choice.age, birthOrder: order ? orNull(order) : null }).family, `Added ${value}.`);
+    document.getElementById('name')?.focus({ preventScroll: true });
+  }, label,
+  field('Name or nickname', name),
+  el('div', { cls: 'pair picks', role: 'group', 'aria-label': 'Add them as' },
+    pick('Older brother', 'brother', 'older'), pick('Younger brother', 'brother', 'younger'),
+    pick('Older sister', 'sister', 'older'), pick('Younger sister', 'sister', 'younger')),
+  button('Not sure who is older', (e) => { e.target.hidden = true; unsure.hidden = false; }, 'plain'), unsure,
+  order && birthOrderField(order));
+}
+const birthOrderField = (order) => el('details', { cls: 'block' }, el('summary', {}, 'Know their birth order?'), field('Birth order', order, orderHint));
 
 // ---------- Name, culture and look ----------
 export function settingsPanel(ctx) {
@@ -131,7 +217,7 @@ export function personPanel(ctx, person) {
 
   const roles = rolesFor(family, person.id);
   // One button for each kind of relative. Which one exactly is asked next.
-  const kinds = [['parent', 'Parent'], ['sibling', 'Brother or sister'], ['spouse', 'Husband or wife'], ['child', 'Child']].filter(([kind]) => roles.some((r) => ROLES[r].kind === kind));
+  const kinds = [['parent', 'Parents'], ['sibling', 'Brother or sister'], ['spouse', 'Husband or wife'], ['child', 'Child']].filter(([kind]) => roles.some((r) => ROLES[r].kind === kind));
 
   return [
     head(person.name, { sub: said ? (said.relation ? describeInEnglish(said.relation, `${speaker.name}’s`) : 'Not linked yet') : `Titles are in ${person.name}’s words`, picture: avatar(person, { side: said ? said.side : 'you', size: 'large' }), back: ctx.link(''), backLabel: 'Done' }),
@@ -151,35 +237,42 @@ export function personPanel(ctx, person) {
 export function addPanel(ctx, person, kind) {
   const { family } = ctx;
   const roles = rolesFor(family, person.id).filter((r) => ROLES[r].kind === kind);
-  const what = { parent: 'parent', sibling: 'brother or sister', spouse: 'husband or wife', child: 'child' }[kind];
+  const what = { parent: 'parents', sibling: 'brother or sister', spouse: 'husband or wife', child: 'child' }[kind];
   const only = roles.length === 1 && roles[0];
-  const name = textInput('name', '', { autocapitalize: 'words' });
+  // Back to the same person afterwards, ready to add another.
+  const home = `person/${person.id}`;
+  const top = [head(`${person.name}’s ${only ? ROLES[only].label.toLowerCase() : what}`, { back: ctx.link(home), backLabel: 'Cancel' }), ctx.notice()];
   const order = orderSelect('order', null);
-  const showsOrder = kind === 'sibling' || kind === 'child';
-  const ownOrder = kind === 'sibling' && !person.birthOrder ? orderSelect('own-order', null) : null;
-  const also = kind === 'spouse' ? childrenWithOneParent(family, person.id) : kind === 'child' ? spousesOf(family, person.id) : [];
 
-  return [
-    head(`${person.name}’s ${only ? ROLES[only].label.toLowerCase() : what}`, { back: ctx.link(`person/${person.id}`), backLabel: 'Cancel' }),
-    ctx.notice(),
-    form(async (f) => {
-      const role = only || new FormData(f).get('role');
-      if (!role) throw new Error(`Please choose ${roles.map((r) => ROLES[r].label.toLowerCase()).join(' or ')}.`);
-      const base = ownOrder && ownOrder.value ? changePerson(family, person.id, { name: person.name, sex: person.sex, birthOrder: orNull(ownOrder) }) : family;
-      const value = freeName(ctx, name.value);
-      const ticked = [...f.querySelectorAll('input[name=also]:checked')].map((i) => i.value);
-      const { family: next } = addRelative(base, person.id, role, { name: value, birthOrder: showsOrder ? orNull(order) : null, also: ticked });
-      await ctx.save(next, `Added ${value}.`, `person/${person.id}`);
-    }, 'Add',
-    !only && choices('role', 'Who are you adding?', roles.map((r) => [r, ROLES[r].label])),
-    field('Name or nickname', name),
-    showsOrder && field('Birth order', order, orderHint),
-    ownOrder && field(`${person.name}’s birth order`, ownOrder),
-    also.length > 0 && el('fieldset', { cls: 'field' },
-      el('legend', {}, kind === 'spouse' ? 'Also a parent of' : 'The other parent is'),
-      also.map((p) => checkbox(p.id, p.name || 'the other parent', true))),
-    kind === 'sibling' && el('p', { cls: 'soft' }, 'Half brother or sister? Add them as a child of the parent they share.')),
-  ];
+  if (kind === 'parent') {
+    const { fields, add } = parentFields(ctx, person, (role) => (only ? 'Name or nickname' : ROLES[role].label));
+    return [...top, form(async () => {
+      const { next, names } = add();
+      if (!names.length) throw new Error('Please type a name.');
+      await ctx.save(next, `Added ${names.join(' and ')}.`, home);
+    }, 'Add', fields)];
+  }
+  if (kind === 'sibling') {
+    return [...top, siblingForm(ctx, person, 'Done', () => { location.hash = ctx.link(home); }, order),
+      el('p', { cls: 'soft' }, 'Half brother or sister? Add them as a child of the parent they share.')];
+  }
+
+  const name = textInput('name', '', { autocapitalize: 'words' });
+  const also = kind === 'spouse' ? childrenWithOneParent(family, person.id) : spousesOf(family, person.id);
+  return [...top, form(async (f) => {
+    const value = freeName(ctx, name.value);
+    const role = only || new FormData(f).get('role');
+    if (!role) throw new Error(`Please choose ${roles.map((r) => ROLES[r].label.toLowerCase()).join(' or ')}.`);
+    const ticked = [...f.querySelectorAll('input[name=also]:checked')].map((i) => i.value);
+    const { family: next } = addRelative(family, person.id, role, { name: value, birthOrder: kind === 'child' ? orNull(order) : null, also: ticked });
+    await ctx.save(next, `Added ${value}.`, home);
+  }, 'Add',
+  field('Name or nickname', name),
+  !only && choices('role', 'Who are you adding?', roles.map((r) => [r, ROLES[r].label])),
+  also.length > 0 && el('fieldset', { cls: 'field' },
+    el('legend', {}, kind === 'spouse' ? 'Also a parent of' : 'The other parent is'),
+    also.map((p) => checkbox(p.id, p.name || 'the other parent', true))),
+  kind === 'child' && birthOrderField(order))];
 }
 
 // ---------- Sharing ----------

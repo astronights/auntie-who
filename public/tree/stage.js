@@ -13,7 +13,7 @@ export class Tree {
     this.world = svg('g');
     this.svg.append(this.world);
     box.append(this.svg);
-    this.resize = new ResizeObserver(() => { if (this.layout && box.clientWidth) this.frame(!this.placed); });
+    this.resize = new ResizeObserver(() => { if (this.layout && box.clientWidth) this.frame(!this.placed, this.whole); });
     this.resize.observe(box);
     this.listen();
   }
@@ -81,6 +81,7 @@ export class Tree {
 
   // Puts everyone in view, or moves to the chosen person when the tree is large.
   frame(jump, whole = false) {
+    this.whole = whole; // Kept for when the space for the tree changes size.
     const w = this.box.clientWidth;
     const full = this.box.clientHeight;
     if (!w || !full) return;

@@ -54,7 +54,7 @@ export function newPage() {
       const { id, key } = await createFamily(family, start.from);
       setStart(null);
       rememberFamily({ id, key, name: value });
-      location.replace(`/edit/${id}#${key}/person/${visible(family)[0].id}`);
+      location.replace(`/edit/${id}#${key}/start/me-parent`);
     }, 'Start',
     field('Family name', title),
     field('Your name or nickname', name),
