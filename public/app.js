@@ -11,7 +11,7 @@ import { setAgeOrder, setSex, visible, familyName, firstSteps } from './lib/edit
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
 import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
-import { STYLES, TITLE, useTheme } from './tree/draw.js';
+import { STYLES, TITLE, useTheme, useColour } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
 import { buildPanel, settingsPanel, personPanel, addPanel, stepPanel, sharePanel } from './screens/edit.js';
@@ -53,6 +53,7 @@ const ctx = {
   get language() { return ctx.languages.find((l) => l.id === ctx.languageId) ?? ctx.languages[0]; },
   setLanguage(languageId) { ctx.languageId = languageId; render(); },
   setStyle: chooseStyle,
+  get colour() { return ctx.family.colour ?? ctx.culture.theme.night; },
   get culture() { return cultureOf(ctx.languages.map((l) => l.id)); },
   link: (route) => `#${ctx.key ? `${ctx.key}/` : ''}${route}`,
   render,
@@ -191,6 +192,7 @@ function drawTree() {
 
 function render() {
   const now = readRoute();
+  useColour(ctx.colour);
   const { route, page, viewer } = now;
   const moved = route !== currentRoute;
   if (moved && !keepMessage) message = '';

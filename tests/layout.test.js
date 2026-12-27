@@ -55,7 +55,8 @@ test('a family of 60 is placed quickly', () => {
 });
 
 test('every look can be saved, and every look that can be saved is drawn', async () => {
-  const { STYLES } = await import('../public/tree/draw.js');
-  const { LOOKS } = await import('../public/lib/validate.js');
+  const { STYLES, COLOURS } = await import('../public/tree/draw.js');
+  const { LOOKS, NIGHTS } = await import('../public/lib/validate.js');
   assert.deepEqual(Object.keys(STYLES).sort(), [...LOOKS].sort());
+  assert.deepEqual(Object.keys(COLOURS).sort(), [...NIGHTS].sort());
 });

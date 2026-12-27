@@ -20,3 +20,8 @@ for (const file of files) {
   });
 }
 test('there is a saved example of the current layout', () => assert.ok(files.includes(`v${BUNDLE_VERSION}.json`)));
+test('a chosen colour is kept, an unknown one is dropped', () => {
+  const family = { people: [{ id: 'a', name: 'A', sex: 'f', parents: [], birthOrder: null }] };
+  assert.equal(cleanFamily({ ...family, colour: 'blue' }).colour, 'blue');
+  assert.ok(!('colour' in cleanFamily({ ...family, colour: 'url(x)' })));
+});

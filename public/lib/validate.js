@@ -9,6 +9,8 @@ import { cultures } from '../config.js';
 export const BUNDLE_VERSION = 2;
 // What the page can show. Weddings and others may follow.
 const KINDS = ['family'];
+// `colour` is left out when the family has the culture's own.
+export const NIGHTS = ['red', 'plum', 'blue', 'green'];
 export const LOOKS = ['clean', 'garden', 'code', 'space', 'lantern', 'river', 'metro'];
 
 export const LIMITS = { people: 60, name: 40, titles: 200, order: 20 };
@@ -89,5 +91,5 @@ export function cleanFamily(input) {
   check(older.length <= people.length * people.length, 'Something in this family is not in the right form.');
   // An unknown look only changes the picture, so it falls back instead of failing.
   const style = LOOKS.includes(input.style) ? input.style : LOOKS[0];
-  return { bundle: BUNDLE_VERSION, kind, languages, title: cleanText(input.title ?? '', 'family name'), style, people, couples: pairs(input.couples ?? []), older, titles };
+  return { bundle: BUNDLE_VERSION, kind, languages, title: cleanText(input.title ?? '', 'family name'), style, ...(NIGHTS.includes(input.colour) && { colour: input.colour }), people, couples: pairs(input.couples ?? []), older, titles };
 }

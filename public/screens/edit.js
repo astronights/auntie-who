@@ -6,7 +6,7 @@ import {
   removePerson, linkCouple, unlinkCouple, openQuestions, setAgeOrder, setSex, familyName, firstSteps, siblingsOf,
 } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
-import { STYLES, paperOf, stillTree, svg } from '../tree/draw.js';
+import { STYLES, COLOURS, paperOf, stillTree, svg } from '../tree/draw.js';
 import { layoutFamily } from '../tree/layout.js';
 import { titleFor, titleForm, treeLabel } from './family.js';
 import { rememberFamily } from '../store.js';
@@ -140,11 +140,24 @@ export function settingsPanel(ctx) {
     preview.style.background = paperOf(id);
     return el('label', { cls: 'look' }, el('input', { type: 'radio', name: 'style', value: id, checked: id === ctx.style, onchange: () => ctx.setStyle(id) }), preview, el('b', {}, s.name));
   }));
+  // Shown only while Lanterns is chosen (styles.css). The culture's own colour is not
+  // stored, so it follows the culture.
+  const pickColour = async (id) => {
+    const colour = id === ctx.culture.theme.night ? undefined : id;
+    await ctx.save((family) => ({ ...family, colour }), '').catch(() => {});
+    document.querySelector('.colours :checked')?.focus({ preventScroll: true });
+  };
+  const colours = el('fieldset', { cls: 'field colours' }, el('legend', {}, 'Lantern colour'), el('div', {}, Object.entries(COLOURS).map(([id, c]) => {
+    const dot = el('span');
+    dot.style.background = c.night;
+    return el('label', { title: c.name }, el('input', { type: 'radio', name: 'colour', value: id, 'aria-label': c.name, checked: id === ctx.colour, onchange: () => pickColour(id) }), dot);
+  })));
   return [
     head('Your tree', { back: ctx.link(''), backLabel: 'Done' }),
     ctx.notice(),
     field('Family name', title),
     culture,
+    colours,
     el('fieldset', { cls: 'field' }, el('legend', {}, 'Look'), looks),
   ];
 }

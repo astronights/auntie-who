@@ -29,10 +29,18 @@ export const SIDES = {
   none: { disc: '#77717a', soft: '#efedf0', deep: '#4a454d', bright: '#b9c1ce' },
 };
 // Each culture has its own seal colour and flowers.
-const theme = { petals: 5, flowers: ['#d2374b', '#efa3b0'], night: '#5b0c15' };
+// The dark grounds Lanterns can hang on. A culture has its own, and a family can pick another.
+export const COLOURS = {
+  red: { name: 'Red', night: '#5b0c15' },
+  plum: { name: 'Plum', night: '#430d33' },
+  blue: { name: 'Blue', night: '#13244d' },
+  green: { name: 'Green', night: '#0c382e' },
+};
+const theme = { petals: 5, flowers: ['#d2374b', '#efa3b0'], night: COLOURS.red.night };
+export const useColour = (id) => { theme.night = COLOURS[id].night; };
 export function useTheme({ seal, petals, flowers, night }) {
   SIDES.plain.disc = seal;
-  Object.assign(theme, { petals, flowers, night });
+  Object.assign(theme, { petals, flowers, night: COLOURS[night].night });
 }
 const YOU = '#c4141f';
 const GOLD = '#d9a441';

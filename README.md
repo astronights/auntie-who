@@ -26,7 +26,7 @@ There is no build step. Cloudflare serves `public/` and runs `worker/index.js`.
 | `public/lib/edit.js` | Adding, changing and removing people |
 | `public/lib/validate.js` | What may be saved |
 | `public/lib/secret.js` | Scrambles families before they are saved, and makes the keys in the links |
-| `public/tree/` | The tree: where people stand (`layout.js`), the drawing and the four looks (`draw.js`), tapping, zooming and spinning (`stage.js`) |
+| `public/tree/` | The tree: where people stand (`layout.js`), the drawing and the looks (`draw.js`), tapping, zooming and spinning (`stage.js`) |
 | `public/fonts/` | Figtree, LXGW WenKai (cut down to the characters in the title files) and Noto Serif Devanagari, all free to use |
 | `public/screens/` | Front page, what relatives see, editing, the poster |
 | `worker/index.js` | Server: pages, saving, private edit links, counts |

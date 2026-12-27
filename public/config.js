@@ -34,7 +34,7 @@ export const cultures = [
     familyName: 'The Tan family',
     // The seals before anyone is speaking, and the flowers. The page colours and pattern
     // are in styles.css under the same id.
-    theme: { seal: '#a3121b', petals: 5, flowers: ['#d2374b', '#efa3b0'], night: '#5b0c15' },
+    theme: { seal: '#a3121b', petals: 5, flowers: ['#d2374b', '#efa3b0'], night: 'red' },
     font: '/fonts/kai.woff2',
     // Who the review sheet is about.
     people: 'Chinese families in Singapore and Malaysia',
@@ -51,7 +51,7 @@ export const cultures = [
     sample: { path: '/data/demo-family-hindi.json', speaker: 'aarav' },
     countries: ['IN'],
     familyName: 'The Sharma family',
-    theme: { seal: '#8a1550', petals: 9, flowers: ['#e58a12', '#f4bd45'], night: '#430d33' },
+    theme: { seal: '#8a1550', petals: 9, flowers: ['#e58a12', '#f4bd45'], night: 'plum' },
     font: '/fonts/devanagari.woff2',
     people: 'Hindi-speaking Indian families, in India and abroad',
     occasions: [
