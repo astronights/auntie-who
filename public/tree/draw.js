@@ -4,10 +4,10 @@ import { ROW, radiusOf } from './layout.js';
 // row: how far apart the generations are. above, below, side: room the drawing needs round
 // the people. paper: the colour behind it. dark: pale words on a dark ground.
 export const STYLES = {
-  garden: { name: 'Blossom', above: 72, below: 136, paper: '#fffafa' },
   lantern: { name: 'Lanterns', row: 1.16, above: 118, dark: true },
   river: { name: 'Rivers', row: 1.24, above: 92, paper: '#f8fbfa' },
   metro: { name: 'Metro', row: 1.16, above: 58, paper: '#fbfaf6' },
+  garden: { name: 'Blossom', above: 72, below: 136, paper: '#fffafa' },
   clean: { name: 'Classic', paper: '#ffffff' },
   space: { name: '3D garden', paper: '#fffafa' },
   code: { name: 'Code', side: 165, paper: '#151014', dark: true },

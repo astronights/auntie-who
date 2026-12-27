@@ -50,7 +50,7 @@ export function newPage() {
       if (!data.get('sex')) throw new Error('Please choose male or female. Titles depend on it.');
       const chosen = cultures.find((c) => c.id === data.get('culture'));
       if (!chosen) throw new Error('Please choose a culture. You can change it later.');
-      const family = startFamily(value, data.get('sex'), { title: cleanText(title.value, 'family name'), style: 'garden', languages: chosen.languages });
+      const family = startFamily(value, data.get('sex'), { title: cleanText(title.value, 'family name'), style: 'lantern', languages: chosen.languages });
       const { id, key } = await createFamily(family, start.from);
       setStart(null);
       rememberFamily({ id, key, name: value });
