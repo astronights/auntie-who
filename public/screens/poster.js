@@ -3,15 +3,15 @@
 import { config, cultureOf } from '../config.js';
 import { visible, familyName, fullName } from '../lib/edit.js';
 import { layoutFamily } from '../tree/layout.js';
-import { stillTree, svg, SIDES, SANS, TITLE, STYLES, paperOf } from '../tree/draw.js';
-import { treeLabel, relativesOf } from './family.js';
+import { stillTree, svg, SANS, TITLE, STYLES, paperOf } from '../tree/draw.js';
+import { treeLabel } from './family.js';
 import { el, button, field, head } from '../ui.js';
 
 const LONG = 1414;
 const SHORT = 1000;
 
-function write(value, x, y, size, fill, anchor = 'middle', weight = 700) {
-  const t = svg('text', { x, y, 'font-size': size, 'font-weight': weight, fill, 'text-anchor': anchor, 'font-family': `${SANS}, ${TITLE}` });
+function write(value, x, y, size, fill) {
+  const t = svg('text', { x, y, 'font-size': size, 'font-weight': 700, fill, 'text-anchor': 'middle', 'font-family': `${SANS}, ${TITLE}` });
   t.textContent = value;
   return t;
 }
@@ -25,24 +25,15 @@ export function makePoster(ctx, { viewer, style, wide, language }) {
   const page = svg('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${w} ${h}`, width: w, height: h, class: 'poster' });
   page.append(svg('rect', { width: w, height: h, fill: paperOf(style) }));
   // The family's name is part of the drawing.
-  const top = viewer ? 92 : 50;
-  const area = { x: 50, y: top, w: w - 100, h: h - top - 80 };
+  const area = { x: 50, y: 50, w: w - 100, h: h - 120 };
   const scale = Math.min(area.w / box.width, area.h / box.height, 2);
   const dx = area.x + (area.w - box.width * scale) / 2 - box.x * scale;
-  const dy = (style === 'garden' ? area.y + area.h - box.height * scale : area.y + (area.h - box.height * scale) / 2) - box.y * scale;
+  const dy = area.y + (area.h - box.height * scale) / 2 - box.y * scale;
   root.setAttribute('transform', `translate(${dx} ${dy}) scale(${scale})`);
   page.append(root);
   // A plain gold rule inside the edge.
   page.append(svg('rect', { x: 18, y: 18, width: w - 36, height: h - 36, fill: 'none', stroke: '#d9a441', 'stroke-width': 2 }));
-  if (viewer) {
-    page.append(write(`What ${viewer.name} calls everyone, in ${language.name}`, w / 2, 64, 23, ink, 'middle', 600));
-    let x = 50;
-    for (const g of relativesOf(ctx, viewer)) {
-      page.append(svg('circle', { cx: x + 8, cy: h - 40, r: 8, fill: STYLES[style].dark ? SIDES[g.side].bright : SIDES[g.side].disc }), write(g.name, x + 23, h - 34, 17, ink, 'start', 700));
-      x += 50 + g.name.length * 9.2;
-    }
-  }
-  page.append(write(config.name, w - 50, h - 34, 17, ink, 'end', 700));
+  page.append(write(config.name, w / 2, h - 36, 17, ink));
   return page;
 }
 
@@ -109,13 +100,13 @@ export function posterScreen(ctx, o) {
     }
   };
   const who = el('select', { id: 'poster-who', onchange: (e) => { o.viewer = e.target.value || null; ctx.render(); } },
-    el('option', { value: '' }, 'Names only'), people.map((p) => el('option', { value: p.id, selected: p === viewer }, `What ${fullName(ctx.family, p.id)} calls everyone`)));
+    people.map((p) => el('option', { value: p.id, selected: p === viewer }, fullName(ctx.family, p.id))), el('option', { value: '', selected: !viewer }, 'Nobody, just the names'));
 
   return {
     stage: el('div', { cls: 'sheet' }, page),
     panel: [
       head('Poster', { back: ctx.link(ctx.canEdit ? 'share' : o.back ?? ''), backLabel: 'Close' }),
-      field('Show', who),
+      field('Whose titles?', who),
       el('div', { cls: 'stack' }, button('Print or save as PDF', print, 'main'), button('Save as a picture', picture)),
       status,
       el('p', { cls: 'small' }, 'If printing does nothing, open this page in Chrome or Safari.'),

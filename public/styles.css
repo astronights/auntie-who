@@ -165,6 +165,7 @@ details > .button, details > p + .stack { margin-top: 12px; }
 label, legend { padding: 0; font-weight: 700; }
 .field .soft { font-weight: 500; }
 input[type=text], input[type=email], textarea, select { display: block; width: 100%; min-height: 54px; margin-top: 6px; padding: 8px 16px; border: 2px solid #cfc4c5; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 1.125rem; font-weight: 700; }
+select { padding-right: 46px; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23241a1c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 20px; }
 .panel > .field { margin: 0; }
 .choice { display: flex; align-items: center; gap: 10px; min-height: 54px; margin-top: 6px; padding: 6px 16px; border: 2px solid #cfc4c5; border-radius: 12px; cursor: pointer; }
 .choice:has(:checked) { border-color: var(--ink); background: var(--ground); }
