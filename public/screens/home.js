@@ -15,15 +15,13 @@ export function foot(words, more) {
 
 // One headline, one tree, one button. `stage` is the live tree, already built.
 export function homePage(ctx, stage) {
-  const mine = ctx.server ? myFamilies() : [];
   return [
     el('header', { cls: 'nav red' }, brand(), ctx.server && linkButton('Make your tree', '/new', 'gold')),
     el('main', { cls: 'home' },
       el('section', { cls: 'hero' },
         el('h1', {}, config.headline),
         el('p', {}, config.intro),
-        el('p', { cls: 'demo' }, el('b', {}, config.demo), config.tryIt),
-        mine.length > 0 && el('div', { cls: 'mine' }, el('p', {}, 'Made on this device. Only you see this.'), mine.map((f) => linkButton(f.name ? `Open ${f.name}’s tree` : 'Open your tree', `/edit/${f.id}#${f.key}`)))),
+        el('p', { cls: 'demo' }, config.demo)),
       stage),
     foot('No sign-up, no ads.', 'Names are scrambled, so only people with your link can read them.'),
   ];
@@ -41,6 +39,8 @@ export function newPage() {
   const culture = choices('culture', 'Culture', cultures.map((c) => [c.id, c.name]), start.culture);
   culture.addEventListener('change', (e) => example(e.target.value));
   example(start.culture);
+  // Kept off the front page, but someone who closed the page still needs a way back.
+  const mine = myFamilies();
   return [
     el('header', { cls: 'nav' }, brand(), linkButton('Cancel', '/')),
     el('main', { cls: 'new' }, el('h1', { tabindex: '-1' }, 'Start your tree'), form(async (f) => {
@@ -59,7 +59,10 @@ export function newPage() {
     field('Family name', title),
     field('Your name or nickname', name),
     choices('sex', 'You are', [['m', 'Male'], ['f', 'Female']], start.sex),
-    culture)),
+    culture),
+    mine.length > 0 && el('details', { cls: 'block mine' }, el('summary', {}, 'Open a tree I already made'),
+      el('p', { cls: 'soft' }, 'Made on this device. Only you see this.'),
+      el('div', { cls: 'stack' }, mine.map((f) => linkButton(f.name ? `${f.name}’s tree` : 'Your tree', `/edit/${f.id}#${f.key}`))))),
     foot('Names are scrambled', 'before we save them.'),
   ];
 }

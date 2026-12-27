@@ -9,8 +9,7 @@ export const config = {
   // The top of the front page. Name only languages that are really there.
   headline: 'Auntie… who?',
   intro: 'Know what to call every relative before they reach the door. In Mandarin, Hokkien and Hindi, with more on the way.',
-  demo: 'Live demo',
-  tryIt: 'Tap anyone to try it',
+  demo: 'Try the demo below. Tap anyone.',
   familyDescription: 'Tap your name to see what to call everyone in our family.',
   // The site's code at goatcounter.com, for counting visits to the public pages.
   // Left empty, nothing is counted.
