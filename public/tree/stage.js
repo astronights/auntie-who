@@ -153,7 +153,8 @@ export class Tree {
       const { x, y, zoom } = this.camera;
       this.world.setAttribute('transform', `translate(${x} ${y}) scale(${zoom})`);
       const p = this.people;
-      this.onview?.(x + p.left * zoom > -12 && x + p.right * zoom < p.w + 12 && y + p.top * zoom > -12 && y + p.bottom * zoom < p.h + 12);
+      this.seesAll = (x + p.left * zoom > -12 && x + p.right * zoom < p.w + 12 && y + p.top * zoom > -12 && y + p.bottom * zoom < p.h + 12);
+      this.onview?.();
     };
     if (jump || calm.matches) { this.camera = target; apply(); return; }
     const from = { ...this.camera };

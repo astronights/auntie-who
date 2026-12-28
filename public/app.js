@@ -143,7 +143,7 @@ function buildShell() {
   stage.append(canvas, list, sheet, corner, zoom);
   tree = new Tree(canvas, { embedded: ctx.demo, onpick, onsign: ctx.canEdit && editTitle });
   // Offered only when it would do something.
-  tree.onview = (everyone) => { zoom.hidden = everyone; };
+  tree.onview = () => { zoom.hidden = canvas.hidden || tree.seesAll; };
   // On a phone the front page's panel lies over the tree instead of below it.
   tree.covered = () => (getComputedStyle(panel).position === 'absolute' ? panel.offsetHeight - 10 : 0);
   parts = { canvas, list, sheet, corner, zoom, panel, shell: el('div', { cls: `shell${ctx.demo ? ' embedded' : ''}` }, stage, panel), menu: el('nav', { cls: 'tabs' }), title: ctx.canEdit ? el('button', { cls: 'family-name', type: 'button', onclick: editTitle }, el('span'), icon('pencil')) : el('span', { cls: 'family-name' }, el('span')) };
@@ -219,7 +219,7 @@ function render() {
   const printing = page === 'poster' && posterScreen(ctx, poster);
   const listing = !printing && ctx.mode === 'list' && !ctx.canEdit && Boolean(viewer);
   parts.canvas.hidden = Boolean(printing || listing);
-  parts.zoom.hidden = parts.canvas.hidden;
+  parts.zoom.hidden = parts.canvas.hidden || tree.seesAll !== false;
   parts.list.hidden = !listing;
   parts.sheet.hidden = !printing;
   parts.sheet.replaceChildren(...(printing ? [printing.stage] : []));

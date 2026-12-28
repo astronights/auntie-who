@@ -63,6 +63,7 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - The poster is only the drawing and the site's name: no subtitle and no colour key (owner's choice, 27 December 2026).
 - One drawing (`tree/draw.js`) serves the screen, previews and poster. It is plain SVG, 3D included, with no library. Posters are made on the device and never uploaded.
 - Share has one dropdown, “Who is it for?”: everyone, or one person. A person's link has `for/<their id>` after the key (`madeFor` in `app.js`). It only ever shows the tree as them, with no “Change”, and stops working if they are removed (owner's choice, 27 December 2026). The page does this, not the scrambling: the link still holds the family's key, so never describe it as locked or private to that person.
+- The line about names being scrambled sits just above the buttons that send the family's link, because a visitor said trust is what would stop them there (28 December 2026).
 - “See everyone” on the tree has a zoom-out icon, not four corners, which a visitor took for a broken full screen button (28 December 2026). It shows only when someone is out of view.
 - The list view is only on the page relatives open, where it is easier than the tree for older people. The editing page has no list (owner's choice, 27 December 2026).
 - Every push to `main` updates the live site.

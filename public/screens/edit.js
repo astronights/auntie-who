@@ -77,16 +77,19 @@ export function stepPanel(ctx, step) {
 // For the buttons that send the family's link, not the private edit link.
 const countShare = (event) => { if (event.target.closest('.button')) countStep('share_tapped'); };
 
+// Said just before the buttons, where people decide whether to trust it.
+const trust = () => el('p', { cls: 'soft' }, 'Names are scrambled, so we can’t read them. Anyone with this link can see them, but not change anything.');
+
 // The end of the first steps: anything still unclear, then straight to sharing.
 export function endPanel(ctx, ending) {
   const ask = ending === 'done' && questions(ctx, indexFamily(ctx.family));
   if (ask) return [head('Almost done', { back: ctx.link(''), backLabel: 'Close' }), ctx.notice(), ask, linkButton('Skip for now', ctx.link('start/share'), 'plain')];
   return [
     head('Your tree is ready', { sub: 'Send it to your family. They tap their own name and see what to call everyone.', back: ctx.link(''), backLabel: 'Close' }),
+    trust(),
     el('div', { cls: 'stack', onclick: countShare },
       whatsApp('Send to your family', `${config.familyDescription}\n${ctx.viewUrl}`),
       copyButton('Copy the link', ctx.viewUrl)),
-    el('p', { cls: 'soft' }, 'Anyone with this link can see the names. They cannot change anything.'),
     linkButton(ctx.linkSaved ? 'Add more people' : 'Next: keep your private edit link', ctx.link(''), 'plain'),
   ];
 }
@@ -310,11 +313,11 @@ export function sharePanel(ctx) {
     const url = person ? `${ctx.viewUrl}/for/${person.id}` : ctx.viewUrl;
     links.replaceChildren(
       el('p', { role: 'status' }, person ? `Always opens as ${person.name}. It stops working if you remove them.` : 'They tap their own name when it opens.'),
+      trust(),
       el('div', { cls: 'stack', onclick: countShare },
         whatsApp('Share on WhatsApp', `${person ? `${person.name}, see what to call everyone in our family.` : config.familyDescription}\n${url}`),
         copyButton('Copy the link', url)),
-      el('p', { cls: 'soft' }, 'Anyone with this link can see the names and how everyone is related. They cannot change anything. ',
-        el('a', { cls: 'inline', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'See what they will see')));
+      el('p', { cls: 'soft' }, el('a', { cls: 'inline', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'See what they will see')));
   };
   linkFor('');
   return [
