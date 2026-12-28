@@ -393,9 +393,9 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | KO16 | older brother’s wife (when a woman is speaking) | 새언니 | saeeonni |  | 언니 eonni (what many say to her); 올케 olke (when talking about her) |  |
 | KO17 | younger brother’s wife (when a man is speaking) | 제수씨 | jesussi |  |  |  |
 | KO18 | younger brother’s wife (when a woman is speaking) | 올케 | olke |  |  |  |
-| KO19 | older sister’s husband (when a man is speaking) | 매형 | maehyeong |  | 자형 jahyeong (in some regions); 매부 maebu (older style) |  |
+| KO19 | older sister’s husband (when a man is speaking) | 매형 | maehyeong |  | 자형 jahyeong (in some regions); 매부 maebu (also a standard word) |  |
 | KO20 | older sister’s husband (when a woman is speaking) | 형부 | hyeongbu |  |  |  |
-| KO21 | younger sister’s husband (when a man is speaking) | 매제 | maeje |  | 서방 seobang (after his family name, as in 김 서방) |  |
+| KO21 | younger sister’s husband (when a man is speaking) | 매제 | maeje |  | 서방 seobang (after his family name, as in 김 서방); 매부 maebu (also a standard word) |  |
 | KO22 | younger sister’s husband (when a woman is speaking) | 제부 | jebu |  | 서방 seobang (after his family name, as in 김 서방) |  |
 | KO23 | sibling’s child | 조카 | joka |  |  | yes |
 | KO24 | sibling’s son’s wife | 조카며느리 | jokamyeoneuri |  | 질부 jilbu (older word, said to her by older relatives) | yes; when talking about her |
