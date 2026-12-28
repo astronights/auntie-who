@@ -49,6 +49,7 @@ h1:focus, h2:focus { outline: none; }
 .small { font-size: 0.9375rem; color: var(--soft-ink); }
 .roman { font-family: var(--roman); }
 .han { font-family: var(--kai); font-weight: 700; }
+.han:lang(ko) { word-break: keep-all; }
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .loading { padding: 20vh 24px; text-align: center; }
 .loading .button { margin-top: 20px; }

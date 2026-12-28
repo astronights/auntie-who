@@ -387,8 +387,8 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | KO10 | older brother (when a woman is speaking) | 오빠 | oppa |  |  |  |
 | KO11 | older sister (when a man is speaking) | 누나 | nuna |  | 누님 nunim (more formal) |  |
 | KO12 | older sister (when a woman is speaking) | 언니 | eonni |  |  |  |
-| KO13 | younger brother | 동생 | dongsaeng |  | 남동생 namdongsaeng (to say he is a brother) | yes |
-| KO14 | younger sister | 동생 | dongsaeng |  | 여동생 yeodongsaeng (to say she is a sister) | yes |
+| KO13 | younger brother | 동생 | dongsaeng |  | 남동생 namdongsaeng (to say he is a brother) | yes, always; the word is only for talking about them |
+| KO14 | younger sister | 동생 | dongsaeng |  | 여동생 yeodongsaeng (to say she is a sister) | yes, always; the word is only for talking about them |
 | KO15 | older brother’s wife (when a man is speaking) | 형수님 | hyeongsunim |  | 형수 hyeongsu (when talking about her) |  |
 | KO16 | older brother’s wife (when a woman is speaking) | 새언니 | saeeonni |  | 언니 eonni (what many say to her); 올케 olke (when talking about her) |  |
 | KO17 | younger brother’s wife (when a man is speaking) | 제수씨 | jesussi |  |  |  |
@@ -441,11 +441,11 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | KO64 | parent (either)’s mother’s sister’s husband | 이모할아버지 | imoharabeoji |  |  |  |
 | KO65 | parent (either)’s parent (either)’s brother | 할아버지 | harabeoji |  |  |  |
 | KO66 | parent (either)’s parent (either)’s brother’s wife | 할머니 | halmeoni |  |  |  |
-| KO67 | parent (either)’s sibling’s son (older than the person of the same generation on the speaker’s own line) (when a man is speaking) | 형 | hyeong |  | 사촌 형 sachon hyeong (to say this is a cousin) |  |
-| KO68 | parent (either)’s sibling’s son (older than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 오빠 | oppa |  | 사촌 오빠 sachon oppa (to say this is a cousin) |  |
-| KO69 | parent (either)’s sibling’s daughter (older than the person of the same generation on the speaker’s own line) (when a man is speaking) | 누나 | nuna |  | 사촌 누나 sachon nuna (to say this is a cousin) |  |
-| KO70 | parent (either)’s sibling’s daughter (older than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 언니 | eonni |  | 사촌 언니 sachon eonni (to say this is a cousin) |  |
-| KO71 | parent (either)’s sibling’s child (younger than the person of the same generation on the speaker’s own line) | 동생 | dongsaeng |  | 사촌 동생 sachon dongsaeng (to say this is a cousin) | yes |
+| KO67 | parent (either)’s sibling’s son (older than the person of the same generation on the speaker’s own line) (when a man is speaking) | 형 | hyeong |  | 사촌 형 sachon hyeong (to say this is a cousin) | A cousin. To make that clear, say 사촌 형 (sachon hyeong). |
+| KO68 | parent (either)’s sibling’s son (older than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 오빠 | oppa |  | 사촌 오빠 sachon oppa (to say this is a cousin) | Your cousin. To make that clear, say 사촌 오빠 (sachon oppa). |
+| KO69 | parent (either)’s sibling’s daughter (older than the person of the same generation on the speaker’s own line) (when a man is speaking) | 누나 | nuna |  | 사촌 누나 sachon nuna (to say this is a cousin) | A cousin. To make that clear, say 사촌 누나 (sachon nuna). |
+| KO70 | parent (either)’s sibling’s daughter (older than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 언니 | eonni |  | 사촌 언니 sachon eonni (to say this is a cousin) | Your cousin. To make that clear, say 사촌 언니 (sachon eonni). |
+| KO71 | parent (either)’s sibling’s child (younger than the person of the same generation on the speaker’s own line) | 동생 | dongsaeng |  | 사촌 동생 sachon dongsaeng (to say this is a cousin) | yes, always; the word is only for talking about them |
 | KO72 | parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) (when a man is speaking) | 형수님 | hyeongsunim |  | 형수 hyeongsu (when talking about her) |  |
 | KO73 | parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 새언니 | saeeonni |  | 언니 eonni (what many say to her) |  |
 | KO74 | parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) (when a man is speaking) | 제수씨 | jesussi |  |  |  |
@@ -474,12 +474,12 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | KO97 | spouse’s parent (either)’s mother | 할머님 | halmeonim |  |  |  |
 | KO98 | husband’s older brother | 아주버님 | ajubeonim |  | 시아주버니 siajubeoni (when talking about him) |  |
 | KO99 | husband’s older brother’s wife | 형님 | hyeongnim |  | 동서 dongseo (when talking about her) |  |
-| KO100 | husband’s younger brother (once married) | 서방님 | seobangnim |  | 시동생 sidongsaeng (when talking about him); 삼촌 samchon (what many say once there are children); 씨 ssi (after the name, in some families today) |  |
-| KO101 | husband’s younger brother | 도련님 | doryeonnim |  | 시동생 sidongsaeng (when talking about him); 삼촌 samchon (what many say once there are children); 씨 ssi (after the name, in some families today) |  |
+| KO100 | husband’s younger brother (once married) | 서방님 | seobangnim |  | 시동생 sidongsaeng (when talking about him); 삼촌 samchon (what many say once there are children); name + 씨 ssi (what many younger couples say) |  |
+| KO101 | husband’s younger brother | 도련님 | doryeonnim |  | 시동생 sidongsaeng (when talking about him); 삼촌 samchon (what many say once there are children); name + 씨 ssi (what many younger couples say) |  |
 | KO102 | husband’s younger brother’s wife | 동서 | dongseo |  |  |  |
 | KO103 | husband’s older sister | 형님 | hyeongnim |  | 시누이 sinui (when talking about her) |  |
 | KO104 | husband’s older sister’s husband | 아주버님 | ajubeonim |  | 고모부 gomobu (what many say once there are children) |  |
-| KO105 | husband’s younger sister | 아가씨 | agassi |  | 시누이 sinui (when talking about her); 고모 gomo (what many say once there are children); 씨 ssi (after the name, in some families today) |  |
+| KO105 | husband’s younger sister | 아가씨 | agassi |  | 시누이 sinui (when talking about her); 고모 gomo (what many say once there are children); name + 씨 ssi (what many younger couples say) |  |
 | KO106 | husband’s younger sister’s husband | 서방님 | seobangnim |  | 고모부 gomobu (what many say once there are children) |  |
 | KO107 | wife’s older brother | 형님 | hyeongnim |  | 처남 cheonam (when he is younger than you, or when talking about him) |  |
 | KO108 | wife’s older brother’s wife | 아주머님 | ajumeonim |  | 아주머니 ajumeoni (the standard word, though it can sound like speaking to a stranger); 처남댁 cheonamdaek (when her husband is younger than you, or when talking about her) |  |

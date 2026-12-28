@@ -93,7 +93,7 @@ export async function checkPage(app) {
     if (!language) return [top, el('p', {}, 'Choose a language first.')];
     if (!q) return [top, el('p', {}, 'We don’t have a title for this one yet.')];
     const { title } = q;
-    const others = (title.alternatives ?? []).map((a) => [a.text, a.roman && `(${a.roman})`].filter(Boolean).join(' '));
+    const others = (title.alternatives ?? []).map((a) => [a.afterName ? `the name + ${a.text}` : a.text, a.roman && `(${a.roman})`].filter(Boolean).join(' '));
     const error = el('p', { cls: 'error', role: 'alert' });
     const send = (said) => async (e) => {
       const all = [...e.target.parentElement.parentElement.querySelectorAll('button')];
@@ -110,7 +110,7 @@ export async function checkPage(app) {
     return [
       top,
       tint(el('section', { cls: 'card' }, phrase(ctx, language, { text: title.text, say: title.say, roman: title.roman, note: title.note }, true)), label.side),
-      title.useName && el('p', { cls: 'soft' }, title.instead ?? 'Most families just use the name. This is the word for them.'),
+      title.byName ? el('p', { cls: 'soft' }, 'We say to call them by name. This is the word for talking about them.') : title.useName && el('p', { cls: 'soft' }, title.instead ?? 'Most families just use the name. This is the word for them.'),
       others.length > 0 && el('p', { cls: 'soft' }, `We also list ${others.join(', ')}.`),
       said ? [el('p', { cls: 'good', role: 'status' }, `${said} Thank you.`), following && button('Next', () => { selected = following; draw(); }, 'main')] : [error, buttons, instead],
     ];

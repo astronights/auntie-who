@@ -12,6 +12,9 @@ import { el, han, button, linkButton, panel, field, textInput, checkbox, form, h
 
 export const nameGrid = (ctx, route = (p) => p.id) => el('ul', { cls: 'names' }, visible(ctx.family).map((p) => el('li', {}, el('a', { href: ctx.link(route(p)) }, avatar(p), el('span', {}, p.name, whichOne(ctx.family, p.id) && el('small', {}, whichOne(ctx.family, p.id)))))));
 
+// How to say a title. Some words are only for talking about someone, who is called by name.
+const spoken = (title) => (title.byName ? 'by name' : title.say ?? title.roman);
+
 // What to write under each person on the tree, for whoever is speaking.
 export function treeLabel(ctx, viewerId, language) {
   const index = indexFamily(ctx.family);
@@ -23,7 +26,7 @@ export function treeLabel(ctx, viewerId, language) {
     const side = sideOf(relation);
     if (result.status === 'none') return { side };
     if (result.status === 'ask') return { side, ask: true, title: result.options.map((o) => o.text).join(' / ') };
-    return { side, title: result.title.text, roman: result.title.say ?? result.title.roman };
+    return { side, title: result.title.text, lines: result.title.lines, roman: spoken(result.title) };
   };
 }
 
@@ -83,7 +86,7 @@ function row(ctx, viewer, { person, relation, side }) {
   const { language } = ctx;
   const result = relation ? findTitle(language, relation, ctx.family.titles) : { status: 'none' };
   const title = result.status === 'none' ? el('span', { cls: 'soft' }, 'No title yet') : [
-    han(language, result.options.map((o) => o.text).join(' / ')), el('span', { cls: 'roman' }, result.options.map((o) => o.say ?? o.roman).filter(Boolean).join(' / ')),
+    han(language, result.options.map((o) => o.text).join(' / ')), el('span', { cls: 'roman' }, result.options.map(spoken).filter(Boolean).join(' / ')),
     result.status === 'ask' && el('span', { cls: 'ask' }, 'Which one?')];
   const node = el('a', { cls: 'row', href: ctx.link(`${viewer.id}--${person.id}`) },
     avatar(person, { side }),
@@ -111,7 +114,7 @@ export function titleFor(ctx, viewer, person) {
   const missing = result.missing.find((f) => (f.type === 'sex' ? [f.person] : [f.a, f.b]).every((id) => index.people.get(id).name));
   const side = relation ? sideOf(relation) : 'none';
   const sameAs = result.sameAs && fullName(ctx.family, result.sameAs);
-  const card = tint(titleCard(ctx, result), side);
+  const card = tint(titleCard(ctx, result, person), side);
   return {
     relation, result, side, card,
     parts: [
@@ -119,7 +122,7 @@ export function titleFor(ctx, viewer, person) {
       ctx.settled?.(viewer, person),
       languageSwitch(ctx),
       card,
-      result.title?.useName && el('p', { cls: 'soft' }, result.title.instead ?? `Most families just call ${person.name} by name.`),
+      result.title?.useName && !result.title.byName && el('p', { cls: 'soft' }, result.title.instead ?? `Most families just call ${person.name} by name.`),
       sameAs && el('p', { cls: 'soft' }, `The same as what ${sameAs} says.`),
     ],
   };
@@ -179,9 +182,13 @@ export function phrase(ctx, language, { label, text, say, roman, english, note }
     heard && iconButton('sound', `Listen to ${text}`, () => speak(voice, text)));
 }
 
-const titleCard = (ctx, result) => el('section', { cls: 'card' },
+const titleCard = (ctx, result, person) => el('section', { cls: 'card' },
   result.status === 'none' ? el('p', {}, 'We don’t have a title for this one yet. Your family may have its own.')
-    : result.options.map((o, i) => phrase(ctx, ctx.language, { text: o.text, say: o.say, roman: o.roman, note: o.note, label: i > 0 && 'or' }, true)));
+    : result.options.map((o, i) => (o.byName
+      ? [phrase(ctx, ctx.language, { label: i > 0 && 'or', text: person.name, note: 'Just use the name.' }, true), phrase(ctx, ctx.language, { label: 'When talking about them', text: o.text, say: o.say, roman: o.roman, note: o.note })]
+      : phrase(ctx, ctx.language, { text: o.text, say: o.say, roman: o.roman, note: o.note, label: i > 0 && 'or' }, true))),
+  // Words that go after the name are common enough to show straight away.
+  result.status === 'known' && (result.title.alternatives ?? []).filter((a) => a.afterName).map((a) => phrase(ctx, ctx.language, { label: 'or', text: `${person.name} ${a.text}`, roman: `${person.name} ${a.roman}`, note: a.note })));
 
 function question(ctx, fact) {
   const name = (id) => fullName(ctx.family, id);
@@ -212,7 +219,7 @@ function greetings(ctx, result, relation, person) {
 function otherWords(result) {
   if (result.status !== 'known') return [];
   const numbers = (result.numbered ?? []).map((n, i, all) => ({ ...n, note: all.length > 1 ? 'by number; families count in different ways' : 'by number' }));
-  return [...numbers, ...(result.title.alternatives ?? [])].map(({ text, say, roman, note }) => ({ label: 'Another word', text, say, roman, note }));
+  return [...numbers, ...(result.title.alternatives ?? []).filter((a) => !a.afterName)].map(({ text, say, roman, note }) => ({ label: 'Another word', text, say, roman, note }));
 }
 
 // Agreeing is not the same as checked, so the two are never mixed up.

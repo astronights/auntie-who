@@ -124,6 +124,18 @@ test('a Korean uncle’s word changes once he is married', () => {
   assert.equal(title('me', 'uncle', make(lines, [['uncle', 'aunt']]), ko), '작은아버지');
 });
 
+test('a long Korean word breaks between its parts, and says when a name is used', () => {
+  for (const t of ko.titles) {
+    if (t.lines) assert.equal(t.lines.join(''), t.text);
+    if ([...t.text].length > 5) assert.ok(t.lines, t.text);
+    if (['할아버지', '할아버님'].includes(t.text)) assert.equal(t.lines, undefined);
+    if (t.text === '동생') assert.ok(t.byName && t.useName);
+    if (t.byName) assert.ok(t.useName, 'the greeting uses the name too');
+  }
+  const names = (text) => ko.titles.filter((t) => t.text === text).flatMap((t) => t.alternatives).filter((a) => a.afterName).length;
+  assert.deepEqual(['도련님', '아가씨'].map(names), [1, 1]);
+});
+
 test('the Korean lettering has every letter in the title file', () => {
   // The font is cut down to these, so a new word means making it again.
   const used = new Set(readFileSync(new URL('../public/data/titles/ko.json', import.meta.url), 'utf8').match(/\p{Script=Hangul}/gu));

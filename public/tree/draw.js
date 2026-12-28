@@ -75,8 +75,10 @@ export const ROMAN = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 // Splits a title so it sits well inside a round seal.
-function sealLines(words) {
+function sealLines(words, parts) {
   const letters = [...words];
+  // A title file can say where a long word breaks, so that it is never cut in the middle of a part.
+  if (parts) return { lines: parts, size: Math.min(21, 64 / Math.max(...parts.map((p) => [...p].length))), font: TITLE };
   // Scripts written in square characters stack well. Everything else is set as words.
   if (!/^[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+$/u.test(words)) {
     // Long titles break at the space or hyphen nearest the middle.
@@ -89,13 +91,14 @@ function sealLines(words) {
     return { lines, size: Math.min(lines.length > 1 ? 18 : 24, 20 * 57 / widest), font };
   }
   if (letters.length <= 3) return { lines: [words], size: [36, 36, 28, 20][letters.length], font: TITLE };
-  // Long words in Hangul mostly end in a longer word, such as grandfather, so the second line gets the extra letter.
-  const half = /\p{Script=Hangul}/u.test(words) ? Math.floor(letters.length / 2) : Math.ceil(letters.length / 2);
-  return { lines: [letters.slice(0, half).join(''), letters.slice(half).join('')], size: Math.min(21, 54 / Math.max(half, letters.length - half)), font: TITLE };
+  // Korean letters belong to a word, which should not be cut.
+  if (/\p{Script=Hangul}/u.test(words) && letters.length <= 5) return { lines: [words], size: 66 / letters.length, font: TITLE };
+  const half = Math.ceil(letters.length / 2);
+  return { lines: [letters.slice(0, half).join(''), letters.slice(half).join('')], size: Math.min(21, 54 / half), font: TITLE };
 }
 
 // The round seal each person is drawn as.
-export function seal(words, { fill, ring, ink = '#fff', plain = false, shape = 'round' }) {
+export function seal(words, { fill, ring, ink = '#fff', plain = false, shape = 'round', parts }) {
   const g = svg('g');
   if (shape === 'lantern') {
     // Two gold caps and a few ribs turn the seal into a paper lantern.
@@ -103,7 +106,7 @@ export function seal(words, { fill, ring, ink = '#fff', plain = false, shape = '
       <ellipse rx="42" ry="35" fill="${fill}"/><path d="M-12 -34Q-52 0 -12 34M12 -34Q52 0 12 34" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`));
   } else if (shape === 'station') g.append(svg('circle', { r: 35, fill: '#fff', stroke: ring, 'stroke-width': 3 }), svg('circle', { r: 32, fill }));
   else g.append(svg('circle', { r: 38, fill: 'none', stroke: ring, 'stroke-width': 1.6 }), svg('circle', { r: 34, fill }));
-  const { lines, size, font } = plain ? { lines: [words], size: [...words].length > 1 ? 18 : 27, font: SANS } : sealLines(words);
+  const { lines, size, font } = plain ? { lines: [words], size: [...words].length > 1 ? 18 : 27, font: SANS } : sealLines(words, parts);
   const word = svg('g', { class: 'title' });
   lines.forEach((line, i) => word.append(text(line, { y: size * (font === TITLE ? 0.35 : 0.34) + (i - (lines.length - 1) / 2) * size * 1.12, 'font-size': size, 'font-weight': 600, fill: ink, 'font-family': font })));
   g.append(word);
@@ -147,6 +150,7 @@ export function drawPeople(family, layout, style, view) {
       ring: code && !you ? side.bright : style === 'metro' ? INK : GOLD,
       ink: lantern ? (you ? YOU : '#3d0a10') : code && !you ? side.bright : '#fff',
       plain,
+      parts: label?.lines,
       shape: { lantern: 'lantern', metro: 'station' }[style],
     }));
     inner.append(text(fit(p.name, 15, 700, 108, names), { y: 58 + drop, 'font-size': code ? 14 : 15, 'font-weight': 700, fill: dark ? '#fff' : INK, 'font-family': names, ...edge }));
