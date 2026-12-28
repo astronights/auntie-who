@@ -17,7 +17,7 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - Titles live in data files, one per language. No language-specific words in the logic.
 - Only a fluent speaker's confirmation makes a title "checked".
 - Everyday Singapore and Malaysia usage over textbook terms, with alternatives.
-- Collect no birthdays, phone numbers or addresses. No trackers, except GoatCounter on the public pages (owner's choice, 26 December 2026), never on a family's page. No secrets in the repo.
+- Collect no birthdays, phone numbers or addresses. No trackers, except GoatCounter on the public pages (owner's choice, 26 December 2026), never on a family's page. All visits count as one line there, `countedAs` in `config.js` (owner's choice, 28 December 2026). No secrets in the repo.
 - Real family pages: unguessable view link, separate edit link, noindex, deletable.
 - Large text, large tap targets, strong contrast. Test at 375px wide.
 - The product name is Auntie Who (owner's choice, 26 December 2026). In the site it is written only in `public/config.js`. Do not tie name or look to one festival.

@@ -14,7 +14,9 @@ export const config = {
   // The site's code at goatcounter.com, for counting visits to the public pages.
   // Left empty, nothing is counted.
   goatcounter: 'astronights',
-  privacyDate: '27 December 2026',
+  // Every visit is counted under this one name, whichever page it was.
+  countedAs: 'auntiewho.fyi',
+  privacyDate: '28 December 2026',
 };
 
 // Everything that belongs to one culture. To add another: write its title files, its
