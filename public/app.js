@@ -329,7 +329,7 @@ async function useLanguages(ids) {
 }
 
 async function start() {
-  document.title = config.title;
+  document.title = location.pathname === '/' ? config.frontTitle : config.title;
   if (!ctx.id) countVisit();
   if (area === 'contact' && document.body.dataset.contact) { app.replaceChildren(...contactScreen()); return; }
   if (area === 'privacy') { app.replaceChildren(...privacyScreen()); return; }

@@ -4,8 +4,10 @@ export const config = {
   name: 'Auntie Who',
   // In the browser tab, and as the heading when a link is shared.
   title: 'Auntie Who?',
+  // The front page says more, because search engines show it.
+  frontTitle: 'Auntie Who? Family tree with Chinese and Hindi titles',
   // Shown under the name when a link is shared, for example in WhatsApp.
-  description: 'See what to call everyone in the family, in Mandarin, Hokkien or Hindi.',
+  description: 'Make a family tree and see what to call every relative, in Mandarin, Hokkien or Hindi. Free, no sign-up.',
   // The top of the front page. Name only languages that are really there.
   headline: 'Auntie… who?',
   intro: 'Know what to call every relative before they reach the door. In Mandarin, Hokkien and Hindi, with more on the way.',

@@ -153,7 +153,7 @@ test('pages carry the name, and family pages stay out of search engines', async 
   const env = makeEnv();
   const get = async (path) => { const r = await worker.fetch(new Request(`https://site.test${path}`), env); return { html: await r.text(), headers: r.headers }; };
   const home = await get('/');
-  assert.ok(home.html.includes(`<title>${config.title}</title>`) && !home.html.includes('{{'));
+  assert.ok(home.html.includes(`<title>${config.frontTitle}</title>`) && !home.html.includes('{{'));
   assert.equal(home.headers.get('x-robots-tag'), null);
   assert.equal((await get('/privacy')).headers.get('x-robots-tag'), null);
   for (const path of [`/f/${'A'.repeat(22)}`, `/edit/${'A'.repeat(22)}`, '/new']) {

@@ -170,7 +170,7 @@ async function page(request, env, url) {
   // Visits are counted on public pages only. A family's page cannot reach GoatCounter at all.
   const counter = config.goatcounter && ['/', '/new', '/privacy', '/contact'].includes(url.pathname) ? ` https://${config.goatcounter}.goatcounter.com` : '';
   const html = (await template.text())
-    .replaceAll('{{title}}', escape(config.title))
+    .replaceAll('{{title}}', escape(url.pathname === '/' ? config.frontTitle : config.title))
     .replaceAll('{{origin}}', escape(url.origin))
     .replaceAll('{{description}}', escape(url.pathname.startsWith('/f/') ? config.familyDescription : config.description))
     // One address per page, so links ending in ?ref= are not listed separately.
