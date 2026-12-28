@@ -43,10 +43,18 @@ async function readBody(request) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-function countStatements(env, fromLink) {
-  const day = today();
-  const add = (event) => env.DB.prepare('INSERT INTO counts (day, event, n) VALUES (?1, ?2, 1) ON CONFLICT (day, event) DO UPDATE SET n = n + 1').bind(day, event);
-  return [add('family_created'), ...(fromLink ? [add('family_from_link')] : [])];
+// Totals for the day. Nothing says who, or which family.
+const addOne = (env, event) => env.DB.prepare('INSERT INTO counts (day, event, n) VALUES (?1, ?2, 1) ON CONFLICT (day, event) DO UPDATE SET n = n + 1').bind(today(), event);
+const countStatements = (env, fromLink) => [addOne(env, 'family_created'), ...(fromLink ? [addOne(env, 'family_from_link')] : [])];
+
+// Steps only the page can see. It sends the step's name and nothing else.
+const STEPS = ['start_page', 'steps_done', 'share_tapped', 'family_opened'];
+async function countStep(request, env) {
+  if (request.method !== 'POST') return problem(405, 'Not allowed.');
+  const step = await request.text();
+  if (!STEPS.includes(step)) return problem(400, 'Not a step we count.');
+  await addOne(env, step).run();
+  return json({ counted: true });
 }
 
 async function createFamily(request, env) {
@@ -59,6 +67,7 @@ async function createFamily(request, env) {
   await env.DB.batch([
     env.DB.prepare('INSERT INTO families (view_id, edit_hash, data, from_link, counted, updated_on) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
       .bind(id, await fingerprint(proof), body.data, from ? 1 : 0, counted ? 1 : 0, today()),
+    addOne(env, 'tree_started'),
     ...(counted ? countStatements(env, from) : []),
   ]);
   return json({ id, version: 1 }, 201);
@@ -136,6 +145,10 @@ async function api(request, env, url) {
       if (request.method !== 'POST') return problem(405, 'Not allowed.');
       if (env.CREATE_LIMIT && !(await env.CREATE_LIMIT.limit({ key: visitor })).success) return problem(429, 'Too many tries. Please wait a minute and try again.');
       return await createFamily(request, env);
+    }
+    if (url.pathname === '/api/step') {
+      if (env.STEP_LIMIT && !(await env.STEP_LIMIT.limit({ key: visitor })).success) return problem(429, 'Too many tries.');
+      return await countStep(request, env);
     }
     if (url.pathname === '/api/contact') {
       if (env.CREATE_LIMIT && !(await env.CREATE_LIMIT.limit({ key: `contact ${visitor}` })).success) return problem(429, 'Too many tries. Please wait a minute and try again.');

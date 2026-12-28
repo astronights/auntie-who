@@ -37,7 +37,7 @@ Later, not now: Teochew, Cantonese, Malay, Tamil, mixed-language families, weddi
 - The privacy notice (`screens/privacy.js`) must match what is really saved. Update both together.
 - Relatives are linked only through parents and couples. When a link has no name (a sibling added before any parent, or a removed grandparent), a `hidden` person holds it, and is dropped when no longer needed.
 - A family's own title is stored for one pair of people, or for a path, which covers everyone under the same rule in the title file.
-- Counts are daily totals only. A family counts when it reaches 3 people.
+- Counts are daily totals only. A family counts when it reaches 3 people. `countStep` in `store.js` adds the steps only the page can see (owner's choice, 28 December 2026): it sends the step's name and nothing else, never an id. No admin page: one query in docs/going-live.md. No screen recording tools.
 - The size limit is 60 people. The free limit of 15 belongs to Phase 3 and is not confirmed.
 - Inside the scrambled family: `bundle` (layout number), `kind` (only `family` so far), `languages`, `title` and `style` (layout 2), then the facts. New family features and display choices go here, never finished drawings. `tests/bundles/` holds one saved family per layout; never edit those.
 - Outside it, in their own tables when needed: payments (families could fake a mark in their own bundle) and lists of recordings (files go in R2, scrambled). Popularity of languages can only come from anonymous daily counts.

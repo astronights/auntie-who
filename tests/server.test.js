@@ -105,17 +105,17 @@ test('counts families once, when they are big enough, and links from real famili
   const env = makeEnv();
   const put = (id, version) => send(env, 'PUT', `/api/families/${id}`, { key: proof, body: { ...big, version } });
   const a = await create(env, small);
-  assert.deepEqual(counts(env), {});
+  assert.deepEqual(counts(env), { tree_started: 1 });
   await put(a.id, 1);
   await put(a.id, 2);
-  assert.deepEqual(counts(env), { family_created: 1 });
+  assert.deepEqual(counts(env), { tree_started: 1, family_created: 1 });
 
   const b = await create(env, { ...small, from: a.id });
   await put(b.id, 1);
   await create(env, { ...big, from: 'B'.repeat(22) });
-  assert.deepEqual(counts(env), { family_created: 3, family_from_link: 1 });
+  assert.deepEqual(counts(env), { tree_started: 3, family_created: 3, family_from_link: 1 });
   await send(env, 'DELETE', `/api/families/${b.id}`, { key: proof });
-  assert.deepEqual(counts(env), { family_created: 3, family_from_link: 1 }, 'deleting a family keeps the totals');
+  assert.deepEqual(counts(env), { tree_started: 3, family_created: 3, family_from_link: 1 }, 'deleting a family keeps the totals');
 });
 
 test('bad requests are refused politely', async () => {
@@ -250,4 +250,18 @@ test('search engines are told about public pages and never about a family', asyn
     assert.match(page.robots, /noindex/);
     assert.ok(!page.text.includes('canonical'));
   }
+});
+
+test('steps are counted by name only, and nothing else is accepted', async () => {
+  const env = makeEnv();
+  const step = (body, method = 'POST', e = env) => worker.fetch(new Request('https://site.test/api/step', { method, body: method === 'POST' ? body : undefined }), e);
+  for (const name of ['start_page', 'steps_done', 'share_tapped', 'family_opened', 'family_opened']) assert.equal((await step(name)).status, 200);
+  for (const wrong of ['', 'family_created', 'family_opened/abc', 'x'.repeat(9999), viewKey]) assert.equal((await step(wrong)).status, 400);
+  assert.equal((await step('', 'GET')).status, 405);
+  assert.equal((await step('start_page', 'POST', { ...env, STEP_LIMIT: { limit: async () => ({ success: false }) } })).status, 429);
+  assert.deepEqual(counts(env), { start_page: 1, steps_done: 1, share_tapped: 1, family_opened: 2 });
+  await create(env, small);
+  assert.equal(counts(env).tree_started, 1);
+  const query = read('docs/going-live.md').match(/SELECT day,[\s\S]*?;/)[0];
+  assert.deepEqual({ ...env.db.prepare(query).get(), day: '' }, { day: '', opened_start: 1, started: 1, three_people: 0, finished_steps: 1, shared: 1, relatives_opened: 2, new_from_link: 0 });
 });

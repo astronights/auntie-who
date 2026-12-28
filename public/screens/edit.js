@@ -9,7 +9,7 @@ import { cleanText } from '../lib/validate.js';
 import { STYLES, COLOURS, paperOf, stillTree, svg } from '../tree/draw.js';
 import { layoutFamily } from '../tree/layout.js';
 import { titleFor, titleForm, treeLabel } from './family.js';
-import { rememberFamily } from '../store.js';
+import { rememberFamily, countStep } from '../store.js';
 import {
   el, button, linkButton, panel, field, textInput, choices, dropdown, checkbox, orderSelect, orderHint, form, copyButton, whatsApp, head, avatar, icon,
 } from '../ui.js';
@@ -74,13 +74,16 @@ export function stepPanel(ctx, step) {
     siblingForm(ctx, person, label, go)];
 }
 
+// For the buttons that send the family's link, not the private edit link.
+const countShare = (event) => { if (event.target.closest('.button')) countStep('share_tapped'); };
+
 // The end of the first steps: anything still unclear, then straight to sharing.
 export function endPanel(ctx, ending) {
   const ask = ending === 'done' && questions(ctx, indexFamily(ctx.family));
   if (ask) return [head('Almost done', { back: ctx.link(''), backLabel: 'Close' }), ctx.notice(), ask, linkButton('Skip for now', ctx.link('start/share'), 'plain')];
   return [
     head('Your tree is ready', { sub: 'Send it to your family. They tap their own name and see what to call everyone.', back: ctx.link(''), backLabel: 'Close' }),
-    el('div', { cls: 'stack' },
+    el('div', { cls: 'stack', onclick: countShare },
       whatsApp('Send to your family', `${config.familyDescription}\n${ctx.viewUrl}`),
       copyButton('Copy the link', ctx.viewUrl)),
     el('p', { cls: 'soft' }, 'Anyone with this link can see the names. They cannot change anything.'),
@@ -307,7 +310,7 @@ export function sharePanel(ctx) {
     const url = person ? `${ctx.viewUrl}/for/${person.id}` : ctx.viewUrl;
     links.replaceChildren(
       el('p', { role: 'status' }, person ? `Always opens as ${person.name}. It stops working if you remove them.` : 'They tap their own name when it opens.'),
-      el('div', { cls: 'stack' },
+      el('div', { cls: 'stack', onclick: countShare },
         whatsApp('Share on WhatsApp', `${person ? `${person.name}, see what to call everyone in our family.` : config.familyDescription}\n${url}`),
         copyButton('Copy the link', url)),
       el('p', { cls: 'soft' }, 'Anyone with this link can see the names and how everyone is related. They cannot change anything. ',

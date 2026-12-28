@@ -11,7 +11,7 @@ import { setAgeOrder, setSex, visible, familyName, fullName, firstSteps } from '
 import { cleanText } from './lib/validate.js';
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
-import { loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
+import { countStep, loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
 import { STYLES, TITLE, useTheme, useColour } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
@@ -183,7 +183,7 @@ function panelFor({ page, viewer, relative, person, role, step, ending }) {
   if (page === 'share') return sharePanel(ctx);
   if (page === 'design') return designPanel(ctx);
   if (step) return stepPanel(ctx, step);
-  if (ending) return endPanel(ctx, ending);
+  if (ending) { countStep('steps_done'); return endPanel(ctx, ending); }
   if (page === 'build') return role ? addPanel(ctx, person, role) : person ? personPanel(ctx, person) : buildPanel(ctx);
   if (viewer && relative) return relativePanel(ctx, viewer, relative);
   return viewer ? viewerPanel(ctx, viewer) : whoPanel(ctx);
@@ -336,7 +336,7 @@ async function start() {
   if (!ctx.id) countVisit();
   if (area === 'contact' && document.body.dataset.contact) { app.replaceChildren(...contactScreen()); return; }
   if (area === 'privacy') { app.replaceChildren(...privacyScreen()); return; }
-  if (area === 'new') { app.replaceChildren(...newPage()); return; }
+  if (area === 'new') { countStep('start_page'); app.replaceChildren(...newPage()); return; }
   if (area && !ctx.id) { stop('There is nothing at this address. Please check the link.'); return; }
   if (ctx.id) ({ family: saved, version } = await loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }));
   else {
@@ -369,6 +369,8 @@ async function start() {
     else render();
   });
   render();
+  // Looking at your own tree on the phone that made it is not a relative opening it.
+  if (area === 'f' && !myFamilies().some((f) => f.id === id)) countStep('family_opened');
 }
 
 const stop = (text) => app.replaceChildren(el('div', { cls: 'loading' }, el('p', { role: 'alert' }, text), linkButton('Go to the front page', '/', 'main')));

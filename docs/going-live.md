@@ -27,13 +27,26 @@ After this, every push to `main` updates the live site.
 ## 4. Turn off the Vercel copy
 It has no database, so it only shows the demo. Delete the project in Vercel once Cloudflare works.
 
-## Reading the two counts
+## Reading the counts
 In the database's **Console** tab, run:
 
-    SELECT event, SUM(n) AS total FROM counts GROUP BY event;
+    SELECT day,
+      SUM(n * (event = 'start_page')) AS opened_start,
+      SUM(n * (event = 'tree_started')) AS started,
+      SUM(n * (event = 'family_created')) AS three_people,
+      SUM(n * (event = 'steps_done')) AS finished_steps,
+      SUM(n * (event = 'share_tapped')) AS shared,
+      SUM(n * (event = 'family_opened')) AS relatives_opened,
+      SUM(n * (event = 'family_from_link')) AS new_from_link
+    FROM counts GROUP BY day ORDER BY day;
 
-- `family_created`: families that reached at least 3 people. Your own test families count too.
-- `family_from_link`: how many of those were started from another family's page.
+- Each number is a total for the day (UTC), so a person who loads a page twice counts twice. Your own visits count too.
+- `opened_start`, `finished_steps`, `shared`: opened the start page, reached the end of the first steps, tapped a button that sends the family's link.
+- `started`: a tree was saved for the first time, with one person.
+- `three_people`: trees that reached at least 3 people.
+- `relatives_opened`: a family's page was opened, except on the device that made it.
+- `new_from_link`: trees that reached 3 people and were started from another family's page.
+- Only `three_people` and `new_from_link` were counted before 28 December 2026.
 
 ## If someone asks you to delete a family
 You cannot read families, but you can delete one. Ask for the part of its link between `/f/` and `#`, then run this in the **Console** tab with that code in place of CODE:

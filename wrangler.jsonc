@@ -30,6 +30,8 @@
   // Per visitor, per minute. Stops someone filling the database.
   "ratelimits": [
     { "name": "CREATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
-    { "name": "API_LIMIT", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+    { "name": "API_LIMIT", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } },
+    // Roomy enough for a whole family opening the link on one connection.
+    { "name": "STEP_LIMIT", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } }
   ]
 }

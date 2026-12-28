@@ -46,6 +46,15 @@ export const deleteFamily = async (id, key) => call('DELETE', `/${id}`, { proof:
 
 export const sendMessage = (body) => call('POST', '', { body }, 'contact');
 
+// Adds one to the day's total for a step, once each time a page is loaded. Only the step's
+// name is sent, never who or which family. Nobody should notice if it fails.
+const counted = new Set();
+export function countStep(step) {
+  if (counted.has(step) || document.body.dataset.server !== 'yes') return;
+  counted.add(step);
+  fetch('/api/step', { method: 'POST', body: step, keepalive: true }).catch(() => {});
+}
+
 // Private browsing and some in-app browsers refuse storage. The site works without it.
 const read = (storage, name, fallback) => { try { return JSON.parse(globalThis[storage].getItem(name)) ?? fallback; } catch { return fallback; } };
 const write = (storage, name, value) => { try { globalThis[storage].setItem(name, JSON.stringify(value)); return true; } catch { return false; } };
