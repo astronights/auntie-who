@@ -13,7 +13,7 @@
     "binding": "ASSETS",
     // Pages go through the Worker to fill in the name. Scripts, styles and title
     // data do not, so they are free and unlimited.
-    "run_worker_first": ["/", "/new", "/privacy", "/contact", "/f/*", "/edit/*", "/api/*"]
+    "run_worker_first": ["/", "/new", "/privacy", "/contact", "/check", "/f/*", "/edit/*", "/api/*"]
   },
   // Publishing must not wipe settings made in the dashboard, such as CONTACT_TO.
   "keep_vars": true,
@@ -32,6 +32,8 @@
     { "name": "CREATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     { "name": "API_LIMIT", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } },
     // Roomy enough for a whole family opening the link on one connection.
-    { "name": "STEP_LIMIT", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } }
+    { "name": "STEP_LIMIT", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } },
+    // Answers on the title check, where people tap through quickly.
+    { "name": "CHECK_LIMIT", "namespace_id": "1004", "simple": { "limit": 60, "period": 60 } }
   ]
 }

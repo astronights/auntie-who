@@ -2,6 +2,7 @@
 //   /              front page with the made-up family
 //   /new           start a tree
 //   /privacy       privacy notice
+//   /check         people who speak a language say whether its titles sound right
 //   /f/<id>#<view key>     a family, for relatives
 //   /edit/<id>#<edit key>  a family, for the person with the private edit link
 // Keys come after # because browsers never send that part to a server.
@@ -11,8 +12,8 @@ import { setAgeOrder, setSex, visible, familyName, fullName, firstSteps } from '
 import { cleanText } from './lib/validate.js';
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
-import { countStep, loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
-import { STYLES, TITLE, useTheme, useColour } from './tree/draw.js';
+import { checksFor, countStep, getJson, loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
+import { STYLES, useColour } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
 import { buildPanel, designPanel, personPanel, addPanel, stepPanel, endPanel, sharePanel } from './screens/edit.js';
@@ -20,8 +21,9 @@ import { posterScreen } from './screens/poster.js';
 import { homePage, newPage, brand } from './screens/home.js';
 import { privacyScreen } from './screens/privacy.js';
 import { contactScreen } from './screens/contact.js';
+import { checkPage } from './screens/check.js';
 import { countVisit } from './visits.js';
-import { el, linkButton, iconButton, icon } from './ui.js';
+import { dress, el, linkButton, iconButton, icon } from './ui.js';
 
 const app = document.getElementById('app');
 const [, area, id] = location.pathname.split('/');
@@ -302,12 +304,6 @@ function chooseStyle(style) {
 }
 
 // ---------- Start ----------
-async function getJson(path) {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error('Sorry, this page could not be loaded. Please check your connection and try again.');
-  return response.json();
-}
-
 // Title files, voices, lettering and colours for one culture.
 const files = new Map();
 async function useLanguages(ids) {
@@ -315,11 +311,8 @@ async function useLanguages(ids) {
   if (wanted.join() === ctx.languages.map((l) => l.id).join()) return;
   for (const x of wanted) if (!files.has(x)) files.set(x, await getJson(`/data/titles/${x}.json`));
   ctx.languages = wanted.map((x) => files.get(x));
-  document.body.dataset.culture = ctx.culture.id;
-  useTheme(ctx.culture.theme);
-  // Names are measured to fit, so wait for the lettering, but not for long.
-  const words = ctx.languages.map((l) => l.titles[0].text).join('');
-  await Promise.race([Promise.all([document.fonts.load('700 15px Figtree', 'A'), document.fonts.load(`600 27px ${TITLE}`, words)]), new Promise((done) => { setTimeout(done, 1500); })]).catch(() => {});
+  if (!ctx.others) for (const language of ctx.languages) checksFor(language.id).then(({ agreed }) => { language.agreed = agreed; });
+  await dress(ctx.culture, ctx.languages);
   for (const language of [...ctx.languages, ...(ctx.others ?? [])]) {
     if (ctx.voices.has(language.id)) continue;
     ctx.voices.set(language.id, null);
@@ -336,6 +329,7 @@ async function start() {
   if (!ctx.id) countVisit();
   if (area === 'contact' && document.body.dataset.contact) { app.replaceChildren(...contactScreen()); return; }
   if (area === 'privacy') { app.replaceChildren(...privacyScreen()); return; }
+  if (area === 'check' && ctx.server) { await checkPage(app); return; }
   if (area === 'new') { countStep('start_page'); app.replaceChildren(...newPage()); return; }
   if (area && !ctx.id) { stop('There is nothing at this address. Please check the link.'); return; }
   if (ctx.id) ({ family: saved, version } = await loadFamily(ctx.id, ctx.canEdit ? { editKey: ctx.key } : { viewKey: ctx.key }));

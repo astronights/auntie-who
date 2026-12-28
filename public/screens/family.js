@@ -6,6 +6,7 @@ import { visible, setTitle, removeTitle, whichOne, fullName } from '../lib/edit.
 import { cleanText } from '../lib/validate.js';
 import { speak } from '../lib/speech.js';
 import { setStart, sendMessage } from '../store.js';
+import { titleKey } from '../lib/check.js';
 import { SIDES } from '../tree/draw.js';
 import { el, han, button, linkButton, panel, field, textInput, checkbox, form, head, avatar, iconButton, languageSwitch } from '../ui.js';
 
@@ -136,7 +137,7 @@ export function relativePanel(ctx, viewer, person) {
     extra.length > 0 && el('details', { cls: 'block' }, el('summary', {}, 'More ways to say it'), tint(el('div', { cls: 'card' }, extra.map((x) => phrase(ctx, ctx.language, x))), side)),
     looksWrong(ctx, relation, result),
     !ctx.only && button(`See the tree as ${person.name}`, () => { location.hash = ctx.link(person.id); }, 'wide'),
-    result.options.some((o) => o.status === 'unchecked') && el('p', { cls: 'small' }, uncheckedNote()),
+    result.options.some((o) => o.status === 'unchecked') && el('p', { cls: 'small' }, uncheckedNote(ctx.language, result.options), ctx.demo && ctx.server && !ctx.others && [' ', el('a', { href: `/check?language=${ctx.language.id}` }, `Speak ${ctx.language.name}? Help us check.`)]),
   ];
 }
 
@@ -156,7 +157,7 @@ function looksWrong(ctx, relation, result) {
   return box;
 }
 
-function tint(node, side) {
+export function tint(node, side) {
   node.style.setProperty('--soft', SIDES[side].soft);
   node.style.setProperty('--deep', SIDES[side].deep);
   return node;
@@ -164,7 +165,7 @@ function tint(node, side) {
 
 // The one way anything to say is shown: the words, how to say them, what they mean, and a
 // button to hear them if the phone has a voice for the language.
-function phrase(ctx, language, { label, text, say, roman, english, note }, big = false) {
+export function phrase(ctx, language, { label, text, say, roman, english, note }, big = false) {
   const voice = ctx.voices.get(language.id);
   // A voice cannot read a title typed in another script, such as English letters.
   const heard = voice && new RegExp(`\\p{Script=${language.script}}`, 'u').test(text);
@@ -214,7 +215,12 @@ function otherWords(result) {
   return [...numbers, ...(result.title.alternatives ?? [])].map(({ text, say, roman, note }) => ({ label: 'Another word', text, say, roman, note }));
 }
 
-export const uncheckedNote = () => 'Suggested titles are not yet checked by a fluent speaker. If unsure, ask an older relative.';
+// Agreeing is not the same as checked, so the two are never mixed up.
+export function uncheckedNote(language, options = []) {
+  const people = Math.min(...options.map((o) => language.agreed?.[titleKey({ paths: [], ...o })] ?? 0));
+  if (people > 0 && Number.isFinite(people)) return `${people} ${language.name} speakers say this sounds right. If unsure, ask an older relative.`;
+  return 'Suggested titles are not yet checked by a fluent speaker. If unsure, ask an older relative.';
+}
 
 // ---------- Changing a title (edit link only) ----------
 export function titleForm(ctx, relation, viewer, person, result) {

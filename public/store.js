@@ -46,6 +46,17 @@ export const deleteFamily = async (id, key) => call('DELETE', `/${id}`, { proof:
 
 export const sendMessage = (body) => call('POST', '', { body }, 'contact');
 
+export async function getJson(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error('Sorry, this page could not be loaded. Please check your connection and try again.');
+  return response.json();
+}
+
+// What people said on the title check. `agreed` has the titles enough of them agree with, and
+// `asked` how many answers each title has. The site works without either.
+export const checksFor = (language) => (document.body.dataset.server === 'yes' ? getJson(`/api/check/${language}`) : Promise.reject()).catch(() => ({ agreed: {}, asked: {} }));
+export const sendCheck = (language, body) => call('POST', `/${language}`, { body }, 'check');
+
 // Adds one to the day's total for a step, once each time a page is loaded. Only the step's
 // name is sent, never who or which family. Nobody should notice if it fails.
 const counted = new Set();
@@ -66,6 +77,10 @@ export function rememberFamily(entry) {
   return write('localStorage', 'families', [{ ...old, ...entry }, ...others]);
 }
 export const forgetFamily = (id) => write('localStorage', 'families', myFamilies().filter((f) => f.id !== id));
+
+// Which titles were answered on this device, so nobody is asked twice.
+export const myChecks = (language) => read('localStorage', `checked-${language}`, {});
+export const rememberChecks = (language, answers) => write('localStorage', `checked-${language}`, answers);
 
 // Carries a relative from someone's family page to the "make your own" page.
 export const setStart = (start) => write('sessionStorage', 'start', start);

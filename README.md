@@ -29,6 +29,7 @@ There is no build step. Cloudflare serves `public/` and runs `worker/index.js`.
 | `public/tree/` | The tree: where people stand (`layout.js`), the drawing and the looks (`draw.js`), tapping, zooming and spinning (`stage.js`) |
 | `public/fonts/` | Figtree, LXGW WenKai (cut down to the characters in the title files), Noto Serif Devanagari and Gowun Batang (also cut down, so a new Korean word needs `hangul.woff2` and `tests/fonts/hangul.txt` made again), all free to use |
 | `public/screens/` | Front page, what relatives see, editing, the poster |
+| `public/lib/check.js`, `public/screens/check.js` | The title check at `/check`: its big made-up family, and the questions |
 | `worker/index.js` | Server: pages, saving, private edit links, counts |
 | `db/schema.sql` | Database tables |
 

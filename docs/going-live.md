@@ -48,6 +48,20 @@ In the database's **Console** tab, run:
 - `new_from_link`: trees that reached 3 people and were started from another family's page.
 - Only `three_people` and `new_from_link` were counted before 28 December 2026.
 
+## What people said on the title check
+The page is `/check`. Link straight to a language with `/check?language=ko` (or `hi`, `zh`, `nan`), and add `&ref=reddit` to see where people came from. Answers never change the site by themselves. Run this in the **Console** tab, disputed titles first:
+
+    SELECT language, title,
+      SUM(n * (answer = 'right')) AS sounds_right,
+      SUM(n * (answer = 'other')) AS say_something_else,
+      SUM(n * (answer = 'unsure')) AS not_sure,
+      GROUP_CONCAT(CASE WHEN word <> '' THEN word || ' x' || n END, ', ') AS their_words
+    FROM checks GROUP BY language, title ORDER BY say_something_else DESC, sounds_right DESC;
+
+- From 5 "sounds right", and at least 5 for every "something else", the site says how many speakers agree with that title. That is not the same as checked by a fluent speaker you trust.
+- Changing a title starts its count again from nothing.
+- There is no sign-up, so one person could answer twice.
+
 ## If someone asks you to delete a family
 You cannot read families, but you can delete one. Ask for the part of its link between `/f/` and `#`, then run this in the **Console** tab with that code in place of CODE:
 

@@ -13,6 +13,7 @@ export const config = {
   intro: 'Know what to call every relative before they reach the door. In Mandarin, Hokkien, Hindi and Korean, with more on the way.',
   demo: 'Try the demo below. Tap anyone.',
   familyDescription: 'Tap your name to see what to call everyone in our family.',
+  checkDescription: 'Do you speak Mandarin, Hokkien, Hindi or Korean? Tap through a family tree and tell us which titles sound right.',
   // The site's code at goatcounter.com, for counting visits to the public pages.
   // Left empty, nothing is counted.
   goatcounter: 'astronights',

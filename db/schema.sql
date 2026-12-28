@@ -17,3 +17,15 @@ CREATE TABLE IF NOT EXISTS counts (
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, event)
 ) WITHOUT ROWID;
+
+-- The title check: how many people gave each answer about a suggested title.
+-- The Worker makes this one by itself if it is missing (CHECKS_TABLE in worker/index.js).
+CREATE TABLE IF NOT EXISTS checks (
+  language TEXT NOT NULL,
+  title TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  -- What they say instead, if they typed it.
+  word TEXT NOT NULL DEFAULT '',
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (language, title, answer, word)
+) WITHOUT ROWID;

@@ -1,5 +1,5 @@
 // Small building blocks shared by every screen.
-import { svg, seal, initial, SIDES } from './tree/draw.js';
+import { svg, seal, initial, SIDES, TITLE, useTheme } from './tree/draw.js';
 
 // Builds elements with text only, so a name can never be treated as code.
 export function el(tag, props = {}, ...children) {
@@ -112,3 +112,12 @@ export const whatsApp = (label, text) => el('a', {
 export const segment = (label, options, chosen, onpick) => el('div', { cls: 'segment', role: 'group', 'aria-label': label },
   options.map(([value, name]) => el('button', { type: 'button', 'aria-pressed': String(value === chosen), onclick: () => onpick(value) }, name)));
 export const languageSwitch = (ctx) => ctx.languages.length > 1 && segment('Language', ctx.languages.map((l) => [l.id, l.name]), ctx.language.id, ctx.setLanguage);
+
+// The colours and lettering of a culture. Names are measured to fit, so wait for the
+// lettering, but not for long.
+export async function dress(culture, languages) {
+  document.body.dataset.culture = culture.id;
+  useTheme(culture.theme);
+  const words = languages.map((l) => l.titles[0].text).join('');
+  await Promise.race([Promise.all([document.fonts.load('700 15px Figtree', 'A'), document.fonts.load(`600 27px ${TITLE}`, words)]), new Promise((done) => { setTimeout(done, 1500); })]).catch(() => {});
+}

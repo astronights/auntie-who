@@ -1,6 +1,8 @@
 // The server: gives out the page, and stores families in D1.
 // Families arrive scrambled (public/lib/secret.js). Nothing here can read them.
-import { config, sampleFor } from '../public/config.js';
+import { config, cultures, sampleFor } from '../public/config.js';
+import { ANSWERS, agreed, titleKey } from '../public/lib/check.js';
+import { withoutKeys } from '../public/lib/secret.js';
 
 const VIEW_ID = /^[A-Za-z0-9_-]{22}$/;
 const EDIT_PROOF = /^[A-Za-z0-9_-]{43}$/;
@@ -55,6 +57,43 @@ async function countStep(request, env) {
   if (!STEPS.includes(step)) return problem(400, 'Not a step we count.');
   await addOne(env, step).run();
   return json({ counted: true });
+}
+
+// The title check. Only totals are kept: the title, the answer, and the word they typed.
+// Nothing here changes what the site suggests.
+const CHECKS_TABLE = "CREATE TABLE IF NOT EXISTS checks (language TEXT NOT NULL, title TEXT NOT NULL, answer TEXT NOT NULL, word TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (language, title, answer, word)) WITHOUT ROWID";
+async function withChecks(env, work) {
+  try { return await work(); } catch (error) {
+    if (!/no such table/.test(error.message)) throw error;
+    await env.DB.prepare(CHECKS_TABLE).run();
+    return work();
+  }
+}
+async function titleChecks(request, env, url, language) {
+  if (!cultures.some((c) => c.languages.includes(language))) return problem(404, 'We do not have that language.');
+  if (request.method === 'GET') {
+    const { results } = await withChecks(env, () => env.DB.prepare("SELECT title, SUM(n) AS n, SUM(n * (answer = 'right')) AS right, SUM(n * (answer = 'other')) AS other FROM checks WHERE language = ?1 GROUP BY title").bind(language).all());
+    const response = json({
+      agreed: Object.fromEntries(results.filter(agreed).map((r) => [r.title, r.right])),
+      asked: Object.fromEntries(results.map((r) => [r.title, r.n])),
+    });
+    // Every visit asks for this, so a browser keeps it for an hour.
+    response.headers.set('cache-control', 'private, max-age=3600');
+    return response;
+  }
+  if (request.method !== 'POST') return problem(405, 'Not allowed.');
+  const wrong = new BadRequest('That could not be saved. Please reload the page and try again.');
+  const text = await request.text();
+  if (text.length > 2000) throw wrong;
+  let body;
+  try { body = JSON.parse(text); } catch { throw wrong; }
+  if (!ANSWERS.includes(body?.answer)) throw wrong;
+  // Only titles we really suggest can be answered.
+  const file = await (await env.ASSETS.fetch(new Request(new URL(`/data/titles/${language}.json`, url)))).json();
+  if (!file.titles.some((rule) => titleKey(rule) === body.title)) throw wrong;
+  const word = body.answer === 'other' && typeof body.word === 'string' ? withoutKeys(body.word).trim().slice(0, 60) : '';
+  await withChecks(env, () => env.DB.prepare('INSERT INTO checks (language, title, answer, word, n) VALUES (?1, ?2, ?3, ?4, 1) ON CONFLICT (language, title, answer, word) DO UPDATE SET n = n + 1').bind(language, body.title, body.answer, word).run());
+  return json({ saved: true });
 }
 
 async function createFamily(request, env) {
@@ -150,6 +189,11 @@ async function api(request, env, url) {
       if (env.STEP_LIMIT && !(await env.STEP_LIMIT.limit({ key: visitor })).success) return problem(429, 'Too many tries.');
       return await countStep(request, env);
     }
+    const checking = url.pathname.match(/^\/api\/check\/([a-z]{2,3})$/)?.[1];
+    if (checking) {
+      if (request.method !== 'GET' && env.CHECK_LIMIT && !(await env.CHECK_LIMIT.limit({ key: visitor })).success) return problem(429, 'That was quick! Please wait a minute and carry on.');
+      return await titleChecks(request, env, url, checking);
+    }
     if (url.pathname === '/api/contact') {
       if (env.CREATE_LIMIT && !(await env.CREATE_LIMIT.limit({ key: `contact ${visitor}` })).success) return problem(429, 'Too many tries. Please wait a minute and try again.');
       return await contact(request, env, url);
@@ -181,14 +225,14 @@ async function page(request, env, url) {
   const template = await env.ASSETS.fetch(new Request(new URL('/', url), { method: 'GET' }));
   const isPrivate = !LISTED.includes(url.pathname);
   // Visits are counted on public pages only. A family's page cannot reach GoatCounter at all.
-  const counter = config.goatcounter && ['/', '/new', '/privacy', '/contact'].includes(url.pathname) ? ` https://${config.goatcounter}.goatcounter.com` : '';
+  const counter = config.goatcounter && ['/', '/new', '/privacy', '/contact', '/check'].includes(url.pathname) ? ` https://${config.goatcounter}.goatcounter.com` : '';
   const html = (await template.text())
     .replaceAll('{{title}}', escape(url.pathname === '/' ? config.frontTitle : config.title))
     .replaceAll('{{origin}}', escape(url.origin))
-    .replaceAll('{{description}}', escape(url.pathname.startsWith('/f/') ? config.familyDescription : config.description))
+    .replaceAll('{{description}}', escape(url.pathname.startsWith('/f/') ? config.familyDescription : url.pathname === '/check' ? config.checkDescription : config.description))
     // One address per page, so links ending in ?ref= are not listed separately.
     .replace('</head>', isPrivate ? '</head>' : `<link rel="canonical" href="${escape(url.origin + url.pathname)}">\n</head>`)
-    .replace('data-server="no"', `data-server="yes"${canContact(env) ? ' data-contact="yes"' : ''}${['/', '/new'].includes(url.pathname) ? ` data-sample="${sampleFor(request.cf?.country).id}"` : ''}`);
+    .replace('data-server="no"', `data-server="yes"${canContact(env) ? ' data-contact="yes"' : ''}${['/', '/new', '/check'].includes(url.pathname) ? ` data-sample="${sampleFor(request.cf?.country).id}"` : ''}`);
   return new Response(request.method === 'HEAD' ? null : html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
