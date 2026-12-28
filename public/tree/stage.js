@@ -124,6 +124,10 @@ export class Tree {
     // every generation has to fit.
     const readable = this.embedded && w >= 820 ? Math.min(all, 0.66) : this.embedded ? Math.max(all, Math.min(0.85, (full - 150) / tall)) : w < 620 ? 0.7 : 0.66;
     const middle = { x: layout.width / 2 - (this.style === 'code' ? 40 : 0), y: high / 2 + (space ? 32 + room.below / 2 : (below - above) / 2) };
+    // Where the people themselves are, without the space kept round them.
+    this.people = space
+      ? { left: middle.x - wide / 2, right: middle.x + wide / 2, top: middle.y - tall / 2, bottom: middle.y + tall / 2, w, h }
+      : { left: -45, right: layout.width + 45, top: -50, bottom: high + 60, w, h };
     let zoom = all;
     let centre = middle;
     if (!whole && all < readable && !(space && this.embedded)) {
@@ -145,7 +149,12 @@ export class Tree {
 
   move(target, jump) {
     cancelAnimationFrame(this.moving);
-    const apply = () => this.world.setAttribute('transform', `translate(${this.camera.x} ${this.camera.y}) scale(${this.camera.zoom})`);
+    const apply = () => {
+      const { x, y, zoom } = this.camera;
+      this.world.setAttribute('transform', `translate(${x} ${y}) scale(${zoom})`);
+      const p = this.people;
+      this.onview?.(x + p.left * zoom > -12 && x + p.right * zoom < p.w + 12 && y + p.top * zoom > -12 && y + p.bottom * zoom < p.h + 12);
+    };
     if (jump || calm.matches) { this.camera = target; apply(); return; }
     const from = { ...this.camera };
     const start = performance.now();

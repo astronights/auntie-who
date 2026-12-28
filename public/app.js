@@ -138,9 +138,12 @@ function buildShell() {
   const sheet = el('div', { cls: 'sheet-holder' });
   const corner = el('div', { cls: 'corner' });
   const zoom = el('div', { cls: 'zoom' }, iconButton('fit', 'See everyone', () => tree.frame(false, true)));
+  zoom.hidden = true;
   const panel = el('aside', { cls: 'panel', 'aria-label': 'Details' });
   stage.append(canvas, list, sheet, corner, zoom);
   tree = new Tree(canvas, { embedded: ctx.demo, onpick, onsign: ctx.canEdit && editTitle });
+  // Offered only when it would do something.
+  tree.onview = (everyone) => { zoom.hidden = everyone; };
   // On a phone the front page's panel lies over the tree instead of below it.
   tree.covered = () => (getComputedStyle(panel).position === 'absolute' ? panel.offsetHeight - 10 : 0);
   parts = { canvas, list, sheet, corner, zoom, panel, shell: el('div', { cls: `shell${ctx.demo ? ' embedded' : ''}` }, stage, panel), menu: el('nav', { cls: 'tabs' }), title: ctx.canEdit ? el('button', { cls: 'family-name', type: 'button', onclick: editTitle }, el('span'), icon('pencil')) : el('span', { cls: 'family-name' }, el('span')) };

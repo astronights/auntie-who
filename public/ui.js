@@ -19,7 +19,7 @@ export const han = (language, text, tag = 'span', extra = '') => el(tag, {
 
 const ICONS = {
   back: '<path d="M15 5l-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
-  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', sound: '<path d="M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',
+  fit: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M7.500 10.500h6"/>', sound: '<path d="M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',
   tree: '<path d="M12 8v4M6 16v-1.500Q6 12 8.500 12h7Q18 12 18 14.500V16"/><circle cx="12" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>', share: '<path d="M12 15V4M8 7.500L12 3.500l4 4M5 13v5.500Q5 20 6.500 20h11q1.500 0 1.500-1.500V13"/>',
   poster: '<path d="M7 9V4h10v5M7 17H4.500Q4 17 4 16.500v-6Q4 9 5.500 9h13q1.500 0 1.500 1.500v6q0 .5-.5.5H17M7 14h10v6H7z"/>', people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20q.5-6 6.500-6t6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500q3 1 3.500 5.500"/>',
