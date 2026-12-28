@@ -153,16 +153,28 @@ async function api(request, env, url) {
 
 const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+// The pages search engines may list. Everything else is marked noindex.
+const LISTED = ['/', '/privacy', '/contact'];
+
+// Family pages are not blocked in robots.txt: a search engine has to open a page to see its noindex.
+// They are never named in either file.
+const forSearch = {
+  '/robots.txt': (origin) => ['text/plain', `User-agent: *\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`],
+  '/sitemap.xml': (origin) => ['application/xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${LISTED.map((path) => `<url><loc>${origin}${path}</loc></url>`).join('\n')}\n</urlset>\n`],
+};
+
 // One page for every address. Previews in WhatsApp show the site's name, never the family's.
 async function page(request, env, url) {
   const template = await env.ASSETS.fetch(new Request(new URL('/', url), { method: 'GET' }));
-  const isPrivate = !['/', '/privacy', '/contact'].includes(url.pathname);
+  const isPrivate = !LISTED.includes(url.pathname);
   // Visits are counted on public pages only. A family's page cannot reach GoatCounter at all.
   const counter = config.goatcounter && ['/', '/new', '/privacy', '/contact'].includes(url.pathname) ? ` https://${config.goatcounter}.goatcounter.com` : '';
   const html = (await template.text())
     .replaceAll('{{title}}', escape(config.title))
     .replaceAll('{{origin}}', escape(url.origin))
     .replaceAll('{{description}}', escape(url.pathname.startsWith('/f/') ? config.familyDescription : config.description))
+    // One address per page, so links ending in ?ref= are not listed separately.
+    .replace('</head>', isPrivate ? '</head>' : `<link rel="canonical" href="${escape(url.origin + url.pathname)}">\n</head>`)
     .replace('data-server="no"', `data-server="yes"${canContact(env) ? ' data-contact="yes"' : ''}${['/', '/new'].includes(url.pathname) ? ` data-sample="${sampleFor(request.cf?.country).id}"` : ''}`);
   return new Response(request.method === 'HEAD' ? null : html, {
     headers: {
@@ -190,6 +202,10 @@ export default {
     }
     if (url.pathname.startsWith('/api/')) return api(request, env, url);
     if (!['GET', 'HEAD'].includes(request.method)) return new Response('Not allowed', { status: 405 });
+    if (Object.hasOwn(forSearch, url.pathname)) {
+      const [type, text] = forSearch[url.pathname](url.origin);
+      return new Response(request.method === 'HEAD' ? null : text, { headers: { 'content-type': `${type}; charset=utf-8`, 'x-content-type-options': 'nosniff' } });
+    }
     return page(request, env, url);
   },
 };

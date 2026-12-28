@@ -232,3 +232,22 @@ test('every page shares the same picture, so a preview never shows a family', as
     assert.ok(!html.includes('{{'));
   }
 });
+
+test('search engines are told about public pages and never about a family', async () => {
+  const get = async (path) => { const r = await worker.fetch(new Request(`https://site.test${path}`), makeEnv()); return { text: await r.text(), type: r.headers.get('content-type'), robots: r.headers.get('x-robots-tag') }; };
+  const robots = await get('/robots.txt');
+  assert.match(robots.type, /^text\/plain/);
+  assert.ok(robots.text.includes('Sitemap: https://site.test/sitemap.xml'));
+  assert.ok(!/Disallow: \/($|f|edit)/m.test(robots.text));
+  const map = await get('/sitemap.xml');
+  assert.match(map.type, /^application\/xml/);
+  const listed = [...map.text.matchAll(/<loc>https:\/\/site\.test([^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(listed, ['/', '/privacy', '/contact']);
+  for (const path of listed) assert.equal((await get(path)).robots, null);
+  assert.ok((await get('/?ref=reddit')).text.includes('<link rel="canonical" href="https://site.test/">'));
+  for (const path of [`/f/${'A'.repeat(22)}`, `/edit/${'A'.repeat(22)}`, '/new']) {
+    const page = await get(path);
+    assert.match(page.robots, /noindex/);
+    assert.ok(!page.text.includes('canonical'));
+  }
+});
