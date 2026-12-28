@@ -1,0 +1,23 @@
+{
+  "people": [
+    {"id": "sunja", "name": "Sunja", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "youngsoo", "name": "Youngsoo", "sex": "m", "parents": ["sunja"], "birthOrder": 1},
+    {"id": "jungsook", "name": "Jungsook", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "byungho", "name": "Byungho", "sex": "m", "parents": [], "birthOrder": null},
+    {"id": "kyunghee", "name": "Kyunghee", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "donghyun", "name": "Donghyun", "sex": "m", "parents": ["youngsoo", "jungsook"], "birthOrder": 1},
+    {"id": "eunji", "name": "Eunji", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "minho", "name": "Minho", "sex": "m", "parents": ["youngsoo", "jungsook"], "birthOrder": 2},
+    {"id": "jiyoung", "name": "Jiyoung", "sex": "f", "parents": ["byungho", "kyunghee"], "birthOrder": 1},
+    {"id": "sora", "name": "Sora", "sex": "f", "parents": ["youngsoo", "jungsook"], "birthOrder": 3},
+    {"id": "taehun", "name": "Taehun", "sex": "m", "parents": [], "birthOrder": null},
+    {"id": "junseo", "name": "Junseo", "sex": "m", "parents": ["byungho", "kyunghee"], "birthOrder": 2},
+    {"id": "yuna", "name": "Yuna", "sex": "f", "parents": ["byungho", "kyunghee"], "birthOrder": 3},
+    {"id": "jihoon", "name": "Jihoon", "sex": "m", "parents": ["donghyun", "eunji"], "birthOrder": 1},
+    {"id": "minjun", "name": "Minjun", "sex": "m", "parents": ["minho", "jiyoung"], "birthOrder": 1},
+    {"id": "seoyeon", "name": "Seoyeon", "sex": "f", "parents": ["minho", "jiyoung"], "birthOrder": 2},
+    {"id": "haeun", "name": "Haeun", "sex": "f", "parents": ["sora", "taehun"], "birthOrder": 1}
+  ],
+  "couples": [["youngsoo", "jungsook"], ["byungho", "kyunghee"], ["donghyun", "eunji"], ["minho", "jiyoung"], ["sora", "taehun"]],
+  "older": [["jihoon", "minjun"], ["minjun", "haeun"]]
+}

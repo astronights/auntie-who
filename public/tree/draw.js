@@ -70,7 +70,7 @@ function fit(value, size, weight, width, family) {
 }
 
 export const SANS = 'Figtree, system-ui, sans-serif';
-export const TITLE = '"Title Kai", "Title Devanagari", "Kaiti SC", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+export const TITLE = '"Title Kai", "Title Devanagari", "Title Hangul", "Kaiti SC", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
 export const ROMAN = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
@@ -89,8 +89,9 @@ function sealLines(words) {
     return { lines, size: Math.min(lines.length > 1 ? 18 : 24, 20 * 57 / widest), font };
   }
   if (letters.length <= 3) return { lines: [words], size: [36, 36, 28, 20][letters.length], font: TITLE };
-  const half = Math.ceil(letters.length / 2);
-  return { lines: [letters.slice(0, half).join(''), letters.slice(half).join('')], size: Math.min(21, 54 / half), font: TITLE };
+  // Long words in Hangul mostly end in a longer word, such as grandfather, so the second line gets the extra letter.
+  const half = /\p{Script=Hangul}/u.test(words) ? Math.floor(letters.length / 2) : Math.ceil(letters.length / 2);
+  return { lines: [letters.slice(0, half).join(''), letters.slice(half).join('')], size: Math.min(21, 54 / Math.max(half, letters.length - half)), font: TITLE };
 }
 
 // The round seal each person is drawn as.

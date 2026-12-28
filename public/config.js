@@ -5,12 +5,12 @@ export const config = {
   // In the browser tab, and as the heading when a link is shared.
   title: 'Auntie Who?',
   // The front page says more, because search engines show it.
-  frontTitle: 'Auntie Who? Family tree with Chinese and Hindi titles',
+  frontTitle: 'Auntie Who? Family tree with Chinese, Hindi and Korean titles',
   // Shown under the name when a link is shared, for example in WhatsApp.
-  description: 'Make a family tree and see what to call every relative, in Mandarin, Hokkien or Hindi. Free, no sign-up.',
+  description: 'Make a family tree and see what to call every relative, in Mandarin, Hokkien, Hindi or Korean. Free, no sign-up.',
   // The top of the front page. Name only languages that are really there.
   headline: 'Auntie… who?',
-  intro: 'Know what to call every relative before they reach the door. In Mandarin, Hokkien and Hindi, with more on the way.',
+  intro: 'Know what to call every relative before they reach the door. In Mandarin, Hokkien, Hindi and Korean, with more on the way.',
   demo: 'Try the demo below. Tap anyone.',
   familyDescription: 'Tap your name to see what to call everyone in our family.',
   // The site's code at goatcounter.com, for counting visits to the public pages.
@@ -60,6 +60,21 @@ export const cultures = [
     occasions: [
       { id: 'everyday', label: 'Any day' },
       { id: 'diwali', label: 'Diwali' },
+    ],
+  },
+  {
+    id: 'korean',
+    name: 'Korean',
+    languages: ['ko'],
+    sample: { path: '/data/demo-family-korean.json', speaker: 'minjun' },
+    countries: ['KR'],
+    familyName: 'The Kim family',
+    theme: { seal: '#1d3f80', petals: 5, flowers: ['#e27a9b', '#f6c9d6'], night: 'blue' },
+    font: '/fonts/hangul.woff2',
+    people: 'Korean families, in South Korea and abroad',
+    occasions: [
+      { id: 'everyday', label: 'Any day' },
+      { id: 'seollal', label: 'Seollal, the Korean New Year' },
     ],
   },
 ];

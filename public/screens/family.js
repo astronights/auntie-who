@@ -118,7 +118,7 @@ export function titleFor(ctx, viewer, person) {
       ctx.settled?.(viewer, person),
       languageSwitch(ctx),
       card,
-      result.title?.useName && el('p', { cls: 'soft' }, `Most families just call ${person.name} by name.`),
+      result.title?.useName && el('p', { cls: 'soft' }, result.title.instead ?? `Most families just call ${person.name} by name.`),
       sameAs && el('p', { cls: 'soft' }, `The same as what ${sameAs} says.`),
     ],
   };
@@ -220,7 +220,7 @@ export const uncheckedNote = () => 'Suggested titles are not yet checked by a fl
 export function titleForm(ctx, relation, viewer, person, result) {
   const { language } = ctx;
   const { own } = result;
-  const shared = sharedPath(relation);
+  const shared = sharedPath(relation, language);
   const id = `title-${language.id}`;
   const first = result.options[0];
   const word = textInput(id, own?.text ?? (result.status === 'known' ? first.text : ''));

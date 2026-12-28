@@ -27,8 +27,8 @@ test('the made-up family has no tangles, and brothers and sisters stand oldest f
   assert.ok(layout.spots.get('huiling').x < layout.spots.get('weiming').x);
 });
 
-test('the Hindi sample has no tangles', () => {
-  assert.equal(check(JSON.parse(readFileSync(new URL('../public/data/demo-family-hindi.json', import.meta.url)))).crossings, 0);
+test('the Hindi and Korean samples have no tangles', () => {
+  for (const name of ['hindi', 'korean']) assert.equal(check(JSON.parse(readFileSync(new URL(`../public/data/demo-family-${name}.json`, import.meta.url)))).crossings, 0);
 });
 
 test('an in-law never stands between brothers and sisters', () => {

@@ -197,7 +197,7 @@ test('the country picks the sample family, on the front and start pages only', a
     if (country) Object.defineProperty(request, 'cf', { value: { country } });
     return (await (await worker.fetch(request, makeEnv())).text()).match(/data-sample="(\w+)"/)?.[1];
   };
-  for (const [country, id] of [['SG', 'chinese'], ['CN', 'chinese'], ['IN', 'hindi'], ['US', 'english'], [undefined, 'english']]) assert.equal(await sample('/', country), id);
+  for (const [country, id] of [['SG', 'chinese'], ['CN', 'chinese'], ['IN', 'hindi'], ['KR', 'korean'], ['US', 'english'], [undefined, 'english']]) assert.equal(await sample('/', country), id);
   assert.equal(await sample('/new', 'IN'), 'hindi');
   assert.equal(await sample(`/f/${'A'.repeat(22)}`, 'IN'), undefined);
 });

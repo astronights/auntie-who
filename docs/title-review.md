@@ -1,13 +1,13 @@
 # Titles for review
 
-You are checking the words families use for their relatives: Chinese (Chinese families in Singapore and Malaysia); Hindi (Hindi-speaking Indian families, in India and abroad). Everything below is an unchecked draft.
+You are checking the words families use for their relatives: Chinese (Chinese families in Singapore and Malaysia); Hindi (Hindi-speaking Indian families, in India and abroad); Korean (Korean families, in South Korea and abroad). Everything below is an unchecked draft.
 
 For each row, decide whether it is right for everyday speech in those families, not textbook usage. Look for:
 
 1. The wrong word for that relationship
-2. Writing and romanisation that do not match each other: tones in pinyin and Hokkien Pe̍h-ōe-jī, everyday English spelling in Hindi
+2. Writing and romanisation that do not match each other: tones in pinyin and Hokkien Pe̍h-ōe-jī, everyday English spelling in Hindi, Revised Romanisation in Korean
 3. Hokkien "everyday spelling" that a Singaporean or Malaysian would not recognise
-4. A missing alternative that many families use, and where it is used: Singapore, Penang or southern Malaysia; or which part of India
+4. A missing alternative that many families use, and where it is used: Singapore, Penang or southern Malaysia; which part of India, or which part of Korea
 5. Greetings that sound unnatural, or are wrong for that person's age and position
 
 Reply only with rows that need a change: row number, what is wrong, your correction, how sure you are (high, medium or low), and a source if you have one. If you are not sure, say so. Do not invent sources. Finish with the row numbers you could not judge.
@@ -256,103 +256,105 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | HI11 | older sister | दीदी | Didi |  | जीजी Jiji (in some regions) |  |
 | HI12 | younger sister | बहन | behen |  |  | yes |
 | HI13 | older brother’s wife | भाभी | Bhabhi |  |  |  |
-| HI14 | younger brother’s wife | भाभी | bhabhi |  | बहू bahu (said by older brothers in many families) | yes |
-| HI15 | older sister’s husband | जीजाजी | Jijaji |  | जीजू Jiju (casual) |  |
-| HI16 | younger sister’s husband | बहनोई | behnoi |  |  | yes |
-| HI17 | brother’s son | भतीजा | bhatija |  |  | yes |
-| HI18 | brother’s daughter | भतीजी | bhatiji |  |  | yes |
-| HI19 | sister’s son | भांजा | bhanja |  |  | yes |
-| HI20 | sister’s daughter | भांजी | bhanji |  |  | yes |
-| HI21 | sibling’s son’s wife | बहू | bahu |  |  | yes |
-| HI22 | sibling’s daughter’s husband | दामाद | damaad |  |  | yes |
-| HI23 | son’s son | पोता | pota |  |  | yes |
-| HI24 | son’s daughter | पोती | poti |  |  | yes |
-| HI25 | daughter’s son | नाती | nati |  | नवासा nawasa (more common in Urdu-speaking families); दोहता dohta (in the north-west) | yes |
-| HI26 | daughter’s daughter | नातिन | natin |  | नवासी nawasi (more common in Urdu-speaking families); दोहती dohti (in the north-west) | yes |
-| HI27 | child’s son’s wife | बहू | bahu |  |  | yes |
-| HI28 | child’s daughter’s husband | दामाद | damaad |  |  | yes |
-| HI29 | son’s son’s son | परपोता | parpota |  |  | yes |
-| HI30 | son’s son’s daughter | परपोती | parpoti |  |  | yes |
-| HI31 | son’s daughter’s son; or daughter’s child’s son | परनाती | parnati |  |  | yes |
-| HI32 | son’s daughter’s daughter; or daughter’s child’s daughter | परनातिन | parnatin |  |  | yes |
-| HI33 | brother’s son’s son | पोता | pota |  |  | yes |
-| HI34 | brother’s son’s daughter | पोती | poti |  |  | yes |
-| HI35 | brother’s daughter’s son | नाती | nati |  |  | yes |
-| HI36 | brother’s daughter’s daughter | नातिन | natin |  |  | yes |
-| HI37 | father’s father | दादाजी | Dadaji |  | दादू Dadu (affectionate); बाबा Baba (in and around Uttar Pradesh) |  |
-| HI38 | father’s mother | दादी | Dadi |  | दादी माँ Dadi maa |  |
-| HI39 | mother’s father | नानाजी | Nanaji |  | नानू Nanu (affectionate) |  |
-| HI40 | mother’s mother | नानी | Nani |  | नानी माँ Nani maa |  |
-| HI41 | father’s father’s father | परदादाजी | Pardadaji |  |  |  |
-| HI42 | father’s father’s mother | परदादी | Pardadi |  |  |  |
-| HI43 | father’s mother’s father; or mother’s parent (either)’s father | परनानाजी | Parnanaji |  |  |  |
-| HI44 | father’s mother’s mother; or mother’s parent (either)’s mother | परनानी | Parnani |  |  |  |
-| HI45 | father’s older brother | ताऊजी | Tauji |  | बड़े पापा Bade papa (in some families) |  |
-| HI46 | father’s older brother’s wife | ताईजी | Taiji |  | बड़ी मम्मी Badi mummy (in some families) |  |
-| HI47 | father’s younger brother | चाचा | Chacha |  | चाचाजी Chachaji (more respectful); चाचू Chachu (affectionate); काका Kaka (in some regions) |  |
-| HI48 | father’s younger brother’s wife | चाची | Chachi |  | चाचीजी Chachiji (more respectful); काकी Kaki (in some regions) |  |
-| HI49 | father’s sister | बुआ | Bua |  | फूफी Phuphi (in many Muslim families and some regions) |  |
-| HI50 | father’s sister’s husband | फूफाजी | Phuphaji |  |  |  |
-| HI51 | mother’s brother | मामा | Mama |  | मामाजी Mamaji (more respectful) |  |
-| HI52 | mother’s brother’s wife | मामी | Mami |  | मामीजी Mamiji (more respectful) |  |
-| HI53 | mother’s sister | मौसी | Mausi |  | मौसीजी Mausiji (more respectful); मासी Maasi |  |
-| HI54 | mother’s sister’s husband | मौसाजी | Mausaji |  |  |  |
-| HI55 | father’s parent (either)’s brother; or father’s parent (either)’s sister’s husband | दादाजी | Dadaji |  |  |  |
-| HI56 | father’s parent (either)’s sister; or father’s parent (either)’s brother’s wife | दादी | Dadi |  |  |  |
-| HI57 | mother’s parent (either)’s brother; or mother’s parent (either)’s sister’s husband | नानाजी | Nanaji |  |  |  |
-| HI58 | mother’s parent (either)’s sister; or mother’s parent (either)’s brother’s wife | नानी | Nani |  |  |  |
-| HI59 | father’s brother’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | चचेरा भाई chachera bhai (to say which kind of cousin) |  |
-| HI60 | father’s brother’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | चचेरा भाई chachera bhai (to say which kind of cousin) | yes |
-| HI61 | father’s brother’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | चचेरी बहन chacheri behen (to say which kind of cousin) |  |
-| HI62 | father’s brother’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | चचेरी बहन chacheri behen (to say which kind of cousin) | yes |
-| HI63 | father’s sister’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | फुफेरा भाई phuphera bhai (to say which kind of cousin) |  |
-| HI64 | father’s sister’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | फुफेरा भाई phuphera bhai (to say which kind of cousin) | yes |
-| HI65 | father’s sister’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | फुफेरी बहन phupheri behen (to say which kind of cousin) |  |
-| HI66 | father’s sister’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | फुफेरी बहन phupheri behen (to say which kind of cousin) | yes |
-| HI67 | mother’s brother’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | ममेरा भाई mamera bhai (to say which kind of cousin) |  |
-| HI68 | mother’s brother’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | ममेरा भाई mamera bhai (to say which kind of cousin) | yes |
-| HI69 | mother’s brother’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | ममेरी बहन mameri behen (to say which kind of cousin) |  |
-| HI70 | mother’s brother’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | ममेरी बहन mameri behen (to say which kind of cousin) | yes |
-| HI71 | mother’s sister’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | मौसेरा भाई mausera bhai (to say which kind of cousin) |  |
-| HI72 | mother’s sister’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | मौसेरा भाई mausera bhai (to say which kind of cousin) | yes |
-| HI73 | mother’s sister’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | मौसेरी बहन mauseri behen (to say which kind of cousin) |  |
-| HI74 | mother’s sister’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | मौसेरी बहन mauseri behen (to say which kind of cousin) | yes |
-| HI75 | parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | भाभी | Bhabhi |  |  |  |
-| HI76 | parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) | भाभी | bhabhi |  | बहू bahu (said by older brothers in many families) | yes |
-| HI77 | parent (either)’s sibling’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | जीजाजी | Jijaji |  | जीजू Jiju (casual) |  |
-| HI78 | parent (either)’s sibling’s daughter’s husband (younger than the person of the same generation on the speaker’s own line) | बहनोई | behnoi |  |  | yes |
-| HI79 | parent (either)’s sibling’s son’s son | भतीजा | bhatija |  |  | yes |
-| HI80 | parent (either)’s sibling’s son’s daughter | भतीजी | bhatiji |  |  | yes |
-| HI81 | parent (either)’s sibling’s daughter’s son | भांजा | bhanja |  |  | yes |
-| HI82 | parent (either)’s sibling’s daughter’s daughter | भांजी | bhanji |  |  | yes |
-| HI83 | father’s parent (either)’s sibling’s son (older than the person of the same generation on the speaker’s own line) | ताऊजी | Tauji |  |  |  |
-| HI84 | father’s parent (either)’s sibling’s son (younger than the person of the same generation on the speaker’s own line) | चाचा | Chacha |  |  |  |
-| HI85 | father’s parent (either)’s sibling’s daughter | बुआ | Bua |  |  |  |
-| HI86 | mother’s parent (either)’s sibling’s son | मामा | Mama |  |  |  |
-| HI87 | mother’s parent (either)’s sibling’s daughter | मौसी | Mausi |  |  |  |
-| HI88 | father’s parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | ताईजी | Taiji |  |  |  |
-| HI89 | father’s parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) | चाची | Chachi |  |  |  |
-| HI90 | father’s parent (either)’s sibling’s daughter’s husband | फूफाजी | Phuphaji |  |  |  |
-| HI91 | mother’s parent (either)’s sibling’s son’s wife | मामी | Mami |  |  |  |
-| HI92 | mother’s parent (either)’s sibling’s daughter’s husband | मौसाजी | Mausaji |  |  |  |
-| HI93 | husband’s father; or wife’s father | पापाजी | Papaji |  | पापा Papa (in many families today); ससुर sasur (when talking about him) |  |
-| HI94 | husband’s mother; or wife’s mother | मम्मीजी | Mummyji |  | मम्मी Mummy (in many families today); सासू माँ Saasu maa; सास saas (when talking about her) |  |
-| HI95 | husband’s older brother | जेठजी | Jethji |  | भैया Bhaiya (what many say to him) |  |
-| HI96 | husband’s older brother’s wife | जेठानीजी | Jethaniji |  | दीदी Didi (what many say to her); भाभी Bhabhi (in some families) |  |
-| HI97 | husband’s younger brother | देवर | devar |  | देवरजी Devarji (older style); भैया Bhaiya (in some families) | yes |
-| HI98 | husband’s younger brother’s wife | देवरानी | devrani |  |  | yes |
-| HI99 | husband’s older sister | दीदी | Didi |  | ननद nanad (when talking about her) |  |
-| HI100 | husband’s younger sister | ननद | nanad |  |  | yes |
-| HI101 | husband’s sister’s husband | नंदोईजी | Nandoiji |  | जीजाजी Jijaji (in some families) |  |
-| HI102 | wife’s older brother | भैया | Bhaiya |  | भाई साहब Bhai sahab (more formal); साला saala (only when talking about him; rude if said to someone) |  |
-| HI103 | wife’s older brother’s wife | भाभी | Bhabhi |  | सलहज salhaj (when talking about her) |  |
-| HI104 | wife’s younger brother | साला | saala |  |  | yes; only when talking about him; rude if said to someone |
-| HI105 | wife’s younger brother’s wife | सलहज | salhaj |  |  | yes |
-| HI106 | wife’s older sister | दीदी | Didi |  | साली saali (when talking about her) |  |
-| HI107 | wife’s younger sister | साली | saali |  |  | yes; only when talking about her |
-| HI108 | wife’s sister’s husband | भाई साहब | Bhai sahab |  | साढ़ू saadu (when talking about him) |  |
-| HI109 | child’s spouse’s father | समधीजी | Samdhiji |  |  |  |
-| HI110 | child’s spouse’s mother | समधनजी | Samdhanji |  |  |  |
+| HI14 | younger brother’s wife (when a man is speaking) | बहू | bahu |  | भाभी bhabhi (in some families) | yes |
+| HI15 | younger brother’s wife (when a woman is speaking) | भाभी | bhabhi |  |  | yes |
+| HI16 | older sister’s husband | जीजाजी | Jijaji |  | जीजू Jiju (casual) |  |
+| HI17 | younger sister’s husband | बहनोई | behnoi |  |  | yes |
+| HI18 | brother’s son | भतीजा | bhatija |  |  | yes |
+| HI19 | brother’s daughter | भतीजी | bhatiji |  |  | yes |
+| HI20 | sister’s son | भांजा | bhanja |  |  | yes |
+| HI21 | sister’s daughter | भांजी | bhanji |  |  | yes |
+| HI22 | sibling’s son’s wife | बहू | bahu |  |  | yes |
+| HI23 | sibling’s daughter’s husband | दामाद | damaad |  |  | yes |
+| HI24 | son’s son | पोता | pota |  |  | yes |
+| HI25 | son’s daughter | पोती | poti |  |  | yes |
+| HI26 | daughter’s son | नाती | nati |  | नवासा nawasa (more common in Urdu-speaking families); दोहता dohta (in the north-west) | yes |
+| HI27 | daughter’s daughter | नातिन | natin |  | नवासी nawasi (more common in Urdu-speaking families); दोहती dohti (in the north-west) | yes |
+| HI28 | child’s son’s wife | बहू | bahu |  |  | yes |
+| HI29 | child’s daughter’s husband | दामाद | damaad |  |  | yes |
+| HI30 | son’s son’s son | परपोता | parpota |  |  | yes |
+| HI31 | son’s son’s daughter | परपोती | parpoti |  |  | yes |
+| HI32 | son’s daughter’s son; or daughter’s child’s son | परनाती | parnati |  |  | yes |
+| HI33 | son’s daughter’s daughter; or daughter’s child’s daughter | परनातिन | parnatin |  |  | yes |
+| HI34 | brother’s son’s son | पोता | pota |  |  | yes |
+| HI35 | brother’s son’s daughter | पोती | poti |  |  | yes |
+| HI36 | brother’s daughter’s son | नाती | nati |  |  | yes |
+| HI37 | brother’s daughter’s daughter | नातिन | natin |  |  | yes |
+| HI38 | father’s father | दादाजी | Dadaji |  | दादू Dadu (affectionate); बाबा Baba (in and around Uttar Pradesh) |  |
+| HI39 | father’s mother | दादी | Dadi |  | दादी माँ Dadi maa |  |
+| HI40 | mother’s father | नानाजी | Nanaji |  | नानू Nanu (affectionate) |  |
+| HI41 | mother’s mother | नानी | Nani |  | नानी माँ Nani maa |  |
+| HI42 | father’s father’s father | परदादाजी | Pardadaji |  |  |  |
+| HI43 | father’s father’s mother | परदादी | Pardadi |  |  |  |
+| HI44 | father’s mother’s father; or mother’s parent (either)’s father | परनानाजी | Parnanaji |  |  |  |
+| HI45 | father’s mother’s mother; or mother’s parent (either)’s mother | परनानी | Parnani |  |  |  |
+| HI46 | father’s older brother | ताऊजी | Tauji |  | बड़े पापा Bade papa (in some families) |  |
+| HI47 | father’s older brother’s wife | ताईजी | Taiji |  | बड़ी मम्मी Badi mummy (in some families) |  |
+| HI48 | father’s younger brother | चाचा | Chacha |  | चाचाजी Chachaji (more respectful); चाचू Chachu (affectionate); काका Kaka (in some regions) |  |
+| HI49 | father’s younger brother’s wife | चाची | Chachi |  | चाचीजी Chachiji (more respectful); काकी Kaki (in some regions) |  |
+| HI50 | father’s sister | बुआ | Bua |  | फूफी Phuphi (in many Muslim families and some regions) |  |
+| HI51 | father’s sister’s husband | फूफाजी | Phuphaji |  |  |  |
+| HI52 | mother’s brother | मामा | Mama |  | मामाजी Mamaji (more respectful) |  |
+| HI53 | mother’s brother’s wife | मामी | Mami |  | मामीजी Mamiji (more respectful) |  |
+| HI54 | mother’s sister | मौसी | Mausi |  | मौसीजी Mausiji (more respectful); मासी Maasi |  |
+| HI55 | mother’s sister’s husband | मौसाजी | Mausaji |  |  |  |
+| HI56 | father’s parent (either)’s brother; or father’s parent (either)’s sister’s husband | दादाजी | Dadaji |  |  |  |
+| HI57 | father’s parent (either)’s sister; or father’s parent (either)’s brother’s wife | दादी | Dadi |  |  |  |
+| HI58 | mother’s parent (either)’s brother; or mother’s parent (either)’s sister’s husband | नानाजी | Nanaji |  |  |  |
+| HI59 | mother’s parent (either)’s sister; or mother’s parent (either)’s brother’s wife | नानी | Nani |  |  |  |
+| HI60 | father’s brother’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | चचेरा भाई chachera bhai (to say which kind of cousin) |  |
+| HI61 | father’s brother’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | चचेरा भाई chachera bhai (to say which kind of cousin) | yes |
+| HI62 | father’s brother’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | चचेरी बहन chacheri behen (to say which kind of cousin) |  |
+| HI63 | father’s brother’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | चचेरी बहन chacheri behen (to say which kind of cousin) | yes |
+| HI64 | father’s sister’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | फुफेरा भाई phuphera bhai (to say which kind of cousin) |  |
+| HI65 | father’s sister’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | फुफेरा भाई phuphera bhai (to say which kind of cousin) | yes |
+| HI66 | father’s sister’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | फुफेरी बहन phupheri behen (to say which kind of cousin) |  |
+| HI67 | father’s sister’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | फुफेरी बहन phupheri behen (to say which kind of cousin) | yes |
+| HI68 | mother’s brother’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | ममेरा भाई mamera bhai (to say which kind of cousin) |  |
+| HI69 | mother’s brother’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | ममेरा भाई mamera bhai (to say which kind of cousin) | yes |
+| HI70 | mother’s brother’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | ममेरी बहन mameri behen (to say which kind of cousin) |  |
+| HI71 | mother’s brother’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | ममेरी बहन mameri behen (to say which kind of cousin) | yes |
+| HI72 | mother’s sister’s son (older than the person of the same generation on the speaker’s own line) | भैया | Bhaiya |  | मौसेरा भाई mausera bhai (to say which kind of cousin) |  |
+| HI73 | mother’s sister’s son (younger than the person of the same generation on the speaker’s own line) | भाई | bhai |  | मौसेरा भाई mausera bhai (to say which kind of cousin) | yes |
+| HI74 | mother’s sister’s daughter (older than the person of the same generation on the speaker’s own line) | दीदी | Didi |  | मौसेरी बहन mauseri behen (to say which kind of cousin) |  |
+| HI75 | mother’s sister’s daughter (younger than the person of the same generation on the speaker’s own line) | बहन | behen |  | मौसेरी बहन mauseri behen (to say which kind of cousin) | yes |
+| HI76 | parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | भाभी | Bhabhi |  |  |  |
+| HI77 | parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) (when a man is speaking) | बहू | bahu |  | भाभी bhabhi (in some families) | yes |
+| HI78 | parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) (when a woman is speaking) | भाभी | bhabhi |  |  | yes |
+| HI79 | parent (either)’s sibling’s daughter’s husband (older than the person of the same generation on the speaker’s own line) | जीजाजी | Jijaji |  | जीजू Jiju (casual) |  |
+| HI80 | parent (either)’s sibling’s daughter’s husband (younger than the person of the same generation on the speaker’s own line) | बहनोई | behnoi |  |  | yes |
+| HI81 | parent (either)’s sibling’s son’s son | भतीजा | bhatija |  |  | yes |
+| HI82 | parent (either)’s sibling’s son’s daughter | भतीजी | bhatiji |  |  | yes |
+| HI83 | parent (either)’s sibling’s daughter’s son | भांजा | bhanja |  |  | yes |
+| HI84 | parent (either)’s sibling’s daughter’s daughter | भांजी | bhanji |  |  | yes |
+| HI85 | father’s parent (either)’s sibling’s son (older than the person of the same generation on the speaker’s own line) | ताऊजी | Tauji |  |  |  |
+| HI86 | father’s parent (either)’s sibling’s son (younger than the person of the same generation on the speaker’s own line) | चाचा | Chacha |  |  |  |
+| HI87 | father’s parent (either)’s sibling’s daughter | बुआ | Bua |  |  |  |
+| HI88 | mother’s parent (either)’s sibling’s son | मामा | Mama |  |  |  |
+| HI89 | mother’s parent (either)’s sibling’s daughter | मौसी | Mausi |  |  |  |
+| HI90 | father’s parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) | ताईजी | Taiji |  |  |  |
+| HI91 | father’s parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) | चाची | Chachi |  |  |  |
+| HI92 | father’s parent (either)’s sibling’s daughter’s husband | फूफाजी | Phuphaji |  |  |  |
+| HI93 | mother’s parent (either)’s sibling’s son’s wife | मामी | Mami |  |  |  |
+| HI94 | mother’s parent (either)’s sibling’s daughter’s husband | मौसाजी | Mausaji |  |  |  |
+| HI95 | husband’s father; or wife’s father | पापाजी | Papaji |  | पापा Papa (in many families today); ससुर sasur (when talking about him) |  |
+| HI96 | husband’s mother; or wife’s mother | मम्मीजी | Mummyji |  | मम्मी Mummy (in many families today); सासू माँ Saasu maa; सास saas (when talking about her) |  |
+| HI97 | husband’s older brother | जेठजी | Jethji |  | भैया Bhaiya (what many say to him) |  |
+| HI98 | husband’s older brother’s wife | जेठानीजी | Jethaniji |  | दीदी Didi (what many say to her); भाभी Bhabhi (in some families) |  |
+| HI99 | husband’s younger brother | देवर | devar |  | देवरजी Devarji (older style); भैया Bhaiya (in some families) | yes |
+| HI100 | husband’s younger brother’s wife | देवरानी | devrani |  |  | yes |
+| HI101 | husband’s older sister | दीदी | Didi |  | ननद nanad (when talking about her) |  |
+| HI102 | husband’s younger sister | ननद | nanad |  |  | yes |
+| HI103 | husband’s sister’s husband | नंदोईजी | Nandoiji |  | जीजाजी Jijaji (in some families) |  |
+| HI104 | wife’s older brother | भैया | Bhaiya |  | भाई साहब Bhai sahab (more formal); साला saala (only when talking about him; rude if said to someone) |  |
+| HI105 | wife’s older brother’s wife | भाभी | Bhabhi |  | सलहज salhaj (when talking about her) |  |
+| HI106 | wife’s younger brother | साला | saala |  |  | yes; only when talking about him; rude if said to someone |
+| HI107 | wife’s younger brother’s wife | सलहज | salhaj |  |  | yes |
+| HI108 | wife’s older sister | दीदी | Didi |  | साली saali (when talking about her) |  |
+| HI109 | wife’s younger sister | साली | saali |  |  | yes; only when talking about her |
+| HI110 | wife’s sister’s husband | भाई साहब | Bhai sahab |  | साढ़ू saadu (when talking about him) |  |
+| HI111 | child’s spouse’s father | समधीजी | Samdhiji |  |  |  |
+| HI112 | child’s spouse’s mother | समधनजी | Samdhanji |  |  |  |
 
 ## Hindi greetings
 
@@ -368,3 +370,154 @@ Numbers used in place of {n}: 大 tōa, 二 jī, 三 saⁿ, 四 sì, 五 gō͘, 
 | HIG6 | Diwali | parents’ generation | शुभ दीपावली {who}! आपको ढेर सारी शुभकामनाएँ। | Shubh Deepavali {who}! Aapko dher saari shubhkaamnayein. | Happy Diwali! Many good wishes to you. |
 | HIG7 | Diwali | older people in the speaker’s generation | हैप्पी दिवाली {who}! | Happy Diwali {who}! | Happy Diwali! |
 | HIG8 | Diwali | anyone called by name | हैप्पी दिवाली {who}! | Happy Diwali {who}! | Happy Diwali! |
+
+## Korean titles
+
+| Row | Speaker’s… | Title | Romanisation | With a number | Alternatives | Called by name |
+| --- | --- | --- | --- | --- | --- | --- |
+| KO1 | father | 아빠 | appa |  | 아버지 abeoji (more formal) |  |
+| KO2 | mother | 엄마 | eomma |  | 어머니 eomeoni (more formal) |  |
+| KO3 | husband | 여보 | yeobo |  | 자기야 jagiya (what many younger couples say); 남편 nampyeon (when talking about him) |  |
+| KO4 | wife | 여보 | yeobo |  | 자기야 jagiya (what many younger couples say); 아내 anae (when talking about her) |  |
+| KO5 | son | 아들 | adeul |  |  | yes |
+| KO6 | daughter | 딸 | ttal |  |  | yes |
+| KO7 | son’s wife | 며느리 | myeoneuri |  | 새아가 saeaga (what some parents-in-law say to a new daughter-in-law) | yes; when talking about her |
+| KO8 | daughter’s husband | 사위 | sawi |  | 서방 seobang (after his family name, as in 김 서방) | yes; when talking about him; Many families say his family name and 서방 (seobang), as in 김 서방. |
+| KO9 | older brother (when a man is speaking) | 형 | hyeong |  | 형님 hyeongnim (more formal) |  |
+| KO10 | older brother (when a woman is speaking) | 오빠 | oppa |  |  |  |
+| KO11 | older sister (when a man is speaking) | 누나 | nuna |  | 누님 nunim (more formal) |  |
+| KO12 | older sister (when a woman is speaking) | 언니 | eonni |  |  |  |
+| KO13 | younger brother | 동생 | dongsaeng |  | 남동생 namdongsaeng (to say he is a brother) | yes |
+| KO14 | younger sister | 동생 | dongsaeng |  | 여동생 yeodongsaeng (to say she is a sister) | yes |
+| KO15 | older brother’s wife (when a man is speaking) | 형수님 | hyeongsunim |  | 형수 hyeongsu (when talking about her) |  |
+| KO16 | older brother’s wife (when a woman is speaking) | 새언니 | saeeonni |  | 언니 eonni (what many say to her); 올케 olke (when talking about her) |  |
+| KO17 | younger brother’s wife (when a man is speaking) | 제수씨 | jesussi |  |  |  |
+| KO18 | younger brother’s wife (when a woman is speaking) | 올케 | olke |  |  |  |
+| KO19 | older sister’s husband (when a man is speaking) | 매형 | maehyeong |  | 자형 jahyeong (in some regions); 매부 maebu (older style) |  |
+| KO20 | older sister’s husband (when a woman is speaking) | 형부 | hyeongbu |  |  |  |
+| KO21 | younger sister’s husband (when a man is speaking) | 매제 | maeje |  | 서방 seobang (after his family name, as in 김 서방) |  |
+| KO22 | younger sister’s husband (when a woman is speaking) | 제부 | jebu |  | 서방 seobang (after his family name, as in 김 서방) |  |
+| KO23 | sibling’s child | 조카 | joka |  |  | yes |
+| KO24 | sibling’s son’s wife | 조카며느리 | jokamyeoneuri |  | 질부 jilbu (older word, said to her by older relatives) | yes; when talking about her |
+| KO25 | sibling’s daughter’s husband | 조카사위 | jokasawi |  |  | yes; when talking about him; Many families say his family name and 서방 (seobang), as in 김 서방. |
+| KO26 | son’s son | 손자 | sonja |  |  | yes |
+| KO27 | son’s daughter | 손녀 | sonnyeo |  |  | yes |
+| KO28 | daughter’s son | 외손자 | oesonja |  | 손자 sonja (in many families today) | yes |
+| KO29 | daughter’s daughter | 외손녀 | oesonnyeo |  | 손녀 sonnyeo (in many families today) | yes |
+| KO30 | child’s son’s wife | 손자며느리 | sonjamyeoneuri |  | 손주며느리 sonjumyeoneuri | yes; when talking about her |
+| KO31 | child’s daughter’s husband | 손녀사위 | sonnyeosawi |  |  | yes; when talking about him; Many families say his family name and 서방 (seobang), as in 김 서방. |
+| KO32 | child’s child’s son | 증손자 | jeungsonja |  |  | yes |
+| KO33 | child’s child’s daughter | 증손녀 | jeungsonnyeo |  |  | yes |
+| KO34 | sibling’s child’s son | 조카손자 | jokasonja |  |  | yes |
+| KO35 | sibling’s child’s daughter | 조카손녀 | jokasonnyeo |  |  | yes |
+| KO36 | father’s father | 할아버지 | harabeoji |  |  |  |
+| KO37 | father’s mother | 할머니 | halmeoni |  |  |  |
+| KO38 | mother’s father | 외할아버지 | oeharabeoji |  | 할아버지 harabeoji (what many say to him) |  |
+| KO39 | mother’s mother | 외할머니 | oehalmeoni |  | 할머니 halmeoni (what many say to her) |  |
+| KO40 | mother’s parent (either)’s father | 외증조할아버지 | oejeungjoharabeoji |  | 증조할아버지 jeungjoharabeoji (in many families) |  |
+| KO41 | mother’s parent (either)’s mother | 외증조할머니 | oejeungjohalmeoni |  | 증조할머니 jeungjohalmeoni (in many families) |  |
+| KO42 | parent (either)’s parent (either)’s father | 증조할아버지 | jeungjoharabeoji |  |  |  |
+| KO43 | parent (either)’s parent (either)’s mother | 증조할머니 | jeungjohalmeoni |  |  |  |
+| KO44 | parent (either)’s parent (either)’s parent (either)’s father | 고조할아버지 | gojoharabeoji |  |  |  |
+| KO45 | parent (either)’s parent (either)’s parent (either)’s mother | 고조할머니 | gojohalmeoni |  |  |  |
+| KO46 | father’s older brother | 큰아버지 | keunabeoji |  | 큰아빠 keunappa (casual) |  |
+| KO47 | father’s older brother’s wife | 큰어머니 | keuneomeoni |  | 큰엄마 keuneomma (casual) |  |
+| KO48 | father’s younger brother (once married) | 작은아버지 | jageunabeoji |  | 작은아빠 jageunappa (casual); 삼촌 samchon (in some families, even after he marries) |  |
+| KO49 | father’s younger brother | 삼촌 | samchon |  | 작은아버지 jageunabeoji (once he is married) |  |
+| KO50 | father’s younger brother’s wife | 작은어머니 | jageuneomeoni |  | 작은엄마 jageuneomma (casual); 숙모 sungmo (in many families) |  |
+| KO51 | father’s sister | 고모 | gomo |  |  |  |
+| KO52 | father’s sister’s husband | 고모부 | gomobu |  |  |  |
+| KO53 | mother’s brother | 외삼촌 | oesamchon |  | 삼촌 samchon (what many say to him) |  |
+| KO54 | mother’s brother’s wife | 외숙모 | oesungmo |  | 숙모 sungmo (what many say to her) |  |
+| KO55 | mother’s sister | 이모 | imo |  |  |  |
+| KO56 | mother’s sister’s husband | 이모부 | imobu |  |  |  |
+| KO57 | father’s father’s older brother | 큰할아버지 | keunharabeoji |  |  |  |
+| KO58 | father’s father’s older brother’s wife | 큰할머니 | keunhalmeoni |  |  |  |
+| KO59 | father’s father’s younger brother | 작은할아버지 | jageunharabeoji |  |  |  |
+| KO60 | father’s father’s younger brother’s wife | 작은할머니 | jageunhalmeoni |  |  |  |
+| KO61 | parent (either)’s father’s sister | 고모할머니 | gomohalmeoni |  |  |  |
+| KO62 | parent (either)’s mother’s sister | 이모할머니 | imohalmeoni |  |  |  |
+| KO63 | parent (either)’s father’s sister’s husband | 고모할아버지 | gomoharabeoji |  |  |  |
+| KO64 | parent (either)’s mother’s sister’s husband | 이모할아버지 | imoharabeoji |  |  |  |
+| KO65 | parent (either)’s parent (either)’s brother | 할아버지 | harabeoji |  |  |  |
+| KO66 | parent (either)’s parent (either)’s brother’s wife | 할머니 | halmeoni |  |  |  |
+| KO67 | parent (either)’s sibling’s son (older than the person of the same generation on the speaker’s own line) (when a man is speaking) | 형 | hyeong |  | 사촌 형 sachon hyeong (to say this is a cousin) |  |
+| KO68 | parent (either)’s sibling’s son (older than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 오빠 | oppa |  | 사촌 오빠 sachon oppa (to say this is a cousin) |  |
+| KO69 | parent (either)’s sibling’s daughter (older than the person of the same generation on the speaker’s own line) (when a man is speaking) | 누나 | nuna |  | 사촌 누나 sachon nuna (to say this is a cousin) |  |
+| KO70 | parent (either)’s sibling’s daughter (older than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 언니 | eonni |  | 사촌 언니 sachon eonni (to say this is a cousin) |  |
+| KO71 | parent (either)’s sibling’s child (younger than the person of the same generation on the speaker’s own line) | 동생 | dongsaeng |  | 사촌 동생 sachon dongsaeng (to say this is a cousin) | yes |
+| KO72 | parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) (when a man is speaking) | 형수님 | hyeongsunim |  | 형수 hyeongsu (when talking about her) |  |
+| KO73 | parent (either)’s sibling’s son’s wife (older than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 새언니 | saeeonni |  | 언니 eonni (what many say to her) |  |
+| KO74 | parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) (when a man is speaking) | 제수씨 | jesussi |  |  |  |
+| KO75 | parent (either)’s sibling’s son’s wife (younger than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 올케 | olke |  |  |  |
+| KO76 | parent (either)’s sibling’s daughter’s husband (older than the person of the same generation on the speaker’s own line) (when a man is speaking) | 매형 | maehyeong |  |  |  |
+| KO77 | parent (either)’s sibling’s daughter’s husband (older than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 형부 | hyeongbu |  |  |  |
+| KO78 | parent (either)’s sibling’s daughter’s husband (younger than the person of the same generation on the speaker’s own line) (when a man is speaking) | 매제 | maeje |  |  |  |
+| KO79 | parent (either)’s sibling’s daughter’s husband (younger than the person of the same generation on the speaker’s own line) (when a woman is speaking) | 제부 | jebu |  |  |  |
+| KO80 | parent (either)’s sibling’s child’s child | 조카 | joka |  |  | yes |
+| KO81 | father’s father’s brother’s son | 당숙 | dangsuk |  | 삼촌 samchon (in many families); 아저씨 ajeossi (in some families) |  |
+| KO82 | father’s father’s brother’s son’s wife | 당숙모 | dangsungmo |  | 숙모 sungmo (in many families) |  |
+| KO83 | father’s parent (either)’s sibling’s son | 삼촌 | samchon |  | 아저씨 ajeossi (in some families) |  |
+| KO84 | father’s parent (either)’s sibling’s son’s wife | 숙모 | sungmo |  |  |  |
+| KO85 | father’s father’s brother’s daughter | 고모 | gomo |  | 당고모 danggomo (to say she is your father’s cousin) |  |
+| KO86 | father’s parent (either)’s sibling’s daughter | 고모 | gomo |  |  |  |
+| KO87 | father’s parent (either)’s sibling’s daughter’s husband | 고모부 | gomobu |  |  |  |
+| KO88 | mother’s parent (either)’s sibling’s son | 삼촌 | samchon |  | 외당숙 oedangsuk (to say he is your mother’s cousin) |  |
+| KO89 | mother’s parent (either)’s sibling’s son’s wife | 숙모 | sungmo |  |  |  |
+| KO90 | mother’s parent (either)’s sibling’s daughter | 이모 | imo |  |  |  |
+| KO91 | mother’s parent (either)’s sibling’s daughter’s husband | 이모부 | imobu |  |  |  |
+| KO92 | husband’s father | 아버님 | abeonim |  | 시아버지 siabeoji (when talking about him) |  |
+| KO93 | husband’s mother | 어머님 | eomeonim |  | 시어머니 sieomeoni (when talking about her) |  |
+| KO94 | wife’s father | 장인어른 | jangineoreun |  | 아버님 abeonim (in many families today) |  |
+| KO95 | wife’s mother | 장모님 | jangmonim |  | 어머님 eomeonim (in many families today) |  |
+| KO96 | spouse’s parent (either)’s father | 할아버님 | harabeonim |  |  |  |
+| KO97 | spouse’s parent (either)’s mother | 할머님 | halmeonim |  |  |  |
+| KO98 | husband’s older brother | 아주버님 | ajubeonim |  | 시아주버니 siajubeoni (when talking about him) |  |
+| KO99 | husband’s older brother’s wife | 형님 | hyeongnim |  | 동서 dongseo (when talking about her) |  |
+| KO100 | husband’s younger brother (once married) | 서방님 | seobangnim |  | 시동생 sidongsaeng (when talking about him); 삼촌 samchon (what many say once there are children); 씨 ssi (after the name, in some families today) |  |
+| KO101 | husband’s younger brother | 도련님 | doryeonnim |  | 시동생 sidongsaeng (when talking about him); 삼촌 samchon (what many say once there are children); 씨 ssi (after the name, in some families today) |  |
+| KO102 | husband’s younger brother’s wife | 동서 | dongseo |  |  |  |
+| KO103 | husband’s older sister | 형님 | hyeongnim |  | 시누이 sinui (when talking about her) |  |
+| KO104 | husband’s older sister’s husband | 아주버님 | ajubeonim |  | 고모부 gomobu (what many say once there are children) |  |
+| KO105 | husband’s younger sister | 아가씨 | agassi |  | 시누이 sinui (when talking about her); 고모 gomo (what many say once there are children); 씨 ssi (after the name, in some families today) |  |
+| KO106 | husband’s younger sister’s husband | 서방님 | seobangnim |  | 고모부 gomobu (what many say once there are children) |  |
+| KO107 | wife’s older brother | 형님 | hyeongnim |  | 처남 cheonam (when he is younger than you, or when talking about him) |  |
+| KO108 | wife’s older brother’s wife | 아주머님 | ajumeonim |  | 아주머니 ajumeoni (the standard word, though it can sound like speaking to a stranger); 처남댁 cheonamdaek (when her husband is younger than you, or when talking about her) |  |
+| KO109 | wife’s younger brother | 처남 | cheonam |  |  |  |
+| KO110 | wife’s younger brother’s wife | 처남댁 | cheonamdaek |  |  |  |
+| KO111 | wife’s older sister | 처형 | cheohyeong |  |  |  |
+| KO112 | wife’s older sister’s husband | 형님 | hyeongnim |  | 동서 dongseo (when he is younger than you, or when talking about him) |  |
+| KO113 | wife’s younger sister | 처제 | cheoje |  |  |  |
+| KO114 | wife’s younger sister’s husband | 동서 | dongseo |  | 동서님 dongseonim (when he is older than you); 서방 seobang (after his family name, as in 김 서방) |  |
+| KO115 | spouse’s sibling’s child | 조카 | joka |  |  | yes |
+| KO116 | spouse’s father’s older brother | 큰아버님 | keunabeonim |  |  |  |
+| KO117 | spouse’s father’s older brother’s wife | 큰어머님 | keuneomeonim |  |  |  |
+| KO118 | spouse’s father’s younger brother | 작은아버님 | jageunabeonim |  |  |  |
+| KO119 | spouse’s father’s younger brother’s wife | 작은어머님 | jageuneomeonim |  |  |  |
+| KO120 | spouse’s father’s sister | 고모님 | gomonim |  |  |  |
+| KO121 | spouse’s father’s sister’s husband | 고모부님 | gomobunim |  |  |  |
+| KO122 | spouse’s mother’s brother | 외삼촌님 | oesamchonnim |  | 외숙부님 oesukbunim (more formal) |  |
+| KO123 | spouse’s mother’s brother’s wife | 외숙모님 | oesungmonim |  |  |  |
+| KO124 | spouse’s mother’s sister | 이모님 | imonim |  |  |  |
+| KO125 | spouse’s mother’s sister’s husband | 이모부님 | imobunim |  |  |  |
+| KO126 | child’s spouse’s father | 사돈어른 | sadoneoreun |  | 사돈 sadon (between two fathers of a similar age) |  |
+| KO127 | child’s spouse’s mother | 사부인 | sabuin |  | 사돈 sadon (between two mothers of a similar age) |  |
+
+## Korean greetings
+
+{who} is the title, or the name for people called by name.
+
+| Row | Occasion | Said to | Greeting | Romanisation | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| KOG1 | Any day | grandparents’ generation and above | {who}, 안녕하세요! 건강하시죠? | {who}, annyeonghaseyo! Geonganghasijyo? | Hello! Are you in good health? |
+| KOG2 | Any day | parents’ generation | {who}, 잘 지내셨어요? | {who}, jal jinaesyeosseoyo? | Have you been well? |
+| KOG3 | Any day | older people in the speaker’s generation | {who}, 잘 지내셨어요? | {who}, jal jinaesyeosseoyo? | Have you been well? |
+| KOG4 | Any day | anyone called by name | {who}, 잘 지냈어? | {who}, jal jinaesseo? | Have you been well? |
+| KOG5 | Any day | grown-ups who married in and are called by name | {who}, 잘 지냈어요? | {who}, jal jinaesseoyo? | Have you been well? |
+| KOG6 | Any day | husband, wife, older brothers, sisters and cousins | {who}, 밥 먹었어? | {who}, bap meogeosseo? | Have you eaten? A usual way to say hello. |
+| KOG7 | Seollal, the Korean New Year | grandparents’ generation and above | {who}, 새해 복 많이 받으세요! 늘 건강하세요. | {who}, saehae bok mani badeuseyo! Neul geonganghaseyo. | Happy New Year! Please stay healthy. |
+| KOG8 | Seollal, the Korean New Year | parents’ generation | {who}, 새해 복 많이 받으세요! | {who}, saehae bok mani badeuseyo! | Happy New Year! |
+| KOG9 | Seollal, the Korean New Year | older people in the speaker’s generation | {who}, 새해 복 많이 받으세요! | {who}, saehae bok mani badeuseyo! | Happy New Year! |
+| KOG10 | Seollal, the Korean New Year | anyone called by name | {who}, 새해 복 많이 받아! | {who}, saehae bok mani bada! | Happy New Year! |
+| KOG11 | Seollal, the Korean New Year | grown-ups who married in and are called by name | {who}, 새해 복 많이 받아요! | {who}, saehae bok mani badayo! | Happy New Year! |
+| KOG12 | Seollal, the Korean New Year | husband, wife, older brothers, sisters and cousins | {who}, 새해 복 많이 받아! | {who}, saehae bok mani bada! | Happy New Year! |

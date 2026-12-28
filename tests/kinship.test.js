@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import {
   indexFamily, findRelation, possiblePaths, answerFact, describeInEnglish, sideOf, isOlder,
 } from '../public/lib/kinship.js';
-import { findTitle, findGreeting } from '../public/lib/titles.js';
+import { findTitle, findGreeting, sharedPath } from '../public/lib/titles.js';
 import { cultures } from '../public/config.js';
 
 const load = (path) => JSON.parse(readFileSync(new URL(`../public/data/${path}`, import.meta.url)));
 const demo = load('demo-family.json');
 const languages = cultures.flatMap((c) => c.languages).map((id) => load(`titles/${id}.json`));
-const [zh, nan, hi] = languages;
+const [zh, nan, hi, ko] = languages;
 
 const relate = (from, to, family = demo) => findRelation(indexFamily(family), from, to);
 const title = (from, to, family = demo, language = zh) => {
@@ -79,6 +79,57 @@ for (const [viewer, expected] of Object.entries(hindiCases)) {
     for (const [relative, text] of Object.entries(expected)) assert.equal(title(viewer, relative, hindi, hi), text, `${viewer} to ${relative}`);
   });
 }
+
+const korean = load('demo-family-korean.json');
+const koreanCases = {
+  minjun: {
+    minho: '아빠', jiyoung: '엄마', seoyeon: '동생', youngsoo: '할아버지', jungsook: '할머니', sunja: '증조할머니', donghyun: '큰아버지', eunji: '큰어머니', sora: '고모', taehun: '고모부', jihoon: '형', haeun: '동생',
+    byungho: '외할아버지', kyunghee: '외할머니', junseo: '외삼촌', yuna: '이모',
+  },
+  seoyeon: { minjun: '오빠', jihoon: '오빠' },
+  jihoon: { minho: '작은아버지', jiyoung: '작은어머니' },
+  jiyoung: { youngsoo: '아버님', jungsook: '어머님', donghyun: '아주버님', eunji: '형님', sora: '아가씨', junseo: '동생' },
+  eunji: { minho: '서방님', jiyoung: '동서' },
+  sora: { donghyun: '오빠', eunji: '새언니' },
+  minho: { byungho: '장인어른', kyunghee: '장모님', junseo: '처남', yuna: '처제', donghyun: '형', eunji: '형수님', taehun: '매제' },
+  taehun: { donghyun: '형님', minho: '형님', youngsoo: '장인어른' },
+};
+for (const [viewer, expected] of Object.entries(koreanCases)) {
+  test(`Korean titles for ${viewer}`, () => {
+    for (const [relative, text] of Object.entries(expected)) assert.equal(title(viewer, relative, korean, ko), text, `${viewer} to ${relative}`);
+  });
+}
+
+test('a word can depend on who is speaking', () => {
+  const family = (sex) => make(['dad m', 'mum f', `me ${sex} dad+mum 2`, 'bro m dad+mum 1', 'kid m dad+mum 3', 'wife f'], [['dad', 'mum'], ['kid', 'wife']]);
+  assert.equal(title('me', 'bro', family('m'), ko), '형');
+  assert.equal(title('me', 'bro', family('f'), ko), '오빠');
+  assert.equal(title('me', 'wife', family('m'), hi), 'बहू');
+  assert.equal(title('me', 'wife', family('f'), hi), 'भाभी');
+  // Not known, so both are shown and only that is asked. Mandarin does not mind who speaks.
+  const unknown = findTitle(ko, relate('me', 'bro', family('?')));
+  assert.deepEqual([unknown.status, unknown.options.map((o) => o.text), unknown.missing.map((f) => f.person)], ['ask', ['형', '오빠'], ['me']]);
+  assert.equal(title('me', 'bro', family('?'), zh), '哥哥');
+  // A path does not say who is speaking, so such a word is saved for one pair only.
+  assert.equal(sharedPath(relate('me', 'bro', family('m')), ko), null);
+  assert.deepEqual(sharedPath(relate('me', 'bro', family('m')), zh), { path: 'oB', age: null });
+  // One saved before Hindi asked who is speaking still covers both.
+  const own = [{ language: 'hi', text: 'छोटी', roman: '', path: 'yB W', age: null }];
+  for (const sex of ['m', 'f']) assert.equal(findTitle(hi, relate('me', 'wife', family(sex)), own).title.text, 'छोटी');
+});
+
+test('a Korean uncle’s word changes once he is married', () => {
+  const lines = ['gran f', 'dad m gran 1', 'uncle m gran 2', 'me m dad 1', 'aunt f'];
+  assert.equal(title('me', 'uncle', make(lines), ko), '삼촌');
+  assert.equal(title('me', 'uncle', make(lines, [['uncle', 'aunt']]), ko), '작은아버지');
+});
+
+test('the Korean lettering has every letter in the title file', () => {
+  // The font is cut down to these, so a new word means making it again.
+  const used = new Set(readFileSync(new URL('../public/data/titles/ko.json', import.meta.url), 'utf8').match(/\p{Script=Hangul}/gu));
+  const have = new Set(readFileSync(new URL('fonts/hangul.txt', import.meta.url), 'utf8').trim());
+  assert.deepEqual([...used].filter((c) => !have.has(c)), []);
+});
 
 test('everyone on the English sample has a title in every language', () => {
   const family = load('demo-family-english.json');

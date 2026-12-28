@@ -1,6 +1,6 @@
 # Family titles
 
-A mobile-first website that tells each person in a family what to call every other relative, in Mandarin, Hokkien or Hindi. The name is set in `public/config.js`.
+A mobile-first website that tells each person in a family what to call every other relative, in Mandarin, Hokkien, Hindi or Korean. The name is set in `public/config.js`.
 
 **Now: Phase 2, real families.** Built and tested on a computer, not live yet. See `docs/going-live.md`.
 
@@ -27,7 +27,7 @@ There is no build step. Cloudflare serves `public/` and runs `worker/index.js`.
 | `public/lib/validate.js` | What may be saved |
 | `public/lib/secret.js` | Scrambles families before they are saved, and makes the keys in the links |
 | `public/tree/` | The tree: where people stand (`layout.js`), the drawing and the looks (`draw.js`), tapping, zooming and spinning (`stage.js`) |
-| `public/fonts/` | Figtree, LXGW WenKai (cut down to the characters in the title files) and Noto Serif Devanagari, all free to use |
+| `public/fonts/` | Figtree, LXGW WenKai (cut down to the characters in the title files), Noto Serif Devanagari and Gowun Batang (also cut down, so a new Korean word needs `hangul.woff2` and `tests/fonts/hangul.txt` made again), all free to use |
 | `public/screens/` | Front page, what relatives see, editing, the poster |
 | `worker/index.js` | Server: pages, saving, private edit links, counts |
 | `db/schema.sql` | Database tables |
@@ -38,6 +38,6 @@ There is no build step. Cloudflare serves `public/` and runs `worker/index.js`.
 
 `node scripts/share-picture.js` redraws the picture shown when a link is shared (`public/share.png`) and the phone icons. It needs Playwright, and the site running on port 3000. Run it after changing the name or headline.
 
-Find it in `public/data/titles/zh.json` (Mandarin), `nan.json` (Hokkien) or `hi.json` (Hindi) and edit the text. `paths` says who it is for: `F yB W` is father's younger brother's wife. The letters are explained at the top of `kinship.js` and `titles.js`.
+Find it in `public/data/titles/zh.json` (Mandarin), `nan.json` (Hokkien), `hi.json` (Hindi) or `ko.json` (Korean) and edit the text. `paths` says who it is for: `F yB W` is father's younger brother's wife. `by` says whether a man (`m`) or a woman (`f`) is speaking, and `married` needs the relative to have a husband, wife or child in the tree. The letters are explained at the top of `kinship.js` and `titles.js`.
 
 Change `"status": "unchecked"` to `"checked"` only when a fluent speaker has confirmed that title. A test currently insists that everything is unchecked; remove that line when the first ones are confirmed.

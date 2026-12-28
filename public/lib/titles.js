@@ -2,14 +2,22 @@
 //
 // In a title file, "paths" are written with the tokens in kinship.js plus these
 // shorthands: P parent, B brother, Z sister, G any sibling, C child, E spouse.
+// A rule can also ask for: age, whether the relative is 'older' or 'younger'; by, whether a
+// man ('m') or a woman ('f') is speaking; married, true when the relative is known to be.
 import { possiblePaths, fromSpouse, siblingPositions } from './kinship.js';
 
 const SHORTHAND = {
   P: ['F', 'M'], B: ['oB', 'yB'], Z: ['oZ', 'yZ'], G: ['oB', 'yB', 'oZ', 'yZ'], C: ['S', 'D'], E: ['H', 'W'],
 };
 
-function matches(rule, { tokens, age }) {
+function matches(rule, { tokens, age, by, married }) {
   if (rule.age && rule.age !== age) return false;
+  if (rule.by && rule.by !== by) return false;
+  if (rule.married && !married) return false;
+  return samePath(rule, tokens);
+}
+
+function samePath(rule, tokens) {
   return rule.paths.some((path) => {
     const pattern = path.split(' ');
     return pattern.length === tokens.length
@@ -17,6 +25,7 @@ function matches(rule, { tokens, age }) {
   });
 }
 
+const minds = (language) => language.titles.some((rule) => rule.by);
 const ruleFor = (language, path) => language.titles.findIndex((rule) => matches(rule, path));
 
 // A family's own word. It is either for one pair of people (from, to) or for
@@ -28,7 +37,11 @@ function ownWordForPath(language, own, path, rule) {
     if (!o.path) return false;
     const other = { tokens: o.path.split(' '), age: o.age };
     // The word for one uncle on mum's side covers them all, as in the title file.
-    if (rule >= 0) return ruleFor(language, other) === rule;
+    if (rule >= 0) {
+      const { by, age } = language.titles[rule];
+      // Saved without saying who was speaking, from before this rule asked, so it is for both.
+      return ruleFor(language, other) === rule || Boolean(by && (!age || age === o.age) && samePath(language.titles[rule], other.tokens));
+    }
     return o.path === path.tokens.join(' ') && o.age === path.age;
   });
 }
@@ -42,7 +55,7 @@ export function findTitle(language, relation, familyTitles = []) {
   const forPair = own.find((t) => t.from === relation.viewer && t.to === relation.relative);
   if (forPair) return { status: 'known', title: asTitle(forPair), options: [asTitle(forPair)], missing: [], own: forPair };
 
-  const { paths, missing } = possiblePaths(relation);
+  const { paths, missing } = possiblePaths(relation, { speaker: minds(language) });
   const found = paths.map((path) => {
     const rule = ruleFor(language, path);
     const word = ownWordForPath(language, own, path, rule);
@@ -77,10 +90,12 @@ export function findTitle(language, relation, familyTitles = []) {
 }
 
 // How to store a family's own word so that it covers everyone related in the
-// same way. Null when a missing fact means we cannot say which way that is.
-export function sharedPath(relation) {
+// same way. Null when a missing fact means we cannot say which way that is, or when the
+// word also depends on who is speaking or on marriage, which a path does not say.
+export function sharedPath(relation, language) {
   const { paths } = possiblePaths(relation);
-  return paths.length === 1 ? { path: paths[0].tokens.join(' '), age: paths[0].age } : null;
+  const depends = language?.titles.some((rule) => (rule.by || rule.married) && samePath(rule, paths[0]?.tokens ?? []));
+  return paths.length === 1 && !depends ? { path: paths[0].tokens.join(' '), age: paths[0].age } : null;
 }
 
 function numbered(language, title, relation) {
@@ -97,7 +112,8 @@ export function findGreeting(language, occasion, title, generation, name) {
   const set = language.greetings[occasion];
   if (!set) return null;
   const tier = title.useName ? 'byName' : generation >= 2 ? 'grandparents' : generation === 1 ? 'parents' : 'peers';
-  const greeting = set[tier];
+  // A title file can have a greeting of its own for some, such as a husband or wife.
+  const greeting = set[title.greet] ?? set[tier];
   const fill = (template, value) => template.replace('{who}', value);
   return {
     text: fill(greeting.text, title.useName ? name : title.text),

@@ -149,8 +149,9 @@ function ageFact(a, b) {
 }
 
 // List the path under every combination of facts we do not know.
-// With nothing missing there is exactly one.
-export function possiblePaths(relation) {
+// With nothing missing there is exactly one. Only some languages care whether a man or a
+// woman is speaking, so that is a missing fact only when `speaker` is asked for.
+export function possiblePaths(relation, { speaker = false } = {}) {
   const { index, hops, compare } = relation;
   const missing = new Map();
   const sexOf = (id) => {
@@ -175,6 +176,8 @@ export function possiblePaths(relation) {
     return (ans) => (sex(ans) === 'm' ? m : f);
   });
   const older = compare && olderThan(compare.relative, compare.line);
+  const by = speaker && sexOf(relation.viewer);
+  const married = isMarried(index, relation.relative);
 
   if (missing.size > MAX_UNKNOWN) return { missing: [], paths: [] };
   let answers = [{}];
@@ -188,9 +191,15 @@ export function possiblePaths(relation) {
       answers: a,
       tokens: makers.map((make) => make(a)),
       age: older ? (older(a) ? 'older' : 'younger') : null,
+      by: by ? by(a) : null,
+      married,
     })),
   };
 }
+
+// Has a husband, wife or child in the tree. A tree that shows none may only be unfinished,
+// so a title file should mention the married word as an alternative.
+const isMarried = (index, id) => index.links.get(id).some((l) => l.step === 'down' || (l.step === 'spouse' && !index.people.get(l.to).hidden));
 
 // More unknown facts than this and the possible titles stop being useful.
 export const MAX_UNKNOWN = 8;
