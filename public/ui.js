@@ -25,6 +25,7 @@ const ICONS = {
   poster: '<path d="M7 9V4h10v5M7 17H4.500Q4 17 4 16.500v-6Q4 9 5.500 9h13q1.500 0 1.500 1.500v6q0 .5-.5.5H17M7 14h10v6H7z"/>', people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20q.5-6 6.500-6t6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500q3 1 3.500 5.500"/>',
   pencil: '<path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/>',
   look: '<circle cx="12" cy="12" r="2"/><path d="M12 10c-3-2-2.500-6 0-7 2.500 1 3 5 0 7zM14 12c2-3 6-2.500 7 0-1 2.500-5 3-7 0zM12 14c3 2 2.500 6 0 7-2.500-1-3-5 0-7zM10 12c-2 3-6 2.500-7 0 1-2.500 5-3 7 0z"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   words: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
 };
 export function icon(name) {

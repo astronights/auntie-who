@@ -3,14 +3,14 @@ import { config, cultures } from '../config.js';
 import { startFamily, visible } from '../lib/edit.js';
 import { cleanText } from '../lib/validate.js';
 import { createFamily, getStart, setStart, myFamilies, rememberFamily } from '../store.js';
-import { el, linkButton, field, textInput, choices, dropdown, form } from '../ui.js';
+import { el, icon, linkButton, field, textInput, choices, dropdown, form } from '../ui.js';
 
 export const brand = () => el('a', { cls: 'brand', href: '/' }, el('img', { src: '/icon.svg', alt: '', width: 36, height: 36 }), el('span', {}, config.name));
 
-// The same foot on every public page, on one line. `more` is dropped on a phone.
-export function foot(words, more) {
+// The same foot on every public page, on one line where it fits.
+export function foot(words) {
   const links = [['/privacy', 'Privacy'], document.body.dataset.contact && ['/contact', 'Contact']].filter((l) => l && l[0] !== location.pathname);
-  return el('footer', { cls: 'foot' }, words && el('p', {}, words, more && el('span', {}, ` ${more}`)), el('nav', {}, links.map(([href, label]) => el('a', { href }, label))));
+  return el('footer', { cls: 'foot' }, words && el('p', {}, words), el('nav', {}, links.map(([href, label]) => el('a', { href }, label))));
 }
 
 // One headline, one tree, one button. `stage` is the live tree, already built.
@@ -23,7 +23,7 @@ export function homePage(ctx, stage) {
         el('p', {}, config.intro),
         el('p', { cls: 'demo' }, config.demo)),
       stage),
-    foot('No sign-up, no ads.', 'Names are scrambled, so only people with your link can read them.'),
+    foot('No sign-up, no ads. Names are scrambled, so only people with your link can read them.'),
   ];
 }
 
@@ -58,11 +58,13 @@ export function newPage() {
     }, 'Start',
     field('Family name', title),
     field('Your name or nickname', name),
+    // Said where names are first typed. A new tab, so that nothing typed is lost.
+    el('p', { cls: 'promise' }, icon('lock'), el('span', {}, 'Names are scrambled on your device before they’re saved, so we can’t read them. ', el('a', { href: '/privacy', target: '_blank', rel: 'noopener' }, 'How it works'))),
     choices('sex', 'You are', [['m', 'Male'], ['f', 'Female']], start.sex),
     culture),
     mine.length > 0 && el('details', { cls: 'block mine' }, el('summary', {}, 'Open a tree I already made'),
       el('p', { cls: 'soft' }, 'Made on this device. Only you see this.'),
       el('div', { cls: 'stack' }, mine.map((f) => linkButton(f.name ? `${f.name}’s tree` : 'Your tree', `/edit/${f.id}#${f.key}`))))),
-    foot('Only your link can open it.', 'Names are scrambled before we save them.'),
+    foot('Only your link can open it.'),
   ];
 }

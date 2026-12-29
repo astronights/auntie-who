@@ -47,6 +47,8 @@ b { font-weight: 700; }
 h1:focus, h2:focus { outline: none; }
 .soft { color: var(--soft-ink); }
 .small { font-size: 0.9375rem; color: var(--soft-ink); }
+.promise { display: flex; gap: 10px; margin: -6px 0 22px; font-size: 1rem; }
+.promise .icon { flex: none; margin-top: 1px; }
 .roman { font-family: var(--roman); }
 .han { font-family: var(--kai); font-weight: 700; }
 .han:lang(ko) { word-break: keep-all; }
@@ -244,8 +246,8 @@ button.look:hover, label.look:hover { border-color: var(--gold); box-shadow: 0 1
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(1240px, 100% - 40px); margin: 0 auto; padding: 14px 0; color: var(--soft-ink); white-space: nowrap; }
 .foot nav { display: flex; gap: 20px; margin-left: auto; }
 .foot a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; color: var(--ink); text-underline-offset: 4px; }
-@media (max-width: 760px) { .foot { font-size: 1rem; } .foot p span { display: none; } }
-@media (max-width: 350px) { .foot { gap: 10px; font-size: 0.9375rem; } .foot nav { gap: 14px; } }
+@media (max-width: 760px) { .foot { flex-wrap: wrap; gap: 0 16px; font-size: 1rem; } .foot p { white-space: normal; line-height: 1.4; } }
+@media (max-width: 350px) { .foot { font-size: 0.9375rem; } .foot nav { gap: 14px; } }
 
 .new { max-width: 480px; }
 .new, .reading { margin: 0 auto; padding: 20px 20px 48px; }
