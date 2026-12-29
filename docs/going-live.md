@@ -49,7 +49,7 @@ In the database's **Console** tab, run:
 - Only `three_people` and `new_from_link` were counted before 28 December 2026.
 
 ## What people said on the title check
-The page is `/check`. Link straight to a language with `/check?language=ko` (or `hi`, `zh`, `nan`), and add `&ref=reddit` to see where people came from. Answers never change the site by themselves. Run this in the **Console** tab, disputed titles first:
+The page is `/check`. Link straight to a language with `/check?language=ko` (or `hi`, `zh`, `nan`, `yue`, `bn`, `bnk`), and add `&ref=reddit` to see where people came from. Answers never change the site by themselves. Run this in the **Console** tab, disputed titles first:
 
     SELECT language, title,
       SUM(n * (answer = 'right')) AS sounds_right,

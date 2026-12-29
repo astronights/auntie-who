@@ -8,7 +8,7 @@ import { speak } from '../lib/speech.js';
 import { setStart, sendMessage } from '../store.js';
 import { titleKey } from '../lib/check.js';
 import { SIDES } from '../tree/draw.js';
-import { el, han, button, linkButton, panel, field, textInput, checkbox, form, head, avatar, iconButton, languageSwitch } from '../ui.js';
+import { el, han, button, linkButton, panel, field, textInput, checkbox, form, head, avatar, iconButton, languageSwitch, languageName } from '../ui.js';
 
 export const nameGrid = (ctx, route = (p) => p.id) => el('ul', { cls: 'names' }, visible(ctx.family).map((p) => el('li', {}, el('a', { href: ctx.link(route(p)) }, avatar(p), el('span', {}, p.name, whichOne(ctx.family, p.id) && el('small', {}, whichOne(ctx.family, p.id)))))));
 
@@ -148,7 +148,7 @@ export function relativePanel(ctx, viewer, person) {
 function looksWrong(ctx, relation, result) {
   if (!document.body.dataset.contact || !relation || result.own) return null;
   const shown = (ctx.others ? ctx.others.map((language) => ({ language, options: findTitle(language, relation).options })) : [{ language: ctx.language, options: result.options }])
-    .map(({ language, options }) => `${language.name}: ${options.map((o) => [o.text, o.roman].filter(Boolean).join(' ')).join(' / ') || 'no title'}`);
+    .map(({ language, options }) => `${languageName(language)}: ${options.map((o) => [o.text, o.roman].filter(Boolean).join(' ')).join(' / ') || 'no title'}`);
   const word = textInput('better', '', { maxlength: 200 });
   const box = el('details', { cls: 'block' }, el('summary', {}, result.status === 'none' ? 'Know the right word?' : 'Does this look wrong?'), form(async () => {
     // A pasted link would say which family this is.

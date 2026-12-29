@@ -314,8 +314,10 @@ function chooseStyle(style) {
 // ---------- Start ----------
 // Title files, voices, lettering and colours for one culture.
 const files = new Map();
+// A real family sees every language of its culture, so one added later reaches older trees too.
 async function useLanguages(ids) {
-  const wanted = cultureOf(ids).languages.filter((x) => ids.includes(x));
+  const { languages } = cultureOf(ids);
+  const wanted = ctx.id ? languages : languages.filter((x) => ids.includes(x));
   if (wanted.join() === ctx.languages.map((l) => l.id).join()) return;
   for (const x of wanted) if (!files.has(x)) files.set(x, await getJson(`/data/titles/${x}.json`));
   ctx.languages = wanted.map((x) => files.get(x));
@@ -351,7 +353,6 @@ async function start() {
     saved = { titles: [], title, style: 'lantern', languages: languages.slice(0, 1), ...await getJson(sample.path) };
   }
   if (ctx.only && !visible(saved).some((p) => p.id === ctx.only)) { stop('This link no longer works. Please ask whoever sent it for a new one.'); return; }
-  // A family sees the languages it was made with.
   await useLanguages(saved.languages);
   ctx.family = saved;
   ctx.style = STYLES[saved.style] ? saved.style : 'clean';

@@ -22,9 +22,9 @@ You are checking the words families use for their relatives: ${cultures.map((c) 
 For each row, decide whether it is right for everyday speech in those families, not textbook usage. Look for:
 
 1. The wrong word for that relationship
-2. Writing and romanisation that do not match each other: tones in pinyin and Hokkien Pe̍h-ōe-jī, everyday English spelling in Hindi, Revised Romanisation in Korean
-3. Hokkien "everyday spelling" that a Singaporean or Malaysian would not recognise
-4. A missing alternative that many families use, and where it is used: Singapore, Penang or southern Malaysia; which part of India, or which part of Korea
+2. Writing and romanisation that do not match each other: tones in pinyin and Hokkien Pe̍h-ōe-jī, Jyutping in Cantonese, everyday English spelling in Hindi and Bengali, Revised Romanisation in Korean
+3. Hokkien and Cantonese "everyday spelling" that a Singaporean or Malaysian would not recognise
+4. A missing alternative that many families use, and where it is used: Singapore, Penang or southern Malaysia; which part of India or Bangladesh, or which part of Korea
 5. Greetings that sound unnatural, or are wrong for that person's age and position
 
 Reply only with rows that need a change: row number, what is wrong, your correction, how sure you are (high, medium or low), and a source if you have one. If you are not sure, say so. Do not invent sources. Finish with the row numbers you could not judge.
@@ -35,8 +35,9 @@ Reply only with rows that need a change: row number, what is wrong, your correct
 for (const id of cultures.flatMap((c) => c.languages)) {
   const language = JSON.parse(await readFile(new URL(`public/data/titles/${id}.json`, root)));
   const code = language.code ?? language.name[0];
+  const name = language.choice ? `${language.name} (${language.choice})` : language.name;
   const hasSpelling = language.titles.some((t) => t.say);
-  page += `\n## ${language.name} titles\n\n${table(
+  page += `\n## ${name} titles\n\n${table(
     ['Row', 'Speaker’s…', 'Title', 'Romanisation', ...(hasSpelling ? ['Everyday spelling'] : []), 'With a number', 'Alternatives', 'Called by name'],
     language.titles.map((t, i) => [
       `${code}${i + 1}`, inEnglish(t), t.text, t.roman, ...(hasSpelling ? [t.say] : []),
@@ -47,11 +48,11 @@ for (const id of cultures.flatMap((c) => c.languages)) {
   )}\n${language.numbers.length ? `\nNumbers used in place of {n}: ${language.numbers.map((n) => `${n.text} ${n.roman}`).join(', ')}\n` : ''}`;
 
   const greetings = Object.entries(language.greetings).flatMap(([occasion, set]) => Object.entries(set).map(([who, g]) => [occasion, who, g]));
-  page += `\n## ${language.name} greetings\n\n{who} is the title, or the name for people called by name.\n\n${table(
+  page += `\n## ${name} greetings\n\n{who} is the title, or the name for people called by name.\n\n${table(
     ['Row', 'Occasion', 'Said to', 'Greeting', 'Romanisation', 'Meaning'],
     greetings.map(([occasion, who, g], i) => [
       `${code}G${i + 1}`, cultures.flatMap((c) => c.occasions).find((o) => o.id === occasion)?.label ?? occasion,
-      { grandparents: 'grandparents’ generation and above', parents: 'parents’ generation', peers: 'older people in the speaker’s generation', byName: 'anyone called by name', byNamePolite: 'grown-ups who married in and are called by name', close: 'husband, wife, older brothers, sisters and cousins' }[who],
+      { grandparents: 'grandparents’ generation and above', parents: 'parents’ generation', peers: 'older people in the speaker’s generation', byName: 'anyone called by name', byNamePolite: 'grown-ups who married in and are called by name', close: 'husband, wife, older brothers, sisters and cousins', polite: 'in-laws and others spoken to politely', equals: 'in-laws of the same generation, politely' }[who],
       g.text, g.roman, g.english,
     ]),
   )}\n`;

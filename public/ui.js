@@ -112,7 +112,9 @@ export const whatsApp = (label, text) => el('a', {
 // Two or three choices side by side, with one always on.
 export const segment = (label, options, chosen, onpick) => el('div', { cls: 'segment', role: 'group', 'aria-label': label },
   options.map(([value, name]) => el('button', { type: 'button', 'aria-pressed': String(value === chosen), onclick: () => onpick(value) }, name)));
-export const languageSwitch = (ctx) => ctx.languages.length > 1 && segment('Language', ctx.languages.map((l) => [l.id, l.name]), ctx.language.id, ctx.setLanguage);
+// A language with two sets of words says which one.
+export const languageName = (l) => (l.choice ? `${l.name} (${l.choice})` : l.name);
+export const languageSwitch = (ctx) => ctx.languages.length > 1 && segment('Language', ctx.languages.map((l) => [l.id, l.choice ?? l.name]), ctx.language.id, ctx.setLanguage);
 
 // The colours and lettering of a culture. Names are measured to fit, so wait for the
 // lettering, but not for long.

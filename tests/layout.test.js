@@ -27,12 +27,12 @@ test('the made-up family has no tangles, and brothers and sisters stand oldest f
   assert.ok(layout.spots.get('huiling').x < layout.spots.get('weiming').x);
 });
 
-test('the Hindi and Korean samples have no tangles', () => {
-  for (const name of ['hindi', 'korean']) assert.equal(check(JSON.parse(readFileSync(new URL(`../public/data/demo-family-${name}.json`, import.meta.url)))).crossings, 0);
+test('the other samples have no tangles', () => {
+  for (const name of ['hindi', 'bengali', 'korean']) assert.equal(check(JSON.parse(readFileSync(new URL(`../public/data/demo-family-${name}.json`, import.meta.url)))).crossings, 0);
 });
 
 test('in every sample Dad’s older brother stands before the younger one', () => {
-  for (const [file, elder, younger] of [['demo-family', 'weiliang', 'weijie'], ['demo-family-hindi', 'suresh', 'vijay'], ['demo-family-korean', 'donghyun', 'seungho'], ['demo-family-english', 'david', 'tom']]) {
+  for (const [file, elder, younger] of [['demo-family', 'weiliang', 'weijie'], ['demo-family-hindi', 'suresh', 'vijay'], ['demo-family-korean', 'donghyun', 'seungho'], ['demo-family-bengali', 'hasan', 'rafiq'], ['demo-family-english', 'david', 'tom']]) {
     const layout = check(JSON.parse(readFileSync(new URL(`../public/data/${file}.json`, import.meta.url))));
     assert.equal(layout.crossings, 0, file);
     assert.ok(layout.spots.get(elder).x < layout.spots.get(younger).x, file);

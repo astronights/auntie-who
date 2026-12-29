@@ -11,7 +11,7 @@ import { getJson, checksFor, sendCheck, myChecks, rememberChecks } from '../stor
 import { Tree } from '../tree/stage.js';
 import { phrase, tint, treeLabel } from './family.js';
 import { brand } from './home.js';
-import { dress, el, button, linkButton, iconButton, dropdown, field, textInput, segment, head, form } from '../ui.js';
+import { dress, el, button, linkButton, iconButton, dropdown, field, textInput, segment, head, form, languageName } from '../ui.js';
 
 const LANGUAGES = cultures.flatMap((c) => c.languages);
 
@@ -73,7 +73,7 @@ export async function checkPage(app) {
   };
 
   function startPanel() {
-    const picker = dropdown('language', 'Language', LANGUAGES.map((id) => [id, files.get(id).name]), language?.id, { empty: 'Choose one' });
+    const picker = dropdown('language', 'Language', LANGUAGES.map((id) => [id, languageName(files.get(id))]), language?.id, { empty: 'Choose one' });
     picker.addEventListener('change', (e) => { thanks = false; choose(e.target.value); });
     const some = questions.some((q) => answers[q.key]);
     return [

@@ -3,6 +3,7 @@
 @font-face { font-family: "Title Kai"; src: url(/fonts/kai.woff2) format("woff2"); font-display: swap; }
 
 @font-face { font-family: "Title Devanagari"; src: url(/fonts/devanagari.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+900-97F, U+200C-200D, U+25CC; }
+@font-face { font-family: "Title Bengali"; src: url(/fonts/bengali.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+964-965, U+980-9FF, U+200C-200D, U+25CC; }
 @font-face { font-family: "Title Hangul"; src: url(/fonts/hangul.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+AC00-D7A3; }
 
 :root {
@@ -14,7 +15,7 @@
   --red: #a3121b;
   --gold: #e9bb58;
   --tint: #fbefd3;
-  --kai: "Title Kai", "Title Devanagari", "Title Hangul", "Kaiti SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --kai: "Title Kai", "Title Devanagari", "Title Bengali", "Title Hangul", "Kaiti SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   --roman: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* A window-lattice pattern in thin gold lines. */
   --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M0 12H48V60H12V24H36V48H24V36M72 12H60V72M12 0V12M48 0V12M0 60H12V72M60 60H72M48 60V72' fill='none' stroke='%23e9bb58' stroke-opacity='.17' stroke-width='1.500'/%3E%3C/svg%3E");
@@ -26,6 +27,13 @@
   --tint: #fdefd2;
   /* A pierced-screen pattern of overlapping arches. */
   --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 0Q32 20 12 32Q32 44 32 64Q32 44 52 32Q32 20 32 0M0 32Q20 32 32 12Q44 32 64 32Q44 32 32 52Q20 32 0 32M0 0Q8 8 12 12M64 0Q56 8 52 12M0 64Q8 56 12 52M64 64Q56 56 52 52' fill='none' stroke='%23f0ac3c' stroke-opacity='.24' stroke-width='1.500'/%3E%3C/svg%3E");
+}
+[data-culture=bengali] {
+  --red: #0f5a43;
+  --gold: #efb950;
+  --tint: #e4f3ec;
+  /* Rows of running stitch, as on a kantha quilt. */
+  --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 4L60 32L32 60L4 32ZM32 18L46 32L32 46L18 32ZM0 0L8 8M64 0L56 8M0 64L8 56M64 64L56 56' fill='none' stroke='%23efb950' stroke-opacity='.26' stroke-width='1.600' stroke-dasharray='5 4'/%3E%3C/svg%3E");
 }
 [data-culture=korean] {
   --red: #1d3f80;

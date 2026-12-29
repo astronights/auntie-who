@@ -1,0 +1,24 @@
+{
+  "people": [
+    {"id": "rahima", "name": "Rahima", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "abdul", "name": "Abdul", "sex": "m", "parents": ["rahima"], "birthOrder": 1},
+    {"id": "fatema", "name": "Fatema", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "karim", "name": "Karim", "sex": "m", "parents": [], "birthOrder": null},
+    {"id": "salma", "name": "Salma", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "hasan", "name": "Hasan", "sex": "m", "parents": ["abdul", "fatema"], "birthOrder": 1},
+    {"id": "nasreen", "name": "Nasreen", "sex": "f", "parents": [], "birthOrder": null},
+    {"id": "kamal", "name": "Kamal", "sex": "m", "parents": ["abdul", "fatema"], "birthOrder": 2},
+    {"id": "shirin", "name": "Shirin", "sex": "f", "parents": ["karim", "salma"], "birthOrder": 1},
+    {"id": "ayesha", "name": "Ayesha", "sex": "f", "parents": ["abdul", "fatema"], "birthOrder": 3},
+    {"id": "jamal", "name": "Jamal", "sex": "m", "parents": [], "birthOrder": null},
+    {"id": "rafiq", "name": "Rafiq", "sex": "m", "parents": ["abdul", "fatema"], "birthOrder": 4},
+    {"id": "tareq", "name": "Tareq", "sex": "m", "parents": ["karim", "salma"], "birthOrder": 2},
+    {"id": "nadia", "name": "Nadia", "sex": "f", "parents": ["karim", "salma"], "birthOrder": 3},
+    {"id": "imran", "name": "Imran", "sex": "m", "parents": ["hasan", "nasreen"], "birthOrder": 1},
+    {"id": "arif", "name": "Arif", "sex": "m", "parents": ["kamal", "shirin"], "birthOrder": 1},
+    {"id": "mim", "name": "Mim", "sex": "f", "parents": ["kamal", "shirin"], "birthOrder": 2},
+    {"id": "tania", "name": "Tania", "sex": "f", "parents": ["ayesha", "jamal"], "birthOrder": 1}
+  ],
+  "couples": [["abdul", "fatema"], ["karim", "salma"], ["hasan", "nasreen"], ["kamal", "shirin"], ["ayesha", "jamal"]],
+  "older": [["imran", "arif"], ["arif", "tania"]]
+}

@@ -70,7 +70,7 @@ function fit(value, size, weight, width, family) {
 }
 
 export const SANS = 'Figtree, system-ui, sans-serif';
-export const TITLE = '"Title Kai", "Title Devanagari", "Title Hangul", "Kaiti SC", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+export const TITLE = '"Title Kai", "Title Devanagari", "Title Bengali", "Title Hangul", "Kaiti SC", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
 export const ROMAN = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 

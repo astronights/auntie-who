@@ -10,7 +10,7 @@ import { cultures } from '../public/config.js';
 const load = (path) => JSON.parse(readFileSync(new URL(`../public/data/${path}`, import.meta.url)));
 const demo = load('demo-family.json');
 const languages = cultures.flatMap((c) => c.languages).map((id) => load(`titles/${id}.json`));
-const [zh, nan, hi, ko] = languages;
+const { zh, nan, yue, hi, bn, bnk, ko } = Object.fromEntries(languages.map((l) => [l.id, l]));
 
 const relate = (from, to, family = demo) => findRelation(indexFamily(family), from, to);
 const title = (from, to, family = demo, language = zh) => {
@@ -100,6 +100,36 @@ for (const [viewer, expected] of Object.entries(koreanCases)) {
   });
 }
 
+test('Cantonese titles, with older and younger aunts told apart', () => {
+  const expected = { boonkeng: '爷爷', meilan: '嫲嫲', kokwah: '公公', geokchoo: '婆婆', siokhwa: '太嫲', weiliang: '伯父', lifang: '伯娘', weijie: '叔叔', huiling: '姑姐', daniel: '姑丈', junhao: '舅父', ethan: '堂哥', sophie: '表妹' };
+  for (const [relative, text] of Object.entries(expected)) assert.equal(title('ryan', relative, demo, yue), text, relative);
+  assert.equal(title('sophie', 'weiliang', demo, yue), '舅父');
+  // Neither is numbered, so both words are shown and their ages are asked for.
+  assert.deepEqual(title('me', 'aunt', make(['gran f', 'dad m gran', 'aunt f gran', 'me f dad']), yue), ['姑妈', '姑姐']);
+});
+
+const bengali = load('demo-family-bengali.json');
+const bengaliCases = {
+  arif: {
+    kamal: ['আব্বু', 'বাবা'], shirin: ['আম্মু', 'মা'], abdul: ['দাদা', 'দাদু'], fatema: ['দাদি', 'ঠাকুমা'], karim: ['নানা', 'দাদু'], salma: ['নানি', 'দিদা'], hasan: ['চাচা', 'জেঠু'], nasreen: ['চাচি', 'জেঠিমা'], rafiq: ['চাচা', 'কাকু'],
+    ayesha: ['ফুপু', 'পিসি'], jamal: ['ফুপা', 'পিসেমশাই'], tareq: ['মামা', 'মামা'], nadia: ['খালা', 'মাসি'], imran: ['ভাইয়া', 'দাদা'], tania: ['বোন', 'বোন'], rahima: ['পরদাদি', 'বড় মা'],
+  },
+  shirin: { abdul: ['আব্বা', 'বাবা'], hasan: ['ভাইয়া', 'দাদা'], ayesha: ['ননদ', 'ননদ'], rafiq: ['দেবর', 'দেওর'], imran: ['ভাতিজা', 'ভাইপো'] },
+  ayesha: { arif: ['ভাতিজা', 'ভাইপো'], nasreen: ['ভাবি', 'বৌদি'] },
+};
+for (const [viewer, expected] of Object.entries(bengaliCases)) {
+  test(`Bengali titles for ${viewer}, in both sets`, () => {
+    for (const [relative, texts] of Object.entries(expected)) assert.deepEqual([bn, bnk].map((l) => title(viewer, relative, bengali, l)), texts, `${viewer} to ${relative}`);
+  });
+}
+
+test('a rude word is never what to say to someone', () => {
+  for (const { id, titles } of languages) for (const t of titles) {
+    if (/rude/.test(t.note ?? '')) assert.ok(t.useName, `${id} ${t.text}`);
+    if (/^(শালা|শালি|साला)$/.test(t.text)) assert.match(t.note, /rude/, `${id} ${t.text}`);
+  }
+});
+
 test('a word can depend on who is speaking', () => {
   const family = (sex) => make(['dad m', 'mum f', `me ${sex} dad+mum 2`, 'bro m dad+mum 1', 'kid m dad+mum 3', 'wife f'], [['dad', 'mum'], ['kid', 'wife']]);
   assert.equal(title('me', 'bro', family('m'), ko), '형');
@@ -136,8 +166,11 @@ test('a long Korean word breaks between its parts, and says when a name is used'
   assert.deepEqual(['도련님', '아가씨'].map(names), [1, 1]);
 });
 
-test('the Korean lettering has every letter in the title file', () => {
-  // The font is cut down to these, so a new word means making it again.
+test('the lettering has every letter in the title files', () => {
+  // The fonts are cut down to these, so a new word means running scripts/letters.py.
+  const chinese = JSON.stringify([zh, nan, yue]).match(/\p{Script=Han}/gu);
+  const kai = new Set(readFileSync(new URL('fonts/kai.txt', import.meta.url), 'utf8'));
+  assert.deepEqual([...new Set(chinese)].filter((c) => !kai.has(c)), []);
   const used = new Set(readFileSync(new URL('../public/data/titles/ko.json', import.meta.url), 'utf8').match(/\p{Script=Hangul}/gu));
   const have = new Set(readFileSync(new URL('fonts/hangul.txt', import.meta.url), 'utf8').trim());
   assert.deepEqual([...used].filter((c) => !have.has(c)), []);
@@ -284,8 +317,11 @@ test('title files are complete and nothing claims to be checked yet', () => {
       assert.equal(t.status, 'unchecked');
     }
     for (const { id } of cultures.find((c) => c.languages.includes(language.id)).occasions) {
+      // A language can leave out a festival its families do not keep, but never the everyday set.
+      if (!language.greetings[id]) { assert.notEqual(id, 'everyday'); continue; }
       for (const tier of ['grandparents', 'parents', 'peers', 'byName']) assert.ok(language.greetings[id][tier].text.includes('{who}'));
     }
+    for (const id of Object.keys(language.greetings)) assert.ok(cultures.find((c) => c.languages.includes(language.id)).occasions.some((o) => o.id === id), `${language.id} ${id} is never shown`);
   }
 });
 
