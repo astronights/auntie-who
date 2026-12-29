@@ -19,7 +19,7 @@ export const config = {
   goatcounter: 'astronights',
   // Every visit is counted under this one name, whichever page it was.
   countedAs: 'auntiewho.fyi',
-  privacyDate: '28 December 2026',
+  privacyDate: '29 December 2026',
 };
 
 // Everything that belongs to one culture. To add another: write its title files, its

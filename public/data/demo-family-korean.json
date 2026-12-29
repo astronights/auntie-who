@@ -11,6 +11,7 @@
     {"id": "jiyoung", "name": "Jiyoung", "sex": "f", "parents": ["byungho", "kyunghee"], "birthOrder": 1},
     {"id": "sora", "name": "Sora", "sex": "f", "parents": ["youngsoo", "jungsook"], "birthOrder": 3},
     {"id": "taehun", "name": "Taehun", "sex": "m", "parents": [], "birthOrder": null},
+    {"id": "seungho", "name": "Seungho", "sex": "m", "parents": ["youngsoo", "jungsook"], "birthOrder": 4},
     {"id": "junseo", "name": "Junseo", "sex": "m", "parents": ["byungho", "kyunghee"], "birthOrder": 2},
     {"id": "yuna", "name": "Yuna", "sex": "f", "parents": ["byungho", "kyunghee"], "birthOrder": 3},
     {"id": "jihoon", "name": "Jihoon", "sex": "m", "parents": ["donghyun", "eunji"], "birthOrder": 1},

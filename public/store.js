@@ -1,6 +1,6 @@
 import { cleanFamily } from './lib/validate.js';
 import { visible } from './lib/edit.js';
-import { newEditKey, viewKeyFrom, editProofFrom, scramble, unscramble } from './lib/secret.js';
+import { newEditKey, newAddress, viewKeyFrom, editProofFrom, scramble, unscramble } from './lib/secret.js';
 
 // Talks to the server, and remembers on this phone only the edit links made here.
 async function call(method, path, { proof, body } = {}, area = 'families') {
@@ -43,6 +43,31 @@ export async function saveFamily(id, key, input, version) {
   return { family, version: saved.version };
 }
 export const deleteFamily = async (id, key) => call('DELETE', `/${id}`, { proof: await editProofFrom(key) });
+
+// Moves a family to a new address with new keys, so that every link sent so far stops working.
+// The new link is remembered on this device before asking, so a dropped connection cannot lose it.
+export async function moveFamily(id, key, family, version) {
+  const to = newAddress();
+  const newKey = newEditKey();
+  const name = visible(family)[0]?.name;
+  const fresh = { id: to, key: newKey, name };
+  const { data } = await pack(family, newKey);
+  rememberFamily(fresh);
+  try {
+    await call('POST', `/${id}/move`, { proof: await editProofFrom(key), body: { data, to, proof: await editProofFrom(newKey), version } });
+  } catch (error) {
+    // A clear no from the server: nothing moved. Otherwise look for it at the new address.
+    if (!error.status || error.status >= 500) {
+      const found = await loadFamily(to, { editKey: newKey }).then(() => true, (e) => (e.status === 404 ? false : null));
+      if (found === null) throw new Error('We lost the connection and cannot tell whether the link changed. Please check your internet, then open your tree from the start page. If you see it twice, use the one that opens.');
+      if (found) { forgetFamily(id); return fresh; }
+    }
+    forgetFamily(to);
+    throw error;
+  }
+  forgetFamily(id);
+  return fresh;
+}
 
 export const sendMessage = (body) => call('POST', '', { body }, 'contact');
 

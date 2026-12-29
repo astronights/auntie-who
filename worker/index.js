@@ -9,6 +9,8 @@ const EDIT_PROOF = /^[A-Za-z0-9_-]{43}$/;
 const SCRAMBLED = /^1\.[A-Za-z0-9_-]{40,}$/;
 const MAX_LENGTH = 80000;
 
+const GONE = 'This family is not here. It may have been deleted, the link may have been turned off, or part of it may be missing.';
+
 class BadRequest extends Error {}
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -114,7 +116,7 @@ async function createFamily(request, env) {
 
 async function oneFamily(request, env, id) {
   const row = await env.DB.prepare('SELECT edit_hash, data, version, from_link, counted FROM families WHERE view_id = ?1').bind(id).first();
-  if (!row) return problem(404, 'This family is not here. It may have been deleted, or the link may be incomplete.');
+  if (!row) return problem(404, GONE);
   const proof = proofFrom(request);
   const canEdit = EDIT_PROOF.test(proof) && await fingerprint(proof) === row.edit_hash;
 
@@ -140,6 +142,28 @@ async function oneFamily(request, env, id) {
     return json({ version: row.version + 1 });
   }
   return problem(405, 'Not allowed.');
+}
+
+// Turns off every link to a family, by moving it to a new address with new keys. Both steps
+// happen together or not at all. The page picks the address, so that it can find the family
+// again if the connection drops before our answer arrives.
+async function moveFamily(request, env, id) {
+  if (request.method !== 'POST') return problem(405, 'Not allowed.');
+  const row = await env.DB.prepare('SELECT edit_hash FROM families WHERE view_id = ?1').bind(id).first();
+  if (!row) return problem(404, GONE);
+  const proof = proofFrom(request);
+  if (!EDIT_PROOF.test(proof) || await fingerprint(proof) !== row.edit_hash) return problem(403, 'You need the private edit link to change this family.');
+  const body = await readBody(request);
+  if (!VIEW_ID.test(body.to ?? '') || !EDIT_PROOF.test(body.proof ?? '') || body.proof === proof) throw new BadRequest('The link could not be changed. Please reload the page and try again.');
+  const version = Number(body.version) || 0;
+  // Nothing is counted, because it is the same family.
+  const [made] = await env.DB.batch([
+    env.DB.prepare('INSERT INTO families (view_id, edit_hash, data, from_link, counted, updated_on) SELECT ?1, ?2, ?3, from_link, counted, ?4 FROM families WHERE view_id = ?5 AND version = ?6')
+      .bind(body.to, await fingerprint(body.proof), body.data, today(), id, version),
+    env.DB.prepare('DELETE FROM families WHERE view_id = ?1 AND version = ?2').bind(id, version),
+  ]);
+  if (!made.meta.changes) return problem(409, 'Someone else changed this family just now. Please reload the page and try again.');
+  return json({ id: body.to, version: 1 });
 }
 
 // Passes a message on by email. Nothing is stored. The address it goes to is a secret
@@ -198,9 +222,11 @@ async function api(request, env, url) {
       if (env.CREATE_LIMIT && !(await env.CREATE_LIMIT.limit({ key: `contact ${visitor}` })).success) return problem(429, 'Too many tries. Please wait a minute and try again.');
       return await contact(request, env, url);
     }
+    const moving = url.pathname.match(/^\/api\/families\/([^/]+)\/move$/)?.[1];
+    if (moving && VIEW_ID.test(moving)) return await moveFamily(request, env, moving);
     const id = url.pathname.match(/^\/api\/families\/([^/]+)$/)?.[1];
     if (id && VIEW_ID.test(id)) return await oneFamily(request, env, id);
-    return problem(404, 'This family is not here. It may have been deleted, or the link may be incomplete.');
+    return problem(404, GONE);
   } catch (error) {
     if (error instanceof BadRequest) return problem(400, error.message);
     console.error(error.message);

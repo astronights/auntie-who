@@ -124,6 +124,12 @@ export function layoutFamily(family) {
     return n;
   };
 
+  // Pairs of brothers and sisters where the younger one stands first.
+  const disorder = () => [...groups.values()].reduce((sum, { children }) => {
+    const known = children.filter((c) => byId.get(c).birthOrder);
+    return sum + known.reduce((n, a) => n + known.filter((b) => byId.get(a).birthOrder < byId.get(b).birthOrder && xOf(a) > xOf(b)).length, 0);
+  }, 0);
+
   rows.forEach((row) => { row.forEach((b, i) => { b.x = i * GAP * 2; }); });
   let best = null;
   for (let pass = 0; pass < 14; pass++) {
@@ -134,7 +140,7 @@ export function layoutFamily(family) {
   }
   best.rows.forEach((r, i) => { rows[i] = r; });
   for (const b of blocks) { b.members = best.members.get(b); b.x = best.x.get(b); }
-  // Try moving one block at a time while that untangles something.
+  // Try moving one block at a time while that helps.
   const settle = (passes) => {
     for (let pass = 0; pass < passes; pass++) {
       for (let g = rows.length - 2; g >= 0; g--) place(rows[g], fromChildren);
@@ -143,24 +149,36 @@ export function layoutFamily(family) {
   };
   settle(6);
   let tangles = crossings();
-  for (let round = 0; tangles && round < 4; round++) {
-    const before = tangles;
+  let wrong = disorder();
+  // Fewer crossed lines come first, then the oldest first.
+  for (let round = 0; (tangles || wrong) && round < 4; round++) {
+    let moved = false;
     for (const row of rows) {
       for (const block of [...row]) {
-        for (let to = 0; tangles && to < row.length; to++) {
-          const from = row.indexOf(block);
+        if (!tangles && !wrong) break;
+        const from = row.indexOf(block);
+        const xs = blocks.map((b) => b.x);
+        let found = null;
+        for (let to = 0; to < row.length; to++) {
           if (from === to) continue;
-          const xs = blocks.map((b) => b.x);
           row.splice(to, 0, row.splice(from, 1)[0]);
           settle(4);
           const n = crossings();
-          if (n < tangles) { tangles = n; continue; }
+          const w = disorder();
+          const than = found ?? { n: tangles, w: wrong };
+          if (n < than.n || (n === than.n && w < than.w)) found = { n, w, to, xs: blocks.map((b) => b.x) };
           row.splice(from, 0, row.splice(to, 1)[0]);
           blocks.forEach((b, i) => { b.x = xs[i]; });
         }
+        if (!found) continue;
+        row.splice(found.to, 0, row.splice(from, 1)[0]);
+        blocks.forEach((b, i) => { b.x = found.xs[i]; });
+        tangles = found.n;
+        wrong = found.w;
+        moved = true;
       }
     }
-    if (tangles === before) break;
+    if (!moved) break;
   }
   // Settle: parents over their children, children under their parents.
   settle(30);

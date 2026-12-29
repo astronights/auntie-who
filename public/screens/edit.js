@@ -78,7 +78,7 @@ export function stepPanel(ctx, step) {
 const countShare = (event) => { if (event.target.closest('.button')) countStep('share_tapped'); };
 
 // Said just before the buttons, where people decide whether to trust it.
-const trust = () => el('p', { cls: 'soft' }, 'Names are scrambled, so we can’t read them. Anyone with this link can see them, but not change anything.');
+const trust = (where) => el('p', { cls: 'soft' }, `Anyone who gets this link can see the names, even if it’s forwarded, but they can’t change anything. You can turn it off ${where}. We can’t read the names.`);
 
 // The end of the first steps: anything still unclear, then straight to sharing.
 export function endPanel(ctx, ending) {
@@ -86,7 +86,7 @@ export function endPanel(ctx, ending) {
   if (ask) return [head('Almost done', { back: ctx.link(''), backLabel: 'Close' }), ctx.notice(), ask, linkButton('Skip for now', ctx.link('start/share'), 'plain')];
   return [
     head('Your tree is ready', { sub: 'Send it to your family. They tap their own name and see what to call everyone.', back: ctx.link(''), backLabel: 'Close' }),
-    trust(),
+    trust('any time under Share'),
     el('div', { cls: 'stack', onclick: countShare },
       whatsApp('Send to your family', `${config.familyDescription}\n${ctx.viewUrl}`),
       copyButton('Copy the link', ctx.viewUrl)),
@@ -300,7 +300,7 @@ export function addPanel(ctx, person, kind) {
 }
 
 // ---------- Sharing ----------
-export function sharePanel(ctx) {
+export function sharePanel(ctx, moved) {
   const problem = el('p', { cls: 'error', role: 'alert' });
   const sure = el('div', { cls: 'stack', hidden: true },
     el('p', {}, 'This deletes the tree and every title, for everyone. It cannot be undone.'),
@@ -313,7 +313,7 @@ export function sharePanel(ctx) {
     const url = person ? `${ctx.viewUrl}/for/${person.id}` : ctx.viewUrl;
     links.replaceChildren(
       el('p', { role: 'status' }, person ? `Always opens as ${person.name}. It stops working if you remove them.` : 'They tap their own name when it opens.'),
-      trust(),
+      trust('below'),
       el('div', { cls: 'stack', onclick: countShare },
         whatsApp('Share on WhatsApp', `${person ? `${person.name}, see what to call everyone in our family.` : config.familyDescription}\n${url}`),
         copyButton('Copy the link', url)),
@@ -323,8 +323,12 @@ export function sharePanel(ctx) {
   return [
     head('Share', { sub: 'No download, no sign-up.', back: ctx.link(''), backLabel: 'Done' }),
     ctx.notice(),
+    moved && el('p', { cls: 'good', role: 'status' }, 'The old links are off. Save your new private edit link, then send your family the new link.'),
+    moved && el('div', { cls: 'stack' }, saveLinkButtons(ctx)),
     dropdown('share-for', 'Who is it for?', [['', 'Everyone'], ...visible(ctx.family).map((p) => [p.id, fullName(ctx.family, p.id)])], '', { onchange: (e) => linkFor(e.target.value) }),
     links,
+    el('details', { cls: 'block' }, el('summary', {}, 'Turn off this link'), form(() => ctx.turnOffLink(), 'Turn it off and make a new one',
+      el('p', {}, 'Every link to this tree stops working, including your private edit link. You get new ones, and send the new link to your family. It can’t undo what someone has already seen.'))),
     linkButton('Print or save a poster', ctx.link('poster'), 'wide'),
     el('details', { cls: 'block' }, el('summary', {}, 'Your private edit link'),
       el('p', {}, 'Keep this for yourself. Anyone who has it can change or delete the tree. If you lose it, we cannot send you a new one.'),

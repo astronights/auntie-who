@@ -11,6 +11,7 @@
     { "id": "siewting", "name": "Siew Ting", "sex": "f", "parents": ["kokwah", "geokchoo"], "birthOrder": 1 },
     { "id": "huiling", "name": "Hui Ling", "sex": "f", "parents": ["boonkeng", "meilan"], "birthOrder": 3 },
     { "id": "daniel", "name": "Daniel", "sex": "m", "parents": [], "birthOrder": null },
+    { "id": "weijie", "name": "Wei Jie", "sex": "m", "parents": ["boonkeng", "meilan"], "birthOrder": 4 },
     { "id": "junhao", "name": "Jun Hao", "sex": "m", "parents": ["kokwah", "geokchoo"], "birthOrder": 2 },
     { "id": "ethan", "name": "Ethan", "sex": "m", "parents": ["weiliang", "lifang"], "birthOrder": 1 },
     { "id": "ryan", "name": "Ryan", "sex": "m", "parents": ["weiming", "siewting"], "birthOrder": 1 },

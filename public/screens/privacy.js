@@ -17,7 +17,7 @@ export function privacyScreen() {
         p('We never ask for birthdays, phone numbers, addresses, emails or photos. Please don’t type them in. For children, a nickname is best.')),
       panel('Who can see it',
         p('Names and family details are scrambled on your phone before they reach us. The key is in the family’s link, and is not sent to us. We cannot read them in our database, and neither can the company that hosts it.'),
-        p('Anyone who has the family’s link can see the page, so share it only with people you trust. Anyone with the private edit link can also change or delete it. We ask search engines not to list family pages.')),
+        p('Anyone who has the family’s link can see the page, even if it was forwarded to them, so share it only with people you trust. To turn a link off, open Share with the edit link and choose Turn off this link. The tree moves to a new link and the old ones stop working. Anyone with the private edit link can also change or delete it. We ask search engines not to list family pages.')),
       panel('What else we keep',
         p('We add up how many times each day someone:'),
         list('Opens the page for making a tree', 'Starts a tree', 'Reaches three people', 'Finishes the first steps', 'Taps to share it', 'Opens a family’s page', 'Starts a tree from another family’s page'),

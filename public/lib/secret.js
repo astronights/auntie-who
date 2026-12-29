@@ -24,6 +24,8 @@ async function derive(purpose, editKey) {
 }
 
 export const newEditKey = () => toText(crypto.getRandomValues(new Uint8Array(24)));
+// An address for a family, in the same form the server makes.
+export const newAddress = () => toText(crypto.getRandomValues(new Uint8Array(16)));
 export const viewKeyFrom = async (editKey) => toText((await derive('view', editKey)).slice(0, 16));
 export const editProofFrom = async (editKey) => toText(await derive('edit', editKey));
 

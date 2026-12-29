@@ -11,6 +11,7 @@
     {"id": "sarah", "name": "Sarah", "sex": "f", "parents": ["peter", "anne"], "birthOrder": 1},
     {"id": "julia", "name": "Julia", "sex": "f", "parents": ["george", "helen"], "birthOrder": 3},
     {"id": "mark", "name": "Mark", "sex": "m", "parents": [], "birthOrder": null},
+    {"id": "tom", "name": "Tom", "sex": "m", "parents": ["george", "helen"], "birthOrder": 4},
     {"id": "daniel", "name": "Daniel", "sex": "m", "parents": ["peter", "anne"], "birthOrder": 2},
     {"id": "emily", "name": "Emily", "sex": "f", "parents": ["peter", "anne"], "birthOrder": 3},
     {"id": "jack", "name": "Jack", "sex": "m", "parents": ["david", "laura"], "birthOrder": 1},

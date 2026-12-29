@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../worker/index.js';
 import { config } from '../public/config.js';
-import { newEditKey, viewKeyFrom, editProofFrom, scramble, unscramble, withoutKeys } from '../public/lib/secret.js';
+import { newEditKey, newAddress, viewKeyFrom, editProofFrom, scramble, unscramble, withoutKeys } from '../public/lib/secret.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const demo = JSON.parse(read('public/data/demo-family.json'));
@@ -20,7 +20,7 @@ function makeEnv() {
   });
   return {
     db,
-    DB: { prepare, batch: async (all) => { for (const s of all) await s.run(); } },
+    DB: { prepare, batch: async (all) => { const done = []; for (const s of all) done.push(await s.run()); return done; } },
     ASSETS: { fetch: async () => new Response(read('public/index.html')) },
   };
 }
@@ -264,4 +264,30 @@ test('steps are counted by name only, and nothing else is accepted', async () =>
   assert.equal(counts(env).tree_started, 1);
   const query = read('docs/going-live.md').match(/SELECT day,[\s\S]*?;/)[0];
   assert.deepEqual({ ...env.db.prepare(query).get(), day: '' }, { day: '', opened_start: 1, started: 1, three_people: 0, finished_steps: 1, shared: 1, relatives_opened: 2, new_from_link: 0 });
+});
+
+test('turning off a link moves the family, and every old link stops', async () => {
+  const env = makeEnv();
+  const { id } = await create(env);
+  const before = counts(env);
+  const [newKey, to] = [newEditKey(), newAddress()];
+  const newProof = await editProofFrom(newKey);
+  const body = { data: await scramble(demo, await viewKeyFrom(newKey)), to, proof: newProof, version: 1 };
+  const move = (more = {}, by = proof) => send(env, 'POST', `/api/families/${id}/move`, { key: by, body: { ...body, ...more } });
+  assert.equal((await move({}, newProof)).status, 403);
+  assert.equal((await move({}, null)).status, 403);
+  for (const wrong of [{ to: 'x' }, { proof: 'x' }, { proof }, { data: 'Ryan' }]) assert.equal((await move(wrong)).status, 400);
+  assert.equal((await move({ version: 7 })).status, 409);
+  assert.equal((await send(env, 'GET', `/api/families/${id}`)).status, 200, 'still there after every refusal');
+  assert.equal(env.db.prepare('SELECT COUNT(*) AS n FROM families').get().n, 1);
+
+  assert.equal((await move()).status, 200);
+  assert.equal((await send(env, 'GET', `/api/families/${id}`)).status, 404);
+  assert.equal((await send(env, 'GET', `/api/families/${to}`, { key: proof })).status, 403);
+  const seen = await send(env, 'GET', `/api/families/${to}`, { key: newProof });
+  assert.deepEqual(await unscramble(seen.body.data, await viewKeyFrom(newKey)), demo);
+  await assert.rejects(unscramble(seen.body.data, viewKey), 'the old key does not open it');
+  assert.equal((await send(env, 'PUT', `/api/families/${to}`, { key: newProof, body: { ...body, ready: true, version: 1 } })).status, 200);
+  assert.deepEqual(counts(env), before, 'the same family is not counted twice');
+  assert.equal((await move()).status, 404);
 });

@@ -12,7 +12,7 @@ import { setAgeOrder, setSex, visible, familyName, fullName, firstSteps } from '
 import { cleanText } from './lib/validate.js';
 import { VIEW_KEY, EDIT_KEY, viewKeyFrom } from './lib/secret.js';
 import { watchVoice } from './lib/speech.js';
-import { checksFor, countStep, getJson, loadFamily, saveFamily, deleteFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
+import { checksFor, countStep, getJson, loadFamily, saveFamily, deleteFamily, moveFamily, myFamilies, rememberFamily, forgetFamily, getStart, setStart } from './store.js';
 import { STYLES, useColour } from './tree/draw.js';
 import { Tree } from './tree/stage.js';
 import { whoPanel, viewerPanel, relativePanel, listView, treeLabel } from './screens/family.js';
@@ -93,6 +93,14 @@ const ctx = {
     message = done;
     if (route !== undefined && ctx.link(route) !== location.hash) { keepMessage = true; location.replace(ctx.link(route)); } else render();
   },
+  // Every link sent so far stops working, and the page opens again at the new one.
+  async turnOffLink() {
+    clearTimeout(styleTimer);
+    const turn = queue.then(() => moveFamily(id, ctx.key, { ...saved, style: ctx.style }, version));
+    queue = turn.then(() => {}, () => {});
+    const fresh = await turn;
+    location.replace(`/edit/${fresh.id}#${fresh.key}/share/moved`);
+  },
   async remove(onerror) {
     try { await deleteFamily(id, ctx.key); } catch (error) { onerror(error.message); return; }
     forgetFamily(id);
@@ -164,7 +172,7 @@ function readRoute() {
   const [word, personId, role] = route.split('/');
   if (word === 'poster') return { route, page: 'poster' };
   if (ctx.canEdit) {
-    if (word === 'share') return { route, page: 'share' };
+    if (word === 'share') return { route, page: 'share', moved: personId === 'moved' };
     if (word === 'design') return { route, page: word };
     const step = word === 'start' && firstSteps(ctx.family).find((s) => s.id === personId && s.person);
     // Too few people to share yet, so those carry on to the usual page.
@@ -181,8 +189,8 @@ function readRoute() {
   return { route, page: 'titles' };
 }
 
-function panelFor({ page, viewer, relative, person, role, step, ending }) {
-  if (page === 'share') return sharePanel(ctx);
+function panelFor({ page, viewer, relative, person, role, step, ending, moved }) {
+  if (page === 'share') return sharePanel(ctx, moved);
   if (page === 'design') return designPanel(ctx);
   if (step) return stepPanel(ctx, step);
   if (ending) { countStep('steps_done'); return endPanel(ctx, ending); }
